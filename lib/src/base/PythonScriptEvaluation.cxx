@@ -231,7 +231,7 @@ Sample PythonScriptEvaluation::operator() (const Sample & inS) const
     }
     if (nokIdx.getSize())
       throw BatchFailedException(HERE, nokIdx, errorDesc,
-                                 nokIdx.complement(inS.getSize()), outS)
+                                 nokIdx.complement(inS.getSize()), inS, outS)
           << "Batch evaluation " << nokIdx.getSize() << "/" << size << " failed: " << errorDesc[0];
     return outS;
   }
@@ -278,7 +278,7 @@ Sample PythonScriptEvaluation::operator() (const Sample & inS) const
 
   // if any failed indices, throw
   if (nokIdx.getSize())
-    throw BatchFailedException(HERE, nokIdx, errorDesc, okIdx, outputSample)
+    throw BatchFailedException(HERE, nokIdx, errorDesc, okIdx, inS, outputSample)
         << "Batch evaluation " << nokIdx.getSize() << "/" << size << " failed: " << errorDesc[0];
 
   // check

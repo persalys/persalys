@@ -210,7 +210,7 @@ Sample FileMemoizeEvaluation::operator() (const Sample & inSample) const
         }
         addCacheContent(toDo.select(localOkIndices), localOkSample);
         const Indices okIndices(failedIndices.complement(size));
-        throw BatchFailedException(HERE, failedIndices, errorDescription, okIndices, okSample) << exc.what();
+        throw BatchFailedException(HERE, failedIndices, errorDescription, okIndices, inSample, okSample) << exc.what();
       }
     }
     // Fill all the output values
