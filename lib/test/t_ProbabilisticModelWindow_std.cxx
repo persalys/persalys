@@ -145,7 +145,7 @@ private slots:
     checkBoxes[1]->setChecked(true);
     QVERIFY2(lowerBoundEdit->value() == 1.8, "wrong lower bound");
     QVERIFY2(upperBoundEdit->value() == 2.2, "wrong lower bound");
-    OT::Test::assert_almost_equal(model->getInputs()[3].getDistribution(), OT::TruncatedDistribution(OT::Gamma(100.0, 50.0), 1.8, 2.2), 1e-5, 1e-8, "wrong input distribution");
+    OT::Test::assert_almost_equal(model->getInputs()[3].getDistribution(), OT::TruncatedDistribution(OT::Gamma(100.0, 50.0), OT::Interval(1.8, 2.2)), 1e-5, 1e-8, "wrong input distribution");
 
     selectParamTypeCombo->setCurrentIndex(1);
     QVERIFY2(model->getInputs()[3].getDistributionParametersType() == 1, "wrong input distribution");
@@ -155,7 +155,7 @@ private slots:
     lowerBoundEdit->setFocus();
     upperBoundEdit->setValue(2.4);
     upperBoundEdit->setFocus();
-    OT::Test::assert_almost_equal(model->getInputs()[3].getDistribution(), OT::TruncatedDistribution(OT::Gamma(100.0, 50.0), 1.7, 2.4), 1e-5, 1e-8, "wrong input distribution");
+    OT::Test::assert_almost_equal(model->getInputs()[3].getDistribution(), OT::TruncatedDistribution(OT::Gamma(100.0, 50.0), OT::Interval(1.7, 2.4)), 1e-5, 1e-8, "wrong input distribution");
 
     checkBoxes[0]->setChecked(false);
     checkBoxes[1]->setChecked(false);
@@ -227,7 +227,7 @@ private slots:
     QVERIFY2(paramValueEdit->value() == 3, "wrong b param value");
 
     // set truncated distribution
-    model->setDistribution("aNewInput", OT::TruncatedDistribution(OT::LogNormal(3, 1, 2), 4, 78));
+    model->setDistribution("aNewInput", OT::TruncatedDistribution(OT::LogNormal(3, 1, 2), OT::Interval(4, 78)));
     QVERIFY2(inTable->model()->data(inTable->model()->index(3, 1)).toString() == "LogNormal", "wrong distribution name");
     QTest::mouseClick(inTable->viewport(), Qt::LeftButton, Qt::NoModifier, rect.center()); // select line 3
     paramValueEdit = mainWidget->findChild<ValueLineEdit*>("paramValueEdit_0");
