@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
 Study_0 = persalys.Study("Study_0")
@@ -40,54 +41,31 @@ code += "    return z"
 model.setCode(code)
 model.setParallel(True)
 f = model.getPointToFieldFunction()
-try:
-    print(f([[100, 55, 81, 17]]))
-except Exception as e:
-    ok = "ZeroDivisionError" in str(e)
-    print(f"ZeroDivisionError occurred: {ok}")
-    print("Error on the line 4 : %s" % ("line 4" in str(e)))
-try:
-    print(f([100, 55, 81, 17]))
-except Exception as e:
-    ok = "ZeroDivisionError" in str(e)
-    print(f"ZeroDivisionError occurred: {ok}")
-    print("Error on the line 4 : %s" % ("line 4" in str(e)))
+
+with ott.assert_raises(ZeroDivisionError):
+    y = f([100, 55, 81, 17])
+with ott.assert_raises(ZeroDivisionError):
+    Y = f([[100, 55, 81, 17]])
 
 # model with an error : wrong output type
 model.setCode("def _exec(z0,v0,m,c):\n    z = z0\n    return z")
 
 f = model.getPointToFieldFunction()
 
-try:
-    print(f([100, 55, 81, 17]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
-try:
-    print(f([[100, 55, 81, 17]]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
+with ott.assert_raises(TypeError):
+    y = f([100, 55, 81, 17])
+with ott.assert_raises(TypeError):
+    Y = f([[100, 55, 81, 17]])
 
 # model with an error : wrong output sequence size
 model.setCode("def _exec(z0,v0,m,c):\n    z = [z0]*2\n    return z")
 
 f = model.getPointToFieldFunction()
 
-try:
-    print(f([100, 55, 81, 17]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
-try:
-    print(f([[100, 55, 81, 17]]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
+with ott.assert_raises(TypeError):
+    y = f([100, 55, 81, 17])
+with ott.assert_raises(TypeError):
+    Y = f([[100, 55, 81, 17]])
 
 # Python model with two outputs
 z1 = persalys.Output("z1", "")
@@ -106,30 +84,20 @@ f = model2.getPointToFieldFunction()
 print(f([100, 55, 81, 17]))
 print(f([[100, 55, 81, 17], [100, 55, 81, 18]]))
 
-
 # model2 with an error : wrong output sequence size
 code = "from math import exp\n\n"
 code += "def _exec(z0,v0,m,c):\n    g = 9.81\n    zmin = 0.\n    tau = m / c\n    vinf = -m * g / c\n\n"
 code += "    # mesh nodes\n    t = getMesh().getVertices()\n\n"
 code += "    z = [max(z0 + vinf * t_i[0] + tau * (v0 - vinf) * (1 - exp(-t_i[0] / tau)), zmin) for t_i in t]\n    z1 = [2.]\n"
 code += "    return z, z1"
-model.setCode(code)
+model2.setCode(code)
 
 f = model2.getPointToFieldFunction()
 
-try:
-    print(f([100, 55, 81, 17]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
-try:
-    print(f([[100, 55, 81, 17]]))
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
-
+with ott.assert_raises(TypeError):
+    y = f([100, 55, 81, 17])
+with ott.assert_raises(TypeError):
+    Y = f([[100, 55, 81, 17]])
 
 # script
 script = Study_0.getPythonScript()

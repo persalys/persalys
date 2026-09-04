@@ -202,7 +202,8 @@ ProcessSample PythonScriptFieldFunction::operator() (const Sample & inS) const
   oss << "            try:\n";
   oss << "                y = future.result()\n";
   oss << "            except Exception as exc:\n";
-  oss << "                raise Exception('Error when evaluating %r. ' % resu[future])\n";
+  oss << "                exc.args = (f'Error when evaluating {resu[future]!r}: {exc}',) + exc.args[1:]\n";
+  oss << "                raise\n";
   if (outputModelDimension_ < 2)
     oss << "        Y = [[task.result()] for task in resu]\n";
   else
