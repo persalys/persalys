@@ -47,11 +47,7 @@ void ContourPlot::updateContour(const Distribution &distribution, const bool isP
   if (distribution.getDimension() != 2)
     throw InvalidArgumentException(HERE) << "In plotContour: distribution dimension must be 2";
 
-  // plot
-  if (isPDF)
-    plotContour(distribution.drawPDF().getDrawables(), 1, false, true);
-  else
-    plotContour(distribution.drawCDF().getDrawables(), 0, false, false);
+  plotContour(distribution.drawPDF().getDrawables(), 0, false, isPDF);
 }
 
 
