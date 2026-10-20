@@ -229,8 +229,8 @@ namespace PERSALYS
       const QuantileConfidence quantileConfidence(probaValues[iProba], ciLevel_);
       UnsignedInteger minSize = 0;
       if (tail & QuantileAnalysisResult::Lower || tail & QuantileAnalysisResult::Upper)
-	// always use tail=false since alpha=1-probaValues for upper quantile
-        minSize = quantileConfidence.computeUnilateralMinimumSampleSize(0, false);
+	// always use lowerBounded=true since alpha=1-probaValues for upper bound
+        minSize = quantileConfidence.computeUnilateralMinimumSampleSize(0, true);
       else
 	minSize = quantileConfidence.computeBilateralMinimumSampleSize();
       validity[iProba] = (sampleSize >= minSize);
