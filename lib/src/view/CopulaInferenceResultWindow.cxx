@@ -37,6 +37,9 @@ CopulaInferenceResultWindow::CopulaInferenceResultWindow(AnalysisItem* item, QWi
   : ResultWindow(item, parent)
   , result_(dynamic_cast<CopulaInferenceAnalysis*>(item->getAnalysis().getImplementation().get())->getResult())
 {
+  const auto * analysis = dynamic_cast<CopulaInferenceAnalysis*>(item->getAnalysis().getImplementation().get());
+  Q_ASSERT(analysis);
+  level_ = analysis->getLevel();
   buildInterface();
 }
 
@@ -86,6 +89,7 @@ void CopulaInferenceResultWindow::buildInterface()
     // - create a CopulaInferenceResultWidget
     CopulaInferenceResultWidget * inferenceResultWidget_i =  new CopulaInferenceResultWidget(result_.getCopulaInferenceSetResultCollection()[i],
         result_.getDesignOfExperiment().getSample().getMarginal(indices),
+        level_,
         true,
         this);
 

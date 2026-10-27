@@ -25,6 +25,7 @@
 
 #include <openturns/ProcessSample.hxx>
 #include <openturns/Distribution.hxx>
+#include <openturns/TestResult.hxx>
 
 namespace PERSALYS
 {
@@ -43,6 +44,7 @@ public:
 
   OT::Description getSetOfVariablesNames() const;
   OT::Collection<OT::Distribution> getTestedDistributions() const;
+  OT::Collection<OT::TestResult> getTestResults() const;
   OT::Point getBICResults() const;
   OT::PersistentCollection<OT::ProcessSample > getKendallPlotData() const;
   OT::Description getErrorMessages() const;
@@ -59,6 +61,7 @@ public:
 protected:
   OT::Description setOfVariablesNames_;
   OT::PersistentCollection< OT::Distribution > testedDistributions_;
+  OT::PersistentCollection< OT::TestResult > testResults_;
   OT::Point bicResults_;
   OT::PersistentCollection<OT::ProcessSample > kendallPlotData_;
   OT::Description errorMessages_;

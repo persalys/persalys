@@ -28,6 +28,8 @@
 #include <openturns/NormalCopulaFactory.hxx>
 
 #include <QVBoxLayout>
+#include <QGridLayout>
+#include <QGroupBox>
 #include <QPushButton>
 #include <QToolButton>
 #include <QHeaderView>
@@ -169,6 +171,22 @@ void CopulaInferenceWizard::buildInterface()
 
   pageLayout->addLayout(hSplitter);
 
+  // level
+  QGroupBox * ksGroupBox = new QGroupBox(tr("Test"));
+  QGridLayout * levelLayout = new QGridLayout(ksGroupBox);
+
+  QLabel * levelLabel = new QLabel(tr("Level"));
+  levelLayout->addWidget(levelLabel, 0, 0);
+
+  levelSpinbox_ = new DoubleSpinBox;
+  levelSpinbox_->setRange(0.0 + 1.e-6, 1. - 1.e-6);
+  levelSpinbox_->setSingleStep(0.1);
+  levelSpinbox_->setValue(dynamic_cast<CopulaInferenceAnalysis*>(analysis_.getImplementation().get())->getLevel());
+  levelLayout->addWidget(levelSpinbox_, 0, 1);
+  levelLayout->setColumnStretch(2, 1);
+
+  pageLayout->addWidget(ksGroupBox);
+
   // error message
   errorWidget_ = new ErrorWidget;
   pageLayout->addWidget(errorWidget_);
@@ -272,6 +290,7 @@ Analysis CopulaInferenceWizard::getAnalysis() const
   // get the doe
   DesignOfExperiment doe = dynamic_cast<const DesignOfExperimentAnalysis*>(analysis_.getImplementation().get())->getDesignOfExperiment();
   CopulaInferenceAnalysis newAnalysis(analysis_.getName(), doe, Collection<Description>());
+  newAnalysis.setLevel(levelSpinbox_->value());
 
   std::map<Description, CopulaInferenceAnalysis::DistributionFactoryCollection>::const_iterator it;
   for (it = distForVars_.begin(); it != distForVars_.end(); ++it)

@@ -226,6 +226,21 @@ void CopulaInferenceAnalysis::initialize()
 }
 
 
+double CopulaInferenceAnalysis::getLevel() const
+{
+  return level_;
+}
+
+
+void CopulaInferenceAnalysis::setLevel(const double level)
+{
+  // check value
+  if ((level <= 0.0) || (level >= 1.0))
+    throw InvalidArgumentException(HERE) << "Error: level must be in ]0, 1[, here level=" << level;
+  level_ = level;
+}
+
+
 void CopulaInferenceAnalysis::launch()
 {
   // for each set:
@@ -276,6 +291,10 @@ void CopulaInferenceAnalysis::launch()
         const Scalar bicResult = FittingTest::BIC(sample, distribution, distribution.getParameterDimension());
         inferenceSetResult.bicResults_.add(bicResult);
 
+        // Kolmogorov-Smirnov test
+        const TestResult testResult = FittingTest::CopulaKolmogorov(sample, distribution, level_);
+        inferenceSetResult.testResults_.add(testResult);
+
         // get Kendall plot data
         Description description(2);
         ProcessSample kendallPlotDataCollection(Mesh(Sample(splitSample.getSize(), 1)), 0, 1);
@@ -306,6 +325,7 @@ void CopulaInferenceAnalysis::launch()
 
         ProcessSample kendallPlotDataCollection;
         inferenceSetResult.bicResults_.add(SpecFunc::MaxScalar);
+        inferenceSetResult.testResults_.add(TestResult());
         inferenceSetResult.kendallPlotData_.add(kendallPlotDataCollection);
         inferenceSetResult.errorMessages_[i] = message;
       }
@@ -345,6 +365,7 @@ String CopulaInferenceAnalysis::getPythonScript() const
     oss << "]\n";
     oss << getName() << ".setDistributionsFactories(variablesSet, factories)\n";
   }
+  oss << getName() << ".setLevel(" << getLevel() << ")\n";
 
   return oss;
 }
@@ -365,7 +386,8 @@ bool CopulaInferenceAnalysis::canBeLaunched(String &errorMessage) const
 String CopulaInferenceAnalysis::__repr__() const
 {
   OSS oss;
-  oss << DesignOfExperimentAnalysis::__repr__();
+  oss << DesignOfExperimentAnalysis::__repr__()
+      << " level=" << getLevel();
 
   std::map<Description, DistributionFactoryCollection>::const_iterator it;
   for (it = distFactoriesForSetVar_.begin(); it != distFactoriesForSetVar_.end(); ++it)
@@ -394,6 +416,7 @@ void CopulaInferenceAnalysis::save(Advocate& adv) const
   }
   adv.saveAttribute("listSetsOfVariables_", listSets);
   adv.saveAttribute("distFactoriesCollection_", listFactories);
+  adv.saveAttribute("level_", level_);
   adv.saveAttribute("result_", result_);
 }
 
@@ -406,6 +429,8 @@ void CopulaInferenceAnalysis::load(Advocate& adv)
   adv.loadAttribute("listSetsOfVariables_", listSets);
   PersistentCollection<PersistentCollection<DistributionFactory > > listFactories;
   adv.loadAttribute("distFactoriesCollection_", listFactories);
+  if (adv.hasAttribute("level_"))
+    adv.loadAttribute("level_", level_);
   adv.loadAttribute("result_", result_);
 
   for (UnsignedInteger i = 0; i < listSets.getSize(); ++i)

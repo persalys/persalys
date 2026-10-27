@@ -1,6 +1,9 @@
 class=DataModel name=myDataModel importedDataset= fileName=data2.csv inputColumns=[0,2,3] outputColumns=[] physicalModel=false inputNames=[X0,X2,X3] outputNames=[] type=UK
-class=CopulaInferenceAnalysis name=analysis designOfExperiment=myDataModel interestVariables=[] setOfVariables [X0,X3] distributionFactories=[ClaytonCopulaFactory,FrankCopulaFactory,GumbelCopulaFactory,NormalCopulaFactory,StudentCopulaFactory]
+class=CopulaInferenceAnalysis name=analysis designOfExperiment=myDataModel interestVariables=[] level=0.1 setOfVariables [X0,X3] distributionFactories=[ClaytonCopulaFactory,FrankCopulaFactory,GumbelCopulaFactory,NormalCopulaFactory,StudentCopulaFactory]
 [-1.1243,-1.51731,-1.52743,-1.68148,-1.66472]
+[class=TestResult name=Unnamed type=CopulaKolmogorov ClaytonCopula binaryQualityMeasure=false p-value threshold=0.1 p-value=0 statistic=0.0415848 description=[ClaytonCopula(theta = 5.1349) vs sample Unnamed],class=TestResult name=Unnamed type=CopulaKolmogorov FrankCopula binaryQualityMeasure=true p-value threshold=0.1 p-value=0.172414 statistic=0.0229947 description=[FrankCopula(theta = 12.3727) vs sample Unnamed],class=TestResult name=Unnamed type=CopulaKolmogorov GumbelCopula binaryQualityMeasure=true p-value threshold=0.1 p-value=0.925 statistic=0.0174158 description=[GumbelCopula(theta = 3.56745) vs sample Unnamed],class=TestResult name=Unnamed type=CopulaKolmogorov NormalCopula binaryQualityMeasure=true p-value threshold=0.1 p-value=1 statistic=0.0135389 description=[NormalCopula(R = [[ 1        0.904618 ]
+ [ 0.904618 1        ]]) vs sample Unnamed],class=TestResult name=Unnamed type=CopulaKolmogorov StudentCopula binaryQualityMeasure=true p-value threshold=0.1 p-value=1 statistic=0.0137472 description=[StudentCopula(nu = 29.6067, R = [[ 1        0.904618 ]
+ [ 0.904618 1        ]]) vs sample Unnamed]]
 #!/usr/bin/env python
 
 import openturns as ot
@@ -17,6 +20,7 @@ analysis = persalys.CopulaInferenceAnalysis('analysis', myDataModel)
 variablesSet = ['X0', 'X3']
 factories = [ot.ClaytonCopulaFactory(), ot.FrankCopulaFactory(), ot.GumbelCopulaFactory(), ot.NormalCopulaFactory(), ot.StudentCopulaFactory()]
 analysis.setDistributionsFactories(variablesSet, factories)
+analysis.setLevel(0.1)
 myStudy.add(analysis)
 persalys.Study.Add(myStudy)
 

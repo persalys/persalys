@@ -31,6 +31,7 @@ CLASSNAMEINIT(CopulaInferenceSetResult)
 
 static Factory<CopulaInferenceSetResult> Factory_CopulaInferenceSetResult;
 static Factory<PersistentCollection<ProcessSample > > Factory_CollectionProcessSample;
+// Factory<PersistentCollection<TestResult> > is already instantiated in FittingTestResult.cxx
 
 /* Default constructor */
 CopulaInferenceSetResult::CopulaInferenceSetResult()
@@ -55,6 +56,12 @@ Description CopulaInferenceSetResult::getSetOfVariablesNames() const
 Collection< Distribution > CopulaInferenceSetResult::getTestedDistributions() const
 {
   return testedDistributions_;
+}
+
+
+Collection< TestResult > CopulaInferenceSetResult::getTestResults() const
+{
+  return testResults_;
 }
 
 
@@ -83,6 +90,7 @@ String CopulaInferenceSetResult::__repr__() const
   oss << "class=" << GetClassName()
       << " setOfVariablesNames=" << getSetOfVariablesNames()
       << " testedDistributions=" << getTestedDistributions()
+      << " testResults=" << getTestResults()
       << " BIC results=" << getBICResults()
       << " error messages=" << getErrorMessages();
   return oss;
@@ -97,6 +105,7 @@ void CopulaInferenceSetResult::save(Advocate& adv) const
   adv.saveAttribute("testedDistributions_", testedDistributions_);
   adv.saveAttribute("kendallPlotDataPS_", kendallPlotData_);
   adv.saveAttribute("bicResults_", bicResults_);
+  adv.saveAttribute("testResults_", testResults_);
   adv.saveAttribute("errorMessages_", errorMessages_);
 }
 
@@ -109,6 +118,8 @@ void CopulaInferenceSetResult::load(Advocate& adv)
   adv.loadAttribute("testedDistributions_", testedDistributions_);
   adv.loadAttribute("kendallPlotDataPS_", kendallPlotData_);
   adv.loadAttribute("bicResults_", bicResults_);
+  if (adv.hasAttribute("testResults_"))
+    adv.loadAttribute("testResults_", testResults_);
   adv.loadAttribute("errorMessages_", errorMessages_);
 }
 }
