@@ -69,7 +69,6 @@ for libname in lapack blas cblas quadmath xml2 gfortran ffi lzma harfbuzz mpfr m
 do
   cp -v /usr/lib64/lib${libname}.so.[0-9] persalys.AppDir/usr/lib
 done
-cp -v /usr/lib64/libssl.so.1.1 /usr/lib64/libcrypto.so.1.1 persalys.AppDir/usr/lib
 cp -v /usr/lib64/libgmp.so.10 persalys.AppDir/usr/lib
 cp -v /usr/lib64/libtcl8.6.so /usr/lib64/libtk8.6.so persalys.AppDir/usr/lib
 cp -v /usr/lib64/atlas/lib*.so.3 persalys.AppDir/usr/lib
@@ -82,6 +81,8 @@ cp -v /lib64/libpcre2-16.so.0 persalys.AppDir/usr/lib
 cp -v /usr/local/lib/libbacktrace.so.0 persalys.AppDir/usr/lib
 
 # python
+cp -v /usr/local/lib64/libssl.so.* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libcrypto.so.* persalys.AppDir/usr/lib
 sudo ln -sf /usr/local/bin/python3 /usr/local/bin/python
 cp -v /usr/local/bin/python persalys.AppDir/usr/bin
 cp -v /usr/local/bin/python3* persalys.AppDir/usr/bin
@@ -89,12 +90,15 @@ cp -r /usr/local/lib/python3* persalys.AppDir/usr/lib
 cp -v /usr/local/lib/libpython*.so.* persalys.AppDir/usr/lib
 
 # ot libs
-for libname in otmorris nlopt ceres cminpack bonmin ipopt coinmumps CoinUtils Cbc CbcSolver Cgl Osi OsiClp Clp ClpSolver
+for libname in bonmin ipopt coinmumps CoinUtils Cbc CbcSolver Cgl Osi OsiClp Clp ClpSolver
 do
   cp -v /usr/local/lib/lib${libname}.so.[0-9] persalys.AppDir/usr/lib
 done
+cp -v /usr/local/lib64/libcminpack.so.* persalys.AppDir/usr/lib
 cp -v /usr/local/lib64/libpagmo.so.* persalys.AppDir/usr/lib
 cp -v /usr/local/lib64/libtbb.so.* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libceres.so.* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libnlopt.so.* persalys.AppDir/usr/lib
 cp -v /usr/local/lib64/libdlib* persalys.AppDir/usr/lib
 cp -v /usr/local/lib64/libglog.so.2 persalys.AppDir/usr/lib
 cp -v /usr/local/lib64/libprimesieve.so.* persalys.AppDir/usr/lib
@@ -102,7 +106,8 @@ cp -v /usr/local/lib/libboost* persalys.AppDir/usr/lib
 cp -v /usr/local/lib/libmetis* persalys.AppDir/usr/lib
 cp -v /usr/local/lib/libGKlib* persalys.AppDir/usr/lib
 cp -r /usr/local/lib64/libhdf5* persalys.AppDir/usr/lib
-cp -v /usr/local/lib/libOT.so.0.* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libotmorris.so.* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libOT.so.0.* persalys.AppDir/usr/lib
 cp -rv /usr/local/etc/ persalys.AppDir/etc
 
 # qt libs
@@ -124,8 +129,8 @@ cp -rv /usr/local/lib64/omc persalys.AppDir/usr/lib
 cp -rv /usr/local/include/omc persalys.AppDir/usr/include
 cp -rv /usr/local/share/omc persalys.AppDir/usr/share
 cp -v /usr/local/bin/omc persalys.AppDir/usr/bin
-cp -v /usr/local/lib/libsundials* persalys.AppDir/usr/lib
-cp -v /usr/local/lib/libfmilib* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libsundials* persalys.AppDir/usr/lib
+cp -v /usr/local/lib64/libfmilib* persalys.AppDir/usr/lib
 
 # gdb
 cp -v /usr/bin/gdb* persalys.AppDir/usr/bin

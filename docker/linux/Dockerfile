@@ -1,9 +1,9 @@
 FROM almalinux:8
 
 RUN yum -y install almalinux-release-devel epel-release && yum config-manager --set-enabled powertools && yum upgrade -y \
- && yum -y install wget git patch zip unzip bzip2 bsdtar perl-IPC-Cmd perl-Time-Piece gettext autoconf automake libtool sudo make which file cmake \
+ && yum -y install wget git patch zip unzip bzip2 bsdtar perl-IPC-Cmd perl-Time-Piece gettext autoconf automake libtool sudo make which file \
   pcre-devel pcre2-devel blas-devel lapack-devel atlas-devel libxml2-devel libmpc-devel mpfr-devel libtree-ldd texinfo \
-  zlib-devel bzip2-devel ncurses-devel sqlite-devel readline-devel tk-devel gdbm-devel libpcap-devel libffi-devel openssl-devel \
+  zlib-devel bzip2-devel ncurses-devel sqlite-devel readline-devel tk-devel gdbm-devel libpcap-devel \
   freetype-devel libjpeg-turbo-devel fontconfig-devel xz-devel dbus-devel java-11-openjdk libicu-devel curl-devel \
   libX11-devel libXt-devel libXext-devel libXrender-devel libSM-devel libICE-devel libXrandr-devel libXcursor-devel \
   xorg-x11-server-Xvfb xorg-x11-util-macros libxkbcommon-x11-devel \
@@ -13,8 +13,11 @@ RUN yum -y install almalinux-release-devel epel-release && yum config-manager --
   gcc-toolset-14-gcc-c++ gcc-toolset-14-gcc-gfortran glibc-locale-source gdb && localedef -i en_US -f UTF-8 en_US.UTF-8
 
 ENV LANG="en_US.utf8" MAKEFLAGS="-j8"
-ENV PATH=/opt/rh/gcc-toolset-14/root/usr/bin:$PATH LD_LIBRARY_PATH=/opt/rh/gcc-toolset-14/root/usr/lib64:/usr/local/lib
+ENV PATH=/opt/rh/gcc-toolset-14/root/usr/bin:$PATH LD_LIBRARY_PATH=/opt/rh/gcc-toolset-14/root/usr/lib64:/usr/local/lib64:/usr/local/lib
 WORKDIR /usr/local/src
+
+# cmake
+RUN wget https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9-linux-x86_64.sh && bash cmake-3.27.9-linux-x86_64.sh --skip-license --prefix=/usr/local
 
 # bison
 RUN curl -fsSL https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz | tar xz && cd bison* && ./configure && make > /dev/null 2>&1 && make install > /dev/null 2>&1 && cd - && rm -r bison*
@@ -43,11 +46,11 @@ RUN curl -fsSL https://github.com/davisking/dlib/archive/v20.0.tar.gz | tar xz &
 
 # cminpack
 RUN curl -fsSL https://github.com/devernay/cminpack/archive/v1.3.14.tar.gz | tar xz && cd cminpack* \
- && cmake -DCMINPACK_LIB_INSTALL_DIR=lib -DBUILD_SHARED_LIBS=ON -DBUILD_EXAMPLES=OFF -DCMINPACK_PRECISION=d -DUSE_BLAS=OFF . && make install > /dev/null 2>&1 && cd - && rm -r cminpack*
+ && cmake -DBUILD_SHARED_LIBS=ON -DBUILD_EXAMPLES=OFF -DCMINPACK_PRECISION=d -DUSE_BLAS=OFF . && make install > /dev/null 2>&1 && cd - && rm -r cminpack*
 
 # nlopt
 RUN curl -fsSL https://github.com/stevengj/nlopt/archive/v2.11.0.tar.gz | tar xz && cd nlopt* \
- && cmake -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_UNITY_BUILD=ON -DNLOPT_PYTHON=OFF -DNLOPT_OCTAVE=OFF -DNLOPT_GUILE=OFF -DNLOPT_JAVA=OFF . && make install > /dev/null 2>&1 && cd - && rm -r nlopt*
+ && cmake -DCMAKE_UNITY_BUILD=ON -DNLOPT_PYTHON=OFF -DNLOPT_OCTAVE=OFF -DNLOPT_GUILE=OFF -DNLOPT_JAVA=OFF . && make install > /dev/null 2>&1 && cd - && rm -r nlopt*
 
 # hdf5
 RUN curl -fsSL https://github.com/HDFGroup/hdf5/archive/refs/tags/2.2.0.tar.gz | tar xz && cd hdf5* && cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DHDF5_BUILD_CPP_LIB=ON -DBUILD_TESTING=OFF -DHDF5_BUILD_TOOLS=OFF -DHDF5_BUILD_EXAMPLES=OFF -DHDF5_BUILD_UTILS=OFF -DBUILD_STATIC_LIBS=OFF -DHDF5_ENABLE_ZLIB_SUPPORT=ON -B build . && cd build && make install > /dev/null 2>&1 && cd ../.. && rm -r hdf5*
@@ -67,7 +70,7 @@ RUN curl -fsSL https://github.com/google/glog/archive/v0.7.1.tar.gz | tar xz && 
 
 # ceres
 RUN curl -fsSL https://github.com/ceres-solver/ceres-solver/archive/2.2.0.tar.gz | tar xz && cd ceres* \
- && cmake -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BENCHMARKS=OFF -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DGFLAGS=OFF -DSUITESPARSE=OFF . \
+ && cmake -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BENCHMARKS=OFF -DBUILD_SHARED_LIBS=ON -DGFLAGS=OFF -DSUITESPARSE=OFF . \
  && make install > /dev/null 2>&1 && cd - && rm -r ceres*
 
 # tbb
@@ -83,16 +86,16 @@ RUN wget -q https://github.com/AppImage/appimagetool/releases/download/continuou
  && appimagetool --version
 
 # openssl
-RUN curl -fsSL https://www.openssl.org/source/openssl-3.6.0.tar.gz | tar xz && cd openssl* \
- && ./config no-shared -fPIC --prefix=/opt/ssl && make depend > /dev/null 2>&1 && make > /dev/null 2>&1 && make install_sw > /dev/null 2>&1 && cd - && rm -r openssl*
+RUN curl -fsSL https://www.openssl.org/source/openssl-3.6.5.tar.gz | tar xz && cd openssl* \
+ && ./config shared --prefix=/usr/local --libdir=lib64 && make depend > /dev/null 2>&1 && make > /dev/null 2>&1 && make install_sw > /dev/null 2>&1 && cd - && rm -r openssl*
 
 # libffi
 RUN curl -fsSL https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz | tar xz && cd libffi* \
- && CFLAGS="-fPIC" ./configure --disable-shared --disable-multi-os-directory --prefix=/opt/ffi && make > /dev/null 2>&1 && make install > /dev/null 2>&1 && cd - && rm -r libffi*
+ && ./configure --disable-multi-os-directory --prefix=/usr/local && make > /dev/null 2>&1 && make install > /dev/null 2>&1 && cd - && rm -r libffi*
 
 # python
 RUN curl -fsSL https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz | tar xz && cd Python* \
- && ./configure --enable-shared --enable-optimizations PKG_CONFIG_PATH=/opt/ffi/lib/pkgconfig/:/opt/ssl/lib64/pkgconfig/ LDFLAGS="-Wl,-rpath /usr/local/lib -L/opt/ssl/lib64 -L/opt/ffi/lib -Wl,--exclude-libs,ALL" && make > /dev/null 2>&1 && make install > /dev/null 2>&1 \
+ && ./configure --enable-shared --enable-optimizations LDFLAGS="-Wl,-rpath /usr/local/lib64" && make > /dev/null 2>&1 && make install > /dev/null 2>&1 \
  && python3 -V && python3 -c "import ssl; import ctypes" && cd - && rm -r Python*
 
 # pip
@@ -101,22 +104,22 @@ RUN pip3 install "numpy<2.6" "scipy<1.19" matplotlib ipython sphinx numpydoc dil
 # superlu
 RUN git clone -b v4.0.2 --depth 1 https://github.com/xiaoyeli/superlu_mt.git && cd superlu_mt \
  && cmake -DPLAT="_OPENMP" -DBUILD_SHARED_LIBS=OFF -Denable_tests=OFF -Denable_examples=OFF \
-    -DCMAKE_INSTALL_LIBDIR=lib -DSUPERLUMT_INSTALL_INCLUDEDIR=include . \
+    -DSUPERLUMT_INSTALL_INCLUDEDIR=include . \
  && make install > /dev/null 2>&1 && cd - && rm -r superlu_mt
 
 # sundials
 RUN curl -fsSL https://github.com/LLNL/sundials/archive/v7.9.0.tar.gz | tar xz && cd sundials* \
  && cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF -DSUNDIALS_ENABLE_C_EXAMPLES=OFF \
-    -DSUNDIALS_ENABLE_LAPACK=ON -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DSUNDIALS_INDEX_SIZE=32 -DCMAKE_INSTALL_LIBDIR=lib \
+    -DSUNDIALS_ENABLE_LAPACK=ON -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DSUNDIALS_INDEX_SIZE=32 \
     -DSUNDIALS_ENABLE_SUPERLUMT=ON -DSUPERLUMT_THREAD_TYPE=OPENMP -DSUPERLUMT_INCLUDE_DIR="/usr/local/include" \
     -DSUNDIALS_ENABLE_SUPERLUMT_CHECKS=ON -DSUPERLUMT_LIBRARY=libsuperlu_mt_OPENMP.a \
-    -DSUPERLUMT_LIBRARIES="/usr/local/lib/libsuperlu_mt_OPENMP.a;blas" \
+    -DSUPERLUMT_LIBRARIES="/usr/local/lib64/libsuperlu_mt_OPENMP.a;blas" \
     -B build . \
  && make install -C build > /dev/null 2>&1 && cd - && rm -r sundials*
 
 # fmilib
 RUN curl -fsSL https://github.com/modelon-community/fmi-library/archive/3.0.4.tar.gz | tar xz && cd fmi-library* \
- && cmake -DFMILIB_BUILD_STATIC_LIB=OFF -DFMILIB_BUILD_TESTS=OFF -DCMAKE_INSTALL_LIBDIR=lib -B build . \
+ && cmake -DFMILIB_BUILD_STATIC_LIB=OFF -DFMILIB_BUILD_TESTS=OFF -B build . \
  && make install -C build > /dev/null 2>&1 && cd - && rm -r fmi*
 
 # assimulo
@@ -146,12 +149,11 @@ RUN curl -fsSL https://github.com/ninja-build/ninja/archive/refs/tags/v1.11.1.ta
 
 # wayland
 RUN curl -fsSL https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.25.0/downloads/wayland-1.25.0.tar.xz | tar xJ && cd wayland* \
- && meson build --buildtype=release -Ddocumentation=false && ninja -C build install > /dev/null 2>&1 && cd - && rm -r wayland*
+ && PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/ meson build --buildtype=release -Ddocumentation=false && ninja -C build install > /dev/null 2>&1 && cd - && rm -r wayland*
 
 # qt
-RUN wget https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9-linux-x86_64.sh && bash cmake-3.27.9-linux-x86_64.sh --skip-license --prefix=/usr/local
 ADD qtbase-freetype28.patch qtbase-icu59.patch ./
-RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz | tar xJ && cd qtbase-everywhere* && patch -p1 -i ../qtbase-freetype28.patch && patch -p1 -R -i ../qtbase-icu59.patch && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_ARCHDATADIR=lib/qt -DQT_BUILD_TESTS=FALSE -DQT_BUILD_EXAMPLES=FALSE -DINPUT_xcb=yes -DINPUT_mimetype_database_compression=none -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtbase*
+RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz | tar xJ && cd qtbase-everywhere* && patch -p1 -i ../qtbase-freetype28.patch && patch -p1 -R -i ../qtbase-icu59.patch && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_ARCHDATADIR=lib/qt -DQT_BUILD_TESTS=FALSE -DQT_BUILD_EXAMPLES=FALSE -DINPUT_xcb=yes -DINPUT_mimetype_database_compression=none -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 -DFEATURE_openssl_linked=ON -DOPENSSL_ROOT_DIR=/usr/local . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtbase*
 RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qt5compat-everywhere-src-6.12.1.tar.xz | tar xJ && cd qt5compat* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qt5compat*
 RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz | tar xJ && cd qtsvg* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtsvg*
 RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz | tar xJ && cd qttools* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=6 . && ninja install install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qttools*
@@ -173,12 +175,12 @@ RUN curl -fsSL https://paraview.org/files/v6.2/ParaView-v6.2.1.tar.xz | tar xJ &
 # openturns
 RUN git clone -b v1.28 --depth 1 https://github.com/openturns/openturns.git && cd openturns \
  && cmake -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 \
-    -DPython_EXECUTABLE=/usr/local/bin/python3 -DCMAKE_INSTALL_LIBDIR=lib . \
+    -DPython_EXECUTABLE=/usr/local/bin/python3 . \
  && make install > /dev/null 2>&1 && cd - && rm -r openturns*
 
 # otmorris
 RUN git clone -b v0.21 --depth 1 https://github.com/openturns/otmorris.git && cd otmorris \
- && cmake -DPython_EXECUTABLE=/usr/local/bin/python3 -DCMAKE_INSTALL_LIBDIR=lib . \
+ && cmake -DPython_EXECUTABLE=/usr/local/bin/python3 . \
  && make install > /dev/null 2>&1 && cd - && rm -r otmorris*
 
 # otfmi
