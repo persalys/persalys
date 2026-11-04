@@ -60,7 +60,6 @@ plan_0.setOriginalInputSample(inputSample)
 plan_0.setBlockSize(2)
 interestVariables = ['G']
 plan_0.setInterestVariables(interestVariables)
-plan_0.run()
 myStudy.add(plan_0)
 persalys.Study.Add(myStudy)
 
