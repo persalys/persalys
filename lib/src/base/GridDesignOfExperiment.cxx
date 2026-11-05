@@ -224,9 +224,6 @@ String GridDesignOfExperiment::getPythonScript() const
   oss << "interestVariables = " << Parameters::GetOTDescriptionStr(getInterestVariables()) << "\n";
   oss << getName() << ".setInterestVariables(interestVariables)\n";
 
-  if (getResult().getDesignOfExperiment().getOutputSample().getSize())
-    oss << getName() << ".run()\n";
-
   return oss;
 }
 
