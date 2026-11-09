@@ -89,9 +89,24 @@ RequestExecutionLevel user
 
 Function DirectoryEmptyLeave
   ; Check if the installation folder is empty
-  IfFileExists "$INSTDIR\*.*" 0 skip_abort
+  ; Note: IfFileExists "$INSTDIR\*.*" cannot be used here: it matches "." and "..",
+  ; so any existing (even empty) directory looks non-empty, and it misses
+  ; extensionless files. Enumerate and ignore "." and ".." instead.
+  FindFirst $0 $1 "$INSTDIR\*"
+  StrCmp $0 "" skip_abort
+  check_loop:
+    StrCmp $1 "" done
+    StrCmp $1 "." get_next
+    StrCmp $1 ".." get_next
+    ; any other entry means the directory exists and is not empty
+    FindClose $0
     MessageBox MB_OK|MB_ICONEXCLAMATION "The installation directory you have chosen, $INSTDIR, is not empty. $\rPlease select an empty directory." /SD IDOK
     Abort
+  get_next:
+    FindNext $0 $1
+    Goto check_loop
+  done:
+    FindClose $0
   skip_abort:
 FunctionEnd
 
