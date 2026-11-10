@@ -270,6 +270,7 @@ void OptimizationAnalysis::launch()
   solver.setProblem(problem);
   solver.setStartingPoint(variableInputsValues_);
   solver.setMaximumCallsNumber(getMaximumCallsNumber());
+  solver.setMaximumTimeDuration(getMaximumTimeDuration());
   solver.setMaximumAbsoluteError(getMaximumAbsoluteError());
   solver.setMaximumRelativeError(getMaximumRelativeError());
   solver.setMaximumResidualError(getMaximumResidualError());
@@ -428,9 +429,22 @@ UnsignedInteger OptimizationAnalysis::getMaximumCallsNumber() const
 
 
 /* Maximum iterations number accessor */
-void OptimizationAnalysis::setMaximumCallsNumber(const UnsignedInteger maximumEvaluationNumber)
+void OptimizationAnalysis::setMaximumCallsNumber(const UnsignedInteger maximumCallsNumber)
 {
-  maximumEvaluationNumber_ = maximumEvaluationNumber;
+  maximumEvaluationNumber_ = maximumCallsNumber;
+}
+
+
+/* Maximum time duration accessor */
+void OptimizationAnalysis::setMaximumTimeDuration(const Scalar maximumTimeDuration)
+{
+  maximumTimeDuration_ = maximumTimeDuration;
+}
+
+
+Scalar OptimizationAnalysis::getMaximumTimeDuration() const
+{
+  return maximumTimeDuration_;
 }
 
 
@@ -633,6 +647,7 @@ Parameters OptimizationAnalysis::getParameters() const
   param.add("Constraints", constraints);
 
   param.add("Maximum number of calls", getMaximumCallsNumber());
+  param.add("Maximum time duration", getMaximumTimeDuration());
   param.add("Maximum absolute error", getMaximumAbsoluteError());
   param.add("Maximum relative error", getMaximumRelativeError());
   param.add("Maximum residual error", getMaximumResidualError());
@@ -693,6 +708,7 @@ String OptimizationAnalysis::getPythonScript() const
   oss << getName() << ".setVariablesType(" << Parameters::GetOTIndicesStr(getVariablesType()) << ")\n";
 
   oss << getName() << ".setMaximumCallsNumber(" << getMaximumCallsNumber() << ")\n";
+  oss << getName() << ".setMaximumTimeDuration(" << getMaximumTimeDuration() << ")\n";
   oss << getName() << ".setMaximumAbsoluteError(" << getMaximumAbsoluteError() << ")\n";
   oss << getName() << ".setMaximumRelativeError(" << getMaximumRelativeError() << ")\n";
   oss << getName() << ".setMaximumResidualError(" << getMaximumResidualError() << ")\n";
@@ -720,6 +736,7 @@ String OptimizationAnalysis::__repr__() const
       << " starting point=" << getStartingPoint()
       << " constraints=" << getRawEquations()
       << " maximumCallsNumber=" << getMaximumCallsNumber()
+      << " maximumTimeDuration=" << getMaximumTimeDuration()
       << " maximumAbsoluteError=" << getMaximumAbsoluteError()
       << " maximumRelativeError=" << getMaximumRelativeError()
       << " maximumResidualError=" << getMaximumResidualError()
@@ -741,6 +758,7 @@ void OptimizationAnalysis::save(Advocate & adv) const
   adv.saveAttribute("variablesType_", variablesType_);
   adv.saveAttribute("startingPoint_", startingPoint_);
   adv.saveAttribute("maximumEvaluationNumber_", maximumEvaluationNumber_);
+  adv.saveAttribute("maximumTimeDuration_", maximumTimeDuration_);
   adv.saveAttribute("maximumAbsoluteError_", maximumAbsoluteError_);
   adv.saveAttribute("maximumRelativeError_", maximumRelativeError_);
   adv.saveAttribute("maximumResidualError_", maximumResidualError_);
@@ -764,6 +782,8 @@ void OptimizationAnalysis::load(Advocate & adv)
   adv.loadAttribute("isMinimization_", isMinimization_);
   adv.loadAttribute("startingPoint_", startingPoint_);
   adv.loadAttribute("maximumEvaluationNumber_", maximumEvaluationNumber_);
+  if (adv.hasAttribute("maximumTimeDuration_"))
+    adv.loadAttribute("maximumTimeDuration_", maximumTimeDuration_);
   adv.loadAttribute("maximumAbsoluteError_", maximumAbsoluteError_);
   adv.loadAttribute("maximumRelativeError_", maximumRelativeError_);
   adv.loadAttribute("maximumResidualError_", maximumResidualError_);

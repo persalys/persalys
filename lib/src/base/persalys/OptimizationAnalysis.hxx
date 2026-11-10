@@ -115,6 +115,10 @@ public:
   void setMaximumCallsNumber(const OT::UnsignedInteger maximumCallsNumber);
   OT::UnsignedInteger getMaximumCallsNumber() const;
 
+  /** Maximum time duration accessor (in seconds, -1 means no time limit) */
+  void setMaximumTimeDuration(const OT::Scalar maximumTimeDuration);
+  OT::Scalar getMaximumTimeDuration() const;
+
   /** Maximum absolute error accessor */
   OT::Scalar getMaximumAbsoluteError() const;
   void setMaximumAbsoluteError(const OT::Scalar maximumAbsoluteError);
@@ -182,6 +186,7 @@ private:
   OT::Bool isMinimization_ = true;
   /** Number of outermost iterations (in case of nested iterations) */
   OT::UnsignedInteger maximumEvaluationNumber_;
+  OT::Scalar maximumTimeDuration_ = -1.0; /**< Maximum elapsed time in seconds (-1 means no time limit) */
   OT::Scalar maximumAbsoluteError_;    /**< Value of ||x_n - x_{n-1}|| */
   OT::Scalar maximumRelativeError_;    /**< Value of ||x_n - x_{n-1}|| / ||x_n|| */
   OT::Scalar maximumResidualError_;    /**< Value of ||objectiveFunction(x_n) - objectiveFunction(x_{n-1})|| */

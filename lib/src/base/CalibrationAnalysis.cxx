@@ -490,6 +490,7 @@ Parameters CalibrationAnalysis::getParameters() const
   {
     param.add("Bootstrap resampling size", getBootStrapSize());
     param.add("Maximum number of calls", getOptimizationAlgorithm().getMaximumCallsNumber());
+    param.add("Maximum time duration", getOptimizationAlgorithm().getMaximumTimeDuration());
     param.add("Maximum absolute error", getOptimizationAlgorithm().getMaximumAbsoluteError());
     param.add("Maximum relative error", getOptimizationAlgorithm().getMaximumRelativeError());
     param.add("Maximum residual error", getOptimizationAlgorithm().getMaximumResidualError());
@@ -544,6 +545,7 @@ String CalibrationAnalysis::getPythonScript() const
     // optimization algo
     oss << "optimizationAlgo = " << getName() << ".getOptimizationAlgorithm()\n";
     oss << "optimizationAlgo.setMaximumCallsNumber(" << getOptimizationAlgorithm().getMaximumCallsNumber() << ")\n";
+    oss << "optimizationAlgo.setMaximumTimeDuration(" << getOptimizationAlgorithm().getMaximumTimeDuration() << ")\n";
     oss << "optimizationAlgo.setMaximumAbsoluteError(" << getOptimizationAlgorithm().getMaximumAbsoluteError() << ")\n";
     oss << "optimizationAlgo.setMaximumRelativeError(" << getOptimizationAlgorithm().getMaximumRelativeError() << ")\n";
     oss << "optimizationAlgo.setMaximumResidualError(" << getOptimizationAlgorithm().getMaximumResidualError() << ")\n";
@@ -593,6 +595,7 @@ String CalibrationAnalysis::__repr__() const
   {
     oss << " bootStrapSize=" << getBootStrapSize()
         << " maximumCallsNumber=" << getOptimizationAlgorithm().getMaximumCallsNumber()
+        << " maximumTimeDuration=" << getOptimizationAlgorithm().getMaximumTimeDuration()
         << " maximumAbsoluteError=" << getOptimizationAlgorithm().getMaximumAbsoluteError()
         << " maximumRelativeError=" << getOptimizationAlgorithm().getMaximumRelativeError()
         << " maximumResidualError=" << getOptimizationAlgorithm().getMaximumResidualError()

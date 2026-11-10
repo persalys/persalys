@@ -25,6 +25,7 @@
 #include "persalys/OptimizationTableModel.hxx"
 #include "persalys/OptimizationAnalysis.hxx"
 #include "persalys/LogDoubleSpinBox.hxx"
+#include "persalys/DoubleSpinBox.hxx"
 #include "persalys/UIntSpinBox.hxx"
 #include "persalys/OptimizationAlgoPage.hxx"
 #include "persalys/ConstraintsPage.hxx"
@@ -77,6 +78,7 @@ public:
   void initialize(const T& optimAlgo)
   {
     evaluationsSpinBox_->setValue(optimAlgo.getMaximumCallsNumber());
+    maximumTimeSpinBox_->setValue(optimAlgo.getMaximumTimeDuration());
     absoluteErrSpinBox_->setValue(optimAlgo.getMaximumAbsoluteError());
     relativeErrSpinBox_->setValue(optimAlgo.getMaximumRelativeError());
     residualErrSpinBox_->setValue(optimAlgo.getMaximumResidualError());
@@ -86,6 +88,7 @@ public:
   void updateAlgorithm(T& optimAlgo)
   {
     optimAlgo.setMaximumCallsNumber(evaluationsSpinBox_->value());
+    optimAlgo.setMaximumTimeDuration(maximumTimeSpinBox_->value());
     optimAlgo.setMaximumRelativeError(relativeErrSpinBox_->value());
     optimAlgo.setMaximumResidualError(residualErrSpinBox_->value());
     optimAlgo.setMaximumConstraintError(constraintErrSpinBox_->value());
@@ -98,6 +101,7 @@ public:
 
 private:
   UIntSpinBox * evaluationsSpinBox_ = nullptr;
+  DoubleSpinBox * maximumTimeSpinBox_ = nullptr;
   LogDoubleSpinBox * absoluteErrSpinBox_ = nullptr;
   LogDoubleSpinBox * relativeErrSpinBox_ = nullptr;
   LogDoubleSpinBox * residualErrSpinBox_ = nullptr;

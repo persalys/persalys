@@ -152,6 +152,16 @@ OptimizationStoppingCriteria::OptimizationStoppingCriteria(QWidget* parent)
   evaluationsSpinBox_->setSingleStep(5);
   addWidget(evaluationsSpinBox_, 0, 1);
 
+  // Maximum time duration
+  label = new QLabel(tr("Maximum time duration (s)"));
+  label->setToolTip(tr("-1 means no time limit"));
+  addWidget(label, 0, 2);
+  maximumTimeSpinBox_ = new DoubleSpinBox;
+  label->setBuddy(maximumTimeSpinBox_);
+  maximumTimeSpinBox_->setToolTip(tr("-1 means no time limit"));
+  maximumTimeSpinBox_->setRange(-1., 1e12);
+  addWidget(maximumTimeSpinBox_, 0, 3);
+
   // Absolute error
   label = new QLabel(tr("Absolute error"));
   addWidget(label, 1, 0);

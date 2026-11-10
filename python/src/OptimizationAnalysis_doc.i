@@ -76,6 +76,16 @@ maximumRelativeError : float
 
 // ---------------------------------------------------------------------
 
+%feature("docstring") PERSALYS::OptimizationAnalysis::getMaximumTimeDuration
+"Accessor to maximum allowed elapsed time in seconds.
+
+Returns
+-------
+maximumTimeDuration : float
+    Maximum allowed elapsed time in seconds. A negative value means no time limit."
+
+// ---------------------------------------------------------------------
+
 %feature("docstring") PERSALYS::OptimizationAnalysis::getMaximumResidualError
 "Accessor to maximum allowed residual error.
 
@@ -133,6 +143,16 @@ Parameters
 ----------
 maximumRelativeError : float
     Maximum allowed relative error."
+
+// ---------------------------------------------------------------------
+
+%feature("docstring") PERSALYS::OptimizationAnalysis::setMaximumTimeDuration
+"Accessor to maximum allowed elapsed time in seconds.
+
+Parameters
+----------
+maximumTimeDuration : float
+    Maximum allowed elapsed time in seconds. A negative value means no time limit."
 
 // ---------------------------------------------------------------------
 
