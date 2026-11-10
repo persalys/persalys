@@ -57,6 +57,24 @@ names : :class:`~openturns.Description`
 
 // ---------------------------------------------------------------------
 
+%feature("docstring") PERSALYS::CalibrationAnalysis::GetSolverNames
+"Get the list of optimization solver names compatible with the calibration problem.
+
+Parameters
+----------
+bounds : :class:`~openturns.Interval`
+    Parameter bounds constraining the calibration optimization.
+    An empty interval means no bounds are applied.
+dimension : int
+    Number of inputs to calibrate.
+
+Returns
+-------
+names : :class:`~openturns.Description`
+    List of compatible optimization solver names, most relevant first."
+
+// ---------------------------------------------------------------------
+
 %feature("docstring") PERSALYS::CalibrationAnalysis::getMethodName
 "Accessor to the method name
 
@@ -140,6 +158,29 @@ Parameters
 algorithm : :py:class:`openturns.OptimizationAlgorithm`
     Optimization algorithm used by non linear algorithms.
     The optimization problem and the starting point are not taken into account."
+
+// ---------------------------------------------------------------------
+
+%feature("docstring") PERSALYS::CalibrationAnalysis::getBounds
+"Bounds accessor.
+
+Returns
+-------
+bounds : :py:class:`openturns.Interval`
+    Parameter bounds constraining the calibration.
+    An empty interval means no bounds are applied."
+
+// ---------------------------------------------------------------------
+
+%feature("docstring") PERSALYS::CalibrationAnalysis::setBounds
+"Bounds accessor.
+
+Parameters
+----------
+bounds : :py:class:`openturns.Interval`
+    Parameter bounds constraining the calibration.
+    Its dimension must match the number of inputs to calibrate and it must contain the prior mean.
+    An empty interval means no bounds are applied."
 
 // ---------------------------------------------------------------------
 

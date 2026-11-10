@@ -86,6 +86,47 @@ myStudy.add(analysis4)
 print("analysis=", analysis4)
 print("isBayesian=", analysis4.getResult().getCalibrationResult().isBayesian())
 
+# Gaussian non linear calibration with bounds
+solverNames = persalys.CalibrationAnalysis.GetSolverNames(ot.Interval(), 3)
+assert "TNC" in solverNames
+boundedInterval = ot.Interval([1.0e8, 1.0e9, 0.0], [1.0e9, 5.0e9, 20.0])
+solverNamesBounds = persalys.CalibrationAnalysis.GetSolverNames(boundedInterval, 3)
+assert len(solverNamesBounds) > 0
+analysis4b = persalys.CalibrationAnalysis("myAnalysis4b", observations)
+analysis4b.setMethodName("GaussianNonlinear")
+analysis4b.setErrorCovariance(errorCovariance)
+analysis4b.setBounds(boundedInterval)
+assert analysis4b.getBounds().getLowerBound() == boundedInterval.getLowerBound()
+analysis4b.setOptimizationAlgorithm(ot.OptimizationAlgorithm.GetByName("TNC"))
+analysis4b.run()
+myStudy.add(analysis4b)
+print("analysis=", analysis4b)
+thetaMAP = analysis4b.getResult().getCalibrationResult().getParameterMAP()
+assert boundedInterval.contains(thetaMAP)
+ott.assert_almost_equal(thetaMAP, [7.47517e08, 2.83374e09, 9.58942], 1e-2, 1)
+
+# - check bounds exceptions
+with ott.assert_raises(Exception):
+    analysis4b.setBounds(ot.Interval([0.0, 0.0], [1.0, 1.0]))
+# bounds must contain the prior mean
+with ott.assert_raises(Exception):
+    analysis4b.setBounds(ot.Interval([1.0e9, 1.0e9, 0.0], [2.0e9, 5.0e9, 20.0]))
+
+# Linear calibrations with bounds
+analysis1b = persalys.CalibrationAnalysis("myAnalysis1b", observations)
+analysis1b.setBounds(boundedInterval)
+analysis1b.run()
+thetaMAP = analysis1b.getResult().getCalibrationResult().getParameterMAP()
+assert boundedInterval.contains(thetaMAP)
+
+analysis3b = persalys.CalibrationAnalysis("myAnalysis3b", observations)
+analysis3b.setMethodName("GaussianLinear")
+analysis3b.setErrorCovariance(errorCovariance)
+analysis3b.setBounds(boundedInterval)
+analysis3b.run()
+thetaMAP = analysis3b.getResult().getCalibrationResult().getParameterMAP()
+assert boundedInterval.contains(thetaMAP)
+
 
 # analysis check
 

@@ -24,10 +24,13 @@
 #include <openturns/JointDistribution.hxx>
 #include <openturns/PersistentObjectFactory.hxx>
 #include <openturns/ParametricFunction.hxx>
+#include <openturns/SymbolicFunction.hxx>
 #include <openturns/LinearLeastSquaresCalibration.hxx>
 #include <openturns/NonLinearLeastSquaresCalibration.hxx>
 #include <openturns/GaussianLinearCalibration.hxx>
 #include <openturns/GaussianNonLinearCalibration.hxx>
+#include <openturns/LeastSquaresProblem.hxx>
+#include <openturns/Pagmo.hxx>
 #include <openturns/Dirac.hxx>
 #include <openturns/Normal.hxx>
 #include <openturns/KernelSmoothing.hxx>
@@ -94,6 +97,49 @@ Description CalibrationAnalysis::GetMethodNames()
 }
 
 
+Description CalibrationAnalysis::GetSolverNames(const Interval & bounds, const UnsignedInteger dimension)
+{
+  if (!dimension)
+    throw InvalidArgumentException(HERE) << "The dimension must be positive to list the compatible solvers";
+  if (bounds.getDimension() && bounds.getDimension() != dimension)
+    throw InvalidArgumentException(HERE) << "The bounds dimension must match the number of calibrated inputs";
+  // dummy residual function with the right input dimension and as many
+  // outputs as inputs as least-squares solvers require an overdetermined residual
+  const Description inputNames(Description::BuildDefault(dimension, "x"));
+  LeastSquaresProblem problem(SymbolicFunction(inputNames, inputNames));
+  if (bounds.getDimension())
+    problem.setBounds(bounds);
+  Description names(OptimizationAlgorithm::GetAlgorithmNames(problem));
+
+  // drop pagmo algos as they are parametrized by a population instead of a single point
+  const Description pagmoNames(Pagmo::GetAlgorithmNames());
+  for (UnsignedInteger i = 0; i < pagmoNames.getSize(); ++ i)
+  {
+    const UnsignedInteger index = names.find(pagmoNames[i]);
+    if (index < names.getSize())
+      names.erase(names.begin() + index);
+  }
+  return names;
+}
+
+
+CovarianceMatrix CalibrationAnalysis::BuildDefaultErrorCovariance(const Sample & outputSample)
+{
+  const UnsignedInteger dimension = outputSample.getDimension();
+  CovarianceMatrix covariance(dimension);
+  Point obsRange(dimension);
+  if (outputSample.getSize() > 0 && dimension > 0)
+    obsRange = outputSample.getMax() - outputSample.getMin();
+  for (UnsignedInteger i = 0; i < dimension; ++i)
+  {
+    // default observation error sigma: 2.5% of the observations range (95% of proba in 2*sigma covers 10% range)
+    const Scalar sigma = !(obsRange[i] > 0.0) ? 0.1 : 0.025 * obsRange[i];
+    covariance(i, i) = sigma * sigma;
+  }
+  return covariance;
+}
+
+
 void CalibrationAnalysis::initializeParameters()
 {
   const Description inputNames(getPhysicalModel().getInputNames());
@@ -120,13 +166,20 @@ void CalibrationAnalysis::initializeParameters()
   priorDistribution_ = JointDistribution(marginals);
   priorDistribution_.setDescription(calibratedInputs);
 
-  // set error covariance
-  errorCovariance_ = CovarianceMatrix(nbOutputs);
-  for (UnsignedInteger i = 0; i < nbOutputs; ++i)
-    errorCovariance_(i, i) = 0.01;
+  // set error covariance from the observations range by default
+  errorCovariance_ = BuildDefaultErrorCovariance(getObservations().getOutputSample());
+  if (errorCovariance_.getDimension() != nbOutputs)
+  {
+    errorCovariance_ = CovarianceMatrix(nbOutputs);
+    for (UnsignedInteger i = 0; i < nbOutputs; ++i)
+      errorCovariance_(i, i) = 0.01;
+  }
 
   // automatic selection of the optimization algorithm
   optimizationAlgorithm_ = OptimizationAlgorithm::Build(LeastSquaresProblem());
+
+  // no parameter bounds by default
+  bounds_ = Interval();
 }
 
 
@@ -143,6 +196,14 @@ void CalibrationAnalysis::launch()
   check(getCalibratedInputs(), priorDistribution_, getFixedInputs().getDescription(), fixedValues_);
   if (errorCovariance_.getDimension() != getObservations().getOutputSample().getDimension())
     throw InvalidArgumentException(HERE) << "The error covariance matrix dimension must equel to the number of observed outputs";
+  // check bounds
+  if (bounds_.getDimension())
+  {
+    if (bounds_.getDimension() != getCalibratedInputs().getSize())
+      throw InvalidArgumentException(HERE) << "The bounds dimension must equal the number of inputs to calibrate";
+    if (!bounds_.contains(priorDistribution_.getMean()))
+      throw InvalidArgumentException(HERE) << "The bounds must contain the prior mean (starting point of the optimization)";
+  }
 
   const Description modelInputNames(getPhysicalModel().getInputNames());
   const Description observedInputNames(getObservations().getInputSample().getDescription());
@@ -257,6 +318,8 @@ void CalibrationAnalysis::runCalibrationAlgorithm(const Function &paramFunction)
                                        getObservations().getOutputSample(),
                                        thetaPrior,
                                        ResourceMap::GetAsString("LinearLeastSquaresCalibration-Method"));
+    if (bounds_.getDimension())
+      algo.setBounds(bounds_);
     algo.run();
     result_.calibrationResult_ = algo.getResult();
   }
@@ -269,6 +332,8 @@ void CalibrationAnalysis::runCalibrationAlgorithm(const Function &paramFunction)
                                    priorCovariance,
                                    errorCovariance_,
                                    ResourceMap::GetAsString("GaussianLinearCalibration-Method"));
+    if (bounds_.getDimension())
+      algo.setBounds(bounds_);
     algo.run();
     result_.calibrationResult_ = algo.getResult();
   }
@@ -299,6 +364,8 @@ void CalibrationAnalysis::runNonLinearAlgorithm(T& algo)
   OptimizationAlgorithm optimAlgo(getOptimizationAlgorithm());
   optimAlgo.setStopCallback(&AnalysisImplementation::Stop, this);
   algo.setOptimizationAlgorithm(optimAlgo);
+  if (bounds_.getDimension())
+    algo.setBounds(bounds_);
   algo.setBootstrapSize(bootStrapSize_);
   algo.run();
   result_.calibrationResult_ = algo.getResult();
@@ -392,6 +459,9 @@ void CalibrationAnalysis::setCalibratedInputs(const Description &calibratedInput
   priorDistribution_.setDescription(calibratedInputs);
   fixedValues_ = fixedValues;
   fixedValues_.setDescription(fixedInputs);
+  // reset the bounds if they no longer match the calibrated inputs
+  if (bounds_.getDimension() && bounds_.getDimension() != calibratedInputs.getSize())
+    bounds_ = Interval();
 }
 
 
@@ -444,6 +514,22 @@ void CalibrationAnalysis::setOptimizationAlgorithm(const OptimizationAlgorithm &
 }
 
 
+void CalibrationAnalysis::setBounds(const Interval & bounds)
+{
+  if (bounds.getDimension())
+  {
+    if (bounds.getDimension() != priorDistribution_.getDimension())
+      throw InvalidArgumentException(HERE) << "The bounds dimension must equal the number of inputs to calibrate";
+    for (UnsignedInteger i = 0; i < bounds.getDimension(); ++i)
+      if (bounds.getMarginal(i).isEmpty())
+        throw InvalidArgumentException(HERE) << "The bounds must be valid: the lower bound must be less than the upper bound";
+    if (!bounds.contains(priorDistribution_.getMean()))
+      throw InvalidArgumentException(HERE) << "The bounds must contain the prior mean (starting point of the optimization)";
+  }
+  bounds_ = bounds;
+}
+
+
 void CalibrationAnalysis::setConfidenceIntervalLength(const Scalar length)
 {
   confidenceIntervalLength_ = length;
@@ -453,6 +539,17 @@ void CalibrationAnalysis::setConfidenceIntervalLength(const Scalar length)
 void CalibrationAnalysis::setBootStrapSize(const UnsignedInteger size)
 {
   bootStrapSize_ = size;
+}
+
+
+Bool CalibrationAnalysis::hasFiniteBounds() const
+{
+  for (UnsignedInteger i = 0; i < bounds_.getDimension(); ++ i)
+  {
+    if (bounds_.getFiniteLowerBound()[i] || bounds_.getFiniteUpperBound()[i])
+      return true;
+  }
+  return false;
 }
 
 
@@ -489,6 +586,12 @@ Parameters CalibrationAnalysis::getParameters() const
   if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
   {
     param.add("Bootstrap resampling size", getBootStrapSize());
+    param.add("Optimization algorithm", getOptimizationAlgorithm().getImplementation()->getClassName());
+  }
+  if (hasFiniteBounds())
+    param.add("Bounds", Parameters::GetOTIntervalDescription(bounds_).__str__());
+  if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
+  {
     param.add("Maximum number of calls", getOptimizationAlgorithm().getMaximumCallsNumber());
     param.add("Maximum time duration", getOptimizationAlgorithm().getMaximumTimeDuration());
     param.add("Maximum absolute error", getOptimizationAlgorithm().getMaximumAbsoluteError());
@@ -542,6 +645,19 @@ String CalibrationAnalysis::getPythonScript() const
   if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
   {
     oss << getName() << ".setBootStrapSize(" << getBootStrapSize() << ")\n";
+  }
+
+  if (hasFiniteBounds())
+  {
+    oss << "bounds = ot.Interval(" << Parameters::GetOTPointStr(bounds_.getLowerBound())
+        << ", " << Parameters::GetOTPointStr(bounds_.getUpperBound())
+        << ", " << Parameters::GetOTBoolCollectionStr(bounds_.getFiniteLowerBound())
+        << ", " << Parameters::GetOTBoolCollectionStr(bounds_.getFiniteUpperBound()) << ")\n";
+    oss << getName() << ".setBounds(bounds)\n";
+  }
+
+  if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
+  {
     // optimization algo
     oss << "optimizationAlgo = " << getName() << ".getOptimizationAlgorithm()\n";
     oss << "optimizationAlgo.setMaximumCallsNumber(" << getOptimizationAlgorithm().getMaximumCallsNumber() << ")\n";
@@ -594,7 +710,13 @@ String CalibrationAnalysis::__repr__() const
   if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
   {
     oss << " bootStrapSize=" << getBootStrapSize()
-        << " maximumCallsNumber=" << getOptimizationAlgorithm().getMaximumCallsNumber()
+        << " optimizationAlgorithm=" << getOptimizationAlgorithm().getImplementation()->getClassName();
+  }
+  if (hasFiniteBounds())
+    oss << " bounds=" << bounds_;
+  if (getMethodName().compare(getMethodName().size() - 9, 9, "Nonlinear") == 0)
+  {
+    oss << " maximumCallsNumber=" << getOptimizationAlgorithm().getMaximumCallsNumber()
         << " maximumTimeDuration=" << getOptimizationAlgorithm().getMaximumTimeDuration()
         << " maximumAbsoluteError=" << getOptimizationAlgorithm().getMaximumAbsoluteError()
         << " maximumRelativeError=" << getOptimizationAlgorithm().getMaximumRelativeError()
@@ -614,6 +736,7 @@ void CalibrationAnalysis::save(Advocate & adv) const
   adv.saveAttribute("confidenceIntervalLength_", confidenceIntervalLength_);
   adv.saveAttribute("bootStrapSize_", bootStrapSize_);
   adv.saveAttribute("optimizationAlgorithm_", optimizationAlgorithm_);
+  adv.saveAttribute("bounds_", bounds_);
   adv.saveAttribute("priorDistribution_", priorDistribution_);
   adv.saveAttribute("fixedValues_", fixedValues_);
   adv.saveAttribute("errorCovariance_", errorCovariance_);
@@ -630,6 +753,8 @@ void CalibrationAnalysis::load(Advocate & adv)
   adv.loadAttribute("confidenceIntervalLength_", confidenceIntervalLength_);
   adv.loadAttribute("bootStrapSize_", bootStrapSize_);
   adv.loadAttribute("optimizationAlgorithm_", optimizationAlgorithm_);
+  if (adv.hasAttribute("bounds_"))
+    adv.loadAttribute("bounds_", bounds_);
   adv.loadAttribute("priorDistribution_", priorDistribution_);
   adv.loadAttribute("fixedValues_", fixedValues_);
   adv.loadAttribute("errorCovariance_", errorCovariance_);

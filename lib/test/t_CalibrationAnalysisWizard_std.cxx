@@ -6,6 +6,7 @@
 
 #include <openturns/OTtypes.hxx>
 #include <openturns/Normal.hxx>
+#include <openturns/Interval.hxx>
 #include <openturns/LogNormalMuSigma.hxx>
 #include <openturns/Uniform.hxx>
 #include <openturns/ParametricFunction.hxx>
@@ -89,7 +90,9 @@ private slots:
     CorrelationMatrix R2(1);
     R2(0, 0) = 0.2;
     analysis.setErrorCovariance(R2);
-    OptimizationAlgorithm optimAlgo(analysis.getOptimizationAlgorithm());
+    Interval bounds(Point(2, 0.), Point(2, 10.));
+    analysis.setBounds(bounds);
+    OptimizationAlgorithm optimAlgo(OptimizationAlgorithm::GetByName("CMinpack"));
     optimAlgo.setMaximumCallsNumber(75);
     optimAlgo.setMaximumAbsoluteError(1e-4);
     analysis.setOptimizationAlgorithm(optimAlgo);
@@ -100,6 +103,8 @@ private slots:
 
     // checks
     QVERIFY2(wizard.getAnalysis().getParameters() == analysis.getParameters(), "The two CalibrationAnalysis must be equal");
+    QVERIFY2(wizard.boundsPage_->getBounds().getLowerBound() == bounds.getLowerBound(), "Wrong bounds");
+    QVERIFY2(wizard.algoPage_->getSolverName() == "CMinpack", "Wrong solver");
   }
 
 
@@ -123,10 +128,10 @@ private slots:
     wizard.next();
     // - next page
     QVERIFY2(wizard.currentId() == 1, "Current page ID must be 1");
-    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Param, "Next page ID must be Page_Param");
+    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Bounds, "Next page ID must be Page_Bounds");
 
     buttonGroup->button(CalibrationIntroPage::NonlinearLeastSquares)->click();
-    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Param, "Next page ID must be Page_Param");
+    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Bounds, "Next page ID must be Page_Bounds");
     analysis.setMethodName("LeastSquaresNonlinear");
     QVERIFY2(wizard.getAnalysis().getParameters() == analysis.getParameters(), "The two CalibrationAnalysis must be equal");
 
@@ -139,6 +144,65 @@ private slots:
     QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_PriorDist, "Next page ID must be Page_PriorDist");
     analysis.setMethodName("GaussianNonlinear");
     QVERIFY2(wizard.getAnalysis().getParameters() == analysis.getParameters(), "The two CalibrationAnalysis must be equal");
+  }
+
+
+  void TestNonLinearPages()
+  {
+    // create the analysis
+    CalibrationAnalysis analysis("analysis", observations);
+    analysis.setMethodName("LeastSquaresNonlinear");
+
+    // create the wizard
+    CalibrationAnalysisWizard wizard(analysis);
+    wizard.show();
+
+    // checks : Intro -> RefPoint -> Bounds -> Algo -> Param
+    wizard.next();
+    QVERIFY2(wizard.currentId() == CalibrationAnalysisWizard::Page_RefPoint, "Current page ID must be Page_RefPoint");
+    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Bounds, "Next page ID must be Page_Bounds");
+    wizard.next();
+    QVERIFY2(wizard.currentId() == CalibrationAnalysisWizard::Page_Bounds, "Current page ID must be Page_Bounds");
+    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Algo, "Next page ID must be Page_Algo");
+
+    // set finite bounds on the first calibrated input
+    CalibrationBoundsTableModel * boundsModel = wizard.boundsPage_->tableModel_;
+    const int nbCalibrated = boundsModel->rowCount();
+    QVERIFY2(nbCalibrated > 0, "At least an input must be calibrated");
+    const double startingPoint = boundsModel->data(boundsModel->index(0, 1), Qt::EditRole).toDouble();
+    boundsModel->setData(boundsModel->index(0, 2), Qt::Checked, Qt::CheckStateRole);
+    boundsModel->setData(boundsModel->index(0, 2), startingPoint - 1., Qt::EditRole);
+    boundsModel->setData(boundsModel->index(0, 3), Qt::Checked, Qt::CheckStateRole);
+    boundsModel->setData(boundsModel->index(0, 3), startingPoint + 1., Qt::EditRole);
+    const Interval bounds(wizard.boundsPage_->getBounds());
+    QVERIFY2(bounds.getDimension() == (UnsignedInteger)nbCalibrated, "Wrong bounds dimension");
+    QVERIFY2((bool)bounds.getFiniteLowerBound()[0] && (bool)bounds.getFiniteUpperBound()[0], "Bounds must be finite");
+
+    wizard.next();
+    QVERIFY2(wizard.currentId() == CalibrationAnalysisWizard::Page_Algo, "Current page ID must be Page_Algo");
+    QVERIFY2(wizard.nextId() == CalibrationAnalysisWizard::Page_Param, "Next page ID must be Page_Param");
+    // the algorithm list depends on the bounds
+    const Description solversWithoutBounds(CalibrationAnalysis::GetSolverNames(Interval(), nbCalibrated));
+    const Description solversWithBounds(CalibrationAnalysis::GetSolverNames(bounds, nbCalibrated));
+    const String selectedSolver(wizard.algoPage_->getSolverName());
+    QVERIFY2(selectedSolver != "", "A solver must be selected");
+    QVERIFY2(solversWithoutBounds.getSize() > 0, "Compatible solvers must be found without bounds");
+    QVERIFY2(solversWithBounds.getSize() > 0, "Compatible solvers must be found with bounds");
+    QVERIFY2(solversWithBounds.contains(selectedSolver), "Selected solver must be compatible with bounds");
+    const String selectedClass(OptimizationAlgorithm::GetByName(selectedSolver).getImplementation()->getClassName());
+    QVERIFY2(selectedClass == "CMinpack" || selectedClass == "Ceres", "Only least-squares solvers must be offered");
+
+    wizard.next();
+    QVERIFY2(wizard.currentId() == CalibrationAnalysisWizard::Page_Param, "Current page ID must be Page_Param");
+
+    // the round-tripped analysis must carry the bounds and the selected solver
+    const Analysis resultedStdAnalysis(wizard.getAnalysis());
+    const CalibrationAnalysis * resultedAnalysis = dynamic_cast<const CalibrationAnalysis*>(resultedStdAnalysis.getImplementation().get());
+    QVERIFY2(resultedAnalysis, "Wrong analysis type");
+    QVERIFY2(resultedAnalysis->getBounds().getDimension() == (UnsignedInteger)nbCalibrated, "Wrong bounds dimension");
+    const String resultedClass(resultedAnalysis->getOptimizationAlgorithm().getImplementation()->getClassName());
+    const String expectedClass(OptimizationAlgorithm::GetByName(selectedSolver).getImplementation()->getClassName());
+    QVERIFY2(resultedClass == expectedClass, "Wrong solver");
   }
 
 
