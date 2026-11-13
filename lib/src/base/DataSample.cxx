@@ -131,7 +131,8 @@ void DataSample::searchMinMax() const
     // look for another occurrence of min
     if (minmax.first != sampleOut->end())
     {
-      for (OT::NSI_iterator it = std::next(minmax.first); it != sampleOut->end(); ++it)
+      OT::NSI_iterator it = minmax.first;
+      for (++it; it != sampleOut->end(); ++it)
       {
         if (*it == *(minmax.first))
         {
@@ -144,8 +145,10 @@ void DataSample::searchMinMax() const
     // look for another occurrence of max
     if (minmax.second != sampleOut->begin())
     {
-      for (OT::NSI_iterator it = std::prev(minmax.second); it != sampleOut->begin(); --it)
+      OT::NSI_iterator it = minmax.second;
+      for (; it != sampleOut->begin(); )
       {
+        --it;
         if (*it == *(minmax.second))
         {
           inMaxSample.add(getInputSample()[it - sampleOut->begin()]);
