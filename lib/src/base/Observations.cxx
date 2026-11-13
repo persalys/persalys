@@ -204,7 +204,7 @@ String Observations::getPythonScript() const
 
   if (importedDataset_)
   {
-    oss << "fileName=" << "'" << importedDataset_->getFileName() << "'\n";
+    oss << "fileName=" << "r'" << importedDataset_->getFileName() << "'\n";
     oss << "inputColumns=" << Parameters::GetOTIndicesStr(importedDataset_->getInputColumns()) << "\n";
     oss << "outputColumns=" << Parameters::GetOTIndicesStr(importedDataset_->getOutputColumns()) << "\n";
     oss << "inputNames=" << Parameters::GetOTDescriptionStr(getInputNames()) << "\n";

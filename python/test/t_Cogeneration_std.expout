@@ -2036,7 +2036,7 @@ interestVariables = ['Ep']
 aDesign_0.setInterestVariables(interestVariables)
 myStudy.add(aDesign_0)
 inputColumns = [0, 1, 2]
-anotherDesign = persalys.ImportedDesignOfExperiment('anotherDesign', myPhysicalModel, 'tCogenSample.csv', inputColumns)
+anotherDesign = persalys.ImportedDesignOfExperiment('anotherDesign', myPhysicalModel, r'tCogenSample.csv', inputColumns)
 anotherDesign.setBlockSize(1)
 interestVariables = ['Ep']
 anotherDesign.setInterestVariables(interestVariables)

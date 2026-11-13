@@ -206,7 +206,7 @@ String ImportedDesignOfExperiment::getPythonScript() const
   oss << "inputColumns = " << Parameters::GetOTIndicesStr(importedDataset_.getInputColumns()) << "\n";
 
   oss << getName() << " = persalys.ImportedDesignOfExperiment('" << getName() << "', " << getPhysicalModel().getName() << ", ";
-  oss << "'" << importedDataset_.getFileName() << "', inputColumns)\n";
+  oss << "r'" << importedDataset_.getFileName() << "', inputColumns)\n";
 
   oss << getName() << ".setBlockSize(" << getBlockSize() << ")\n";
   oss << "interestVariables = " << Parameters::GetOTDescriptionStr(getInterestVariables()) << "\n";
