@@ -323,7 +323,7 @@ QWidget* SimulationReliabilityResultWindow::getSummaryTab()
         perEventTable->resizeToContents();
         pageLayout->addWidget(perEventTable, 0, Qt::AlignTop);
       }
-      catch (const std::exception &ex) {
+      catch (const std::exception &) {
         // do nothing
       }
 

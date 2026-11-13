@@ -297,7 +297,7 @@ void FMIPhysicalModelWindow::evaluateOutputs()
   {
     eval.run();
   }
-  catch (const std::exception& ex)
+  catch (const std::exception&)
   {
     // do nothing
   }
