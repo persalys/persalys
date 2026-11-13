@@ -23,6 +23,7 @@
 #include <stdint.h>
 #include <chrono>
 #include <filesystem>
+#include <string>
 
 using namespace OT;
 
@@ -377,7 +378,21 @@ Sample Tools::ImportRawSample(const String &fileName)
   std::uintmax_t fileSize;
   try
   {
+#if defined(_WIN32)
+    // std::filesystem::path built from std::string uses the ANSI code page,
+    // but file names here are UTF-8 encoded: convert explicitly (openturns
+    // handles UTF-8 file names itself, so the original name is kept below).
+    // std::filesystem::u8path is deprecated since C++20.
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+    const std::u8string u8FileName(reinterpret_cast<const char8_t *>(fileName.data()),
+                                   reinterpret_cast<const char8_t *>(fileName.data() + fileName.size()));
+    fileSize = std::filesystem::file_size(std::filesystem::path{u8FileName});
+#else
+    fileSize = std::filesystem::file_size(std::filesystem::u8path(fileName));
+#endif
+#else
     fileSize = std::filesystem::file_size(fileName);
+#endif
   }
   catch (const std::filesystem::filesystem_error &)
   {
