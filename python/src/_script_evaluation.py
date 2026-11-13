@@ -42,6 +42,9 @@ _POOL_WORKERS = None
 # The model function inside a worker process, filled in by initialize().
 _EXEC = None
 
+# Whether the spawn preparation was already neutralized, see _strip_main_reimport.
+_MAIN_REIMPORT_STRIPPED = False
+
 
 def initialize(code):
     """Build the model inside a worker process.
@@ -132,24 +135,60 @@ def _start(code, process_number):
     # Forking is kept on purpose. A worker needs about fifteen milliseconds to
     # appear with fork against seventy with spawn, and it is the same once it
     # is up: what each worker spends the most time on is importing the model
-    # code, half a second for either method. The difference is small, but the
-    # other way round is not an option, since spawn makes every worker import
-    # this script again and so requires the caller to guard it with
-    # if __name__ == "__main__", which a user model or the graphical interface
-    # has no reason to do.
+    # code, half a second for either method.
     context = None
     if "fork" in multiprocessing.get_all_start_methods():
         context = multiprocessing.get_context("fork")
+    else:
+        # No fork: workers are spawned, and the spawn machinery re-imports
+        # __main__ in every worker by default. The workers only need this
+        # module, which is importable, and the model, which travels as data,
+        # so the re-import is pointless; worse, it re-executes the user
+        # script in every worker, while neither a user model nor the
+        # graphical interface has any reason to be guarded with
+        # if __name__ == "__main__". Leave __main__ alone, like loky does.
+        _strip_main_reimport()
 
     if sys.platform == "win32":
-        # without this each worker opens a console window
-        multiprocessing.set_executable(
-            os.path.join(sys.exec_prefix, "pythonw.exe"))
+        # without this each worker opens a console window; the executable
+        # may be missing (embedded interpreter, ...), keep the default then
+        pythonw_executable = os.path.join(sys.exec_prefix, "pythonw.exe")
+        if os.path.isfile(pythonw_executable):
+            multiprocessing.set_executable(pythonw_executable)
 
     return ProcessPoolExecutor(max_workers=process_number or None,
                                mp_context=context,
                                initializer=initialize,
                                initargs=(code,))
+
+
+def _strip_main_reimport():
+    """Prevent spawned workers from re-importing __main__.
+
+    The spawn machinery re-executes the main script in every worker so that
+    objects defined in __main__ stay unpicklable by reference. The workers
+    started here unpickle nothing from __main__: the work function lives in
+    this module and the model travels as data, so the re-import only
+    re-executes the user script in every worker. Neutralize it, once per
+    process.
+    """
+    global _MAIN_REIMPORT_STRIPPED
+    if _MAIN_REIMPORT_STRIPPED:
+        return
+    try:
+        from multiprocessing import spawn as _spawn_module
+        _original_get_preparation_data = _spawn_module.get_preparation_data
+    except (ImportError, AttributeError):
+        return
+
+    def get_preparation_data(name):
+        data = _original_get_preparation_data(name)
+        data.pop("init_main_from_path", None)
+        data.pop("init_main_from_name", None)
+        return data
+
+    _spawn_module.get_preparation_data = get_preparation_data
+    _MAIN_REIMPORT_STRIPPED = True
 
 
 def _evaluate(points, process_number):
