@@ -54,8 +54,6 @@ private:
   QCheckBox       * stepwiseCheckBox_         = nullptr;
   QComboBox       * directionComboBox_        = nullptr;
   QComboBox       * penaltyCriteriaComboBox_  = nullptr;
-
-  static QString FORWARD, BACKWARD, BOTH, BIC, AIC;
 };
 }
 #endif

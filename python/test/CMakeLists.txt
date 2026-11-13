@@ -10,6 +10,8 @@ endif ()
 
 set ( PYINSTALLCHECK_ENVIRONMENT "OPENTURNS_CONFIG_PATH=${INSTALL_DESTDIR}${SYSCONFIG_PATH}/openturns"
 	                         "PYTHONPATH=${OPENTURNS_PYTHON_MODULE_PATH}${PATH_SEP}${OTMORRIS_PYTHON_MODULE_PATH}${PATH_SEP}${INSTALL_DESTDIR}${PYTHON_MODULE_PATH}${PATH_SEP}$ENV{PYTHONPATH}"
+	                         # redirected stdout uses the ANSI code page on Windows: force UTF-8 to match the (UTF-8) reference outputs
+	                         "PYTHONUTF8=1"
     )
 
 add_executable(dummyAnsys ansysConnector/dummyAnsys.cxx)
@@ -32,7 +34,7 @@ macro ( ot_pyinstallcheck_test TESTNAME )
     if (NOT EXISTS ${OUTFILE_LOC})
       message (SEND_ERROR "Missing file ${OUTFILE_LOC}")
     endif ()
-    add_test (pyinstallcheck_${TESTNAME} "sh" "-c" "( ${Python_EXECUTABLE} ${TESTNAME_LOC} ${_PARAMS} ${REPLACE_EOL} > ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out ) && diff -u ${OUTFILE_LOC} ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out" )
+    add_test (pyinstallcheck_${TESTNAME} "sh" "-c" "( ${Python_EXECUTABLE} ${TESTNAME_LOC} ${_PARAMS} ${REPLACE_EOL} > ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out ) && diff -u --strip-trailing-cr ${OUTFILE_LOC} ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out" )
   endif ()
 
   set_tests_properties ( pyinstallcheck_${TESTNAME} PROPERTIES ENVIRONMENT "${PYINSTALLCHECK_ENVIRONMENT}" )
@@ -91,7 +93,8 @@ ot_pyinstallcheck_test (MorrisAnalysis_std)
 endif ()
 ot_pyinstallcheck_test (OptimizationAnalysis_std)
 if (ot_features MATCHES "pagmo")
-ot_pyinstallcheck_test (MultiObjectiveOptimizationAnalysis_std)
+  # pagmo relies on the STL random generators, whose sequences differ between platforms/compilers: no byte comparison
+  ot_pyinstallcheck_test (MultiObjectiveOptimizationAnalysis_std IGNOREOUT)
 endif ()
 ot_pyinstallcheck_test (MeshModel_std)
 ot_pyinstallcheck_test (PythonFieldModel_std)

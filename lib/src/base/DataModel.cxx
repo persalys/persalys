@@ -371,7 +371,7 @@ String DataModel::getPythonScript() const
     oss << "inputNames = " << Parameters::GetOTDescriptionStr(getInputNames()) << "\n";
     oss << "outputNames = " << Parameters::GetOTDescriptionStr(getOutputNames()) << "\n";
 
-    oss << getName() << "ImportedDataset = persalys.ImportedDataset('" << importedDataset_->getFileName() << "', " << importedDataset_->getInputColumns() << ", " << importedDataset_->getOutputColumns() << ")\n";
+    oss << getName() << "ImportedDataset = persalys.ImportedDataset(r'" << importedDataset_->getFileName() << "', " << importedDataset_->getInputColumns() << ", " << importedDataset_->getOutputColumns() << ")\n";
     oss << getName() << " = persalys.DataModel('" << getName() << "', " << getName() << "ImportedDataset, inputNames, outputNames)\n";
 
     if (physicalModel_)

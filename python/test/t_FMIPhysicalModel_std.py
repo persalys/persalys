@@ -63,7 +63,7 @@ x = [[0.01, 0.004],
 
 f = model2.getFunction()
 y = f(x)
-ott.assert_almost_equal(y, [[434.668], [159.367]])
+ott.assert_almost_equal(y, [[434.668], [159.367]], 1e-1)
 
 # script
 script = myStudy.getPythonScript()

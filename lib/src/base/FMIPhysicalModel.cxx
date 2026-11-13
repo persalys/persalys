@@ -177,7 +177,7 @@ void FMIPhysicalModel::reassignVariables(const Description & inputNames,
   code << "import otfmi\n\n";
 
   code << "def _exec(" << inputNamesUnderscoreStr << "):\n";
-  code << "    path_fmu = '" << fmuFileName_ << "'\n";
+  code << "    path_fmu = r'" << fmuFileName_ << "'\n";
   code << "    inputs = " << Parameters::GetOTDescriptionStr(inputNames) << "\n";
   code << "    outputs = " << Parameters::GetOTDescriptionStr(outputNames) << "\n";
   code << "    kind = " << (fmuType_ == "auto" ? String("None") : "'" + fmuType_ + "'") << "\n";
@@ -320,7 +320,7 @@ String FMIPhysicalModel::getPythonScript() const
   }
   oss << "]\n";
 
-  oss << "fmuFile = '" + getFMUFileName() + "'\n";
+  oss << "fmuFile = r'" + getFMUFileName() + "'\n";
   oss << "fmuType = '" + getFMUType() + "'\n";
   oss << getName() + " = persalys.FMIPhysicalModel('" + getName() + "', inputs, outputs, fmuFile, fmuType)\n";
   if (isParallel())

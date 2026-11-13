@@ -177,7 +177,7 @@ void MeshDefinitionWizard::checkColumns()
     sampleWidget_->tableValidity_ = true;
     sampleWidget_->errorWidget_->reset();
   }
-  catch (const InvalidArgumentException &e)
+  catch (const InvalidArgumentException &)
   {
     sampleWidget_->errorWidget_->setFramelessErrorMessage(tr("The parameter must be associated with one column."));
     sampleWidget_->tableValidity_ = false;

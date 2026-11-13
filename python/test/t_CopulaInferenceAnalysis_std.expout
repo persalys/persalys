@@ -9,7 +9,7 @@ import persalys
 myStudy = persalys.Study('myStudy')
 inputNames = ['X0', 'X2', 'X3']
 outputNames = []
-myDataModelImportedDataset = persalys.ImportedDataset('data2.csv', [0,2,3], [])
+myDataModelImportedDataset = persalys.ImportedDataset(r'data2.csv', [0,2,3], [])
 myDataModel = persalys.DataModel('myDataModel', myDataModelImportedDataset, inputNames, outputNames)
 myDataModel.setType(persalys.DataModel.UK)
 myStudy.add(myDataModel)

@@ -158,7 +158,7 @@ String ImportedMeshModel::getPythonScript() const
     paramNames.add(getIndexParameters()[i].getName());
   }
 
-  oss << getName() << " = persalys.ImportedMeshModel('" << importedDataset_.getFileName() << "', " << Parameters::GetOTDescriptionStr(paramNames, false) << ", " << importedDataset_.getInputColumns().__str__();
+  oss << getName() << " = persalys.ImportedMeshModel(r'" << importedDataset_.getFileName() << "', " << Parameters::GetOTDescriptionStr(paramNames, false) << ", " << importedDataset_.getInputColumns().__str__();
 
   switch (order_)
   {

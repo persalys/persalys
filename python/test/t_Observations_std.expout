@@ -23,7 +23,7 @@ aModelPhys = persalys.SymbolicPhysicalModel('aModelPhys', inputs, outputs, formu
 anOTStudy.add(aModelPhys)
 name='obs'
 physicalModel=aModelPhys
-fileName='obs_normal2.csv'
+fileName=r'obs_normal2.csv'
 inputColumns=[4, 5, 1]
 outputColumns=[3, 0]
 inputNames=['X3', 'X2', 'X1']

@@ -829,25 +829,25 @@ import persalys
 myStudy = persalys.Study('myStudy')
 inputNames = ['X0', 'X2']
 outputNames = []
-myDataModelImportedDataset = persalys.ImportedDataset('data.csv', [0,2], [])
+myDataModelImportedDataset = persalys.ImportedDataset(r'data.csv', [0,2], [])
 myDataModel = persalys.DataModel('myDataModel', myDataModelImportedDataset, inputNames, outputNames)
 myDataModel.setType(persalys.DataModel.MC)
 myStudy.add(myDataModel)
 inputNames = ['var1', 'var2']
 outputNames = ['var3']
-myDataModel2ImportedDataset = persalys.ImportedDataset('data.csv', [0,2], [1])
+myDataModel2ImportedDataset = persalys.ImportedDataset(r'data.csv', [0,2], [1])
 myDataModel2 = persalys.DataModel('myDataModel2', myDataModel2ImportedDataset, inputNames, outputNames)
 myDataModel2.setType(persalys.DataModel.MC)
 myStudy.add(myDataModel2)
 inputNames = ['var1', 'var2']
 outputNames = ['var3']
-myDataModel3ImportedDataset = persalys.ImportedDataset('data.csv', [0,2], [1])
+myDataModel3ImportedDataset = persalys.ImportedDataset(r'data.csv', [0,2], [1])
 myDataModel3 = persalys.DataModel('myDataModel3', myDataModel3ImportedDataset, inputNames, outputNames)
 myDataModel3.setType(persalys.DataModel.MC)
 myStudy.add(myDataModel3)
 inputNames = ['X0', 'X1', 'X2']
 outputNames = []
-myDataModel4ImportedDataset = persalys.ImportedDataset('data_500.csv', [0,1,2], [])
+myDataModel4ImportedDataset = persalys.ImportedDataset(r'data_500.csv', [0,1,2], [])
 myDataModel4 = persalys.DataModel('myDataModel4', myDataModel4ImportedDataset, inputNames, outputNames)
 myDataModel4.setType(persalys.DataModel.MC)
 myStudy.add(myDataModel4)
