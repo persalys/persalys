@@ -35,12 +35,6 @@ using namespace OT;
 namespace PERSALYS
 {
 
-QString PolynomialRegressionPage::FORWARD   = tr("forward");
-QString PolynomialRegressionPage::BACKWARD  = tr("backward");
-QString PolynomialRegressionPage::BOTH      = tr("both");
-QString PolynomialRegressionPage::AIC       = tr("AIC");
-QString PolynomialRegressionPage::BIC       = tr("BIC");
-
 PolynomialRegressionPage::PolynomialRegressionPage(QWidget* parent)
   : QWizardPage(parent)
 {
@@ -82,15 +76,15 @@ void PolynomialRegressionPage::buildInterface()
 
   advancedGroupBoxLayout->addWidget(new QLabel(tr("Direction")), 0, 0);
   directionComboBox_ = new QComboBox();
-  directionComboBox_->addItem(FORWARD, LinearModelStepwiseAlgorithm::FORWARD);
-  directionComboBox_->addItem(BACKWARD, LinearModelStepwiseAlgorithm::BACKWARD);
-  directionComboBox_->addItem(BOTH, LinearModelStepwiseAlgorithm::BOTH);
+  directionComboBox_->addItem(tr("forward"), LinearModelStepwiseAlgorithm::FORWARD);
+  directionComboBox_->addItem(tr("backward"), LinearModelStepwiseAlgorithm::BACKWARD);
+  directionComboBox_->addItem(tr("both"), LinearModelStepwiseAlgorithm::BOTH);
   advancedGroupBoxLayout->addWidget(directionComboBox_, 0, 1);
 
   advancedGroupBoxLayout->addWidget(new QLabel(tr("Penalty criteria")), 1, 0);
   penaltyCriteriaComboBox_ = new QComboBox();
-  penaltyCriteriaComboBox_->addItem(BIC, PolynomialRegressionAnalysis::BIC);
-  penaltyCriteriaComboBox_->addItem(AIC, PolynomialRegressionAnalysis::AIC);
+  penaltyCriteriaComboBox_->addItem(tr("BIC"), PolynomialRegressionAnalysis::BIC);
+  penaltyCriteriaComboBox_->addItem(tr("AIC"), PolynomialRegressionAnalysis::AIC);
   advancedGroupBoxLayout->addWidget(penaltyCriteriaComboBox_, 1, 1);
 
 #if QT_VERSION < 0x060700
@@ -118,20 +112,20 @@ void PolynomialRegressionPage::initialize(const Analysis& analysis)
   switch (analysis_ptr->getDirection())
   {
     case LinearModelStepwiseAlgorithm::FORWARD:
-      directionComboBox_->setCurrentText(FORWARD);
+      directionComboBox_->setCurrentText(tr("forward"));
       break;
     
     case LinearModelStepwiseAlgorithm::BACKWARD:
-    directionComboBox_->setCurrentText(BACKWARD);
+    directionComboBox_->setCurrentText(tr("backward"));
     break;
   
     case LinearModelStepwiseAlgorithm::BOTH:
-    directionComboBox_->setCurrentText(BOTH);
+    directionComboBox_->setCurrentText(tr("both"));
     break;
   }
 
-  analysis_ptr->getPenalty() == PolynomialRegressionAnalysis::PenaltyCriteria::AIC  ? penaltyCriteriaComboBox_->setCurrentText(AIC)
-                                                                                    : penaltyCriteriaComboBox_->setCurrentText(BIC);
+  analysis_ptr->getPenalty() == PolynomialRegressionAnalysis::PenaltyCriteria::AIC  ? penaltyCriteriaComboBox_->setCurrentText(tr("AIC"))
+                                                                                     : penaltyCriteriaComboBox_->setCurrentText(tr("BIC"));
 }
 
 
