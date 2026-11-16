@@ -43,8 +43,14 @@ macro ( ot_add_python_module MODULENAME SOURCEFILE )
   set_target_properties (${module_target} PROPERTIES OUTPUT_NAME ${MODULENAME})
   set_target_properties (${module_target} PROPERTIES COMPILE_FLAGS "${SWIG_COMPILE_FLAGS}")
 
-  install (FILES ${CMAKE_CURRENT_BINARY_DIR}/${MODULENAME}.py
-           DESTINATION ${PERSALYS_PYTHON_MODULE_PATH}/${MODULENAME})
+  if (CMAKE_VERSION VERSION_GREATER_EQUAL "4.5")
+    install (FILES ${CMAKE_CURRENT_BINARY_DIR}/${MODULENAME}.py
+             DESTINATION ${PERSALYS_PYTHON_MODULE_PATH}/${MODULENAME}
+             BUILD_DEPENDS ${module_target})
+  else ()
+    install (FILES ${CMAKE_CURRENT_BINARY_DIR}/${MODULENAME}.py
+             DESTINATION ${PERSALYS_PYTHON_MODULE_PATH}/${MODULENAME})
+  endif ()
   install (TARGETS ${module_target}
            LIBRARY DESTINATION ${PERSALYS_PYTHON_MODULE_PATH}/${MODULENAME})
 
