@@ -2,9 +2,6 @@
 
 set (PATH_SEP ":")
 if (WIN32)
-  # replace dos eols
-  set (REPLACE_EOL " | tr -d '\\\\015' ")
-
   set (PATH_SEP "\\;")
 endif ()
 
@@ -34,7 +31,7 @@ macro ( ot_pyinstallcheck_test TESTNAME )
     if (NOT EXISTS ${OUTFILE_LOC})
       message (SEND_ERROR "Missing file ${OUTFILE_LOC}")
     endif ()
-    add_test (pyinstallcheck_${TESTNAME} "sh" "-c" "( ${Python_EXECUTABLE} ${TESTNAME_LOC} ${_PARAMS} ${REPLACE_EOL} > ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out ) && diff -u --strip-trailing-cr ${OUTFILE_LOC} ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out" )
+    add_test (pyinstallcheck_${TESTNAME} "sh" "-c" "( ${Python_EXECUTABLE} ${TESTNAME_LOC} ${_PARAMS} > ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out ) && diff -u --strip-trailing-cr ${OUTFILE_LOC} ${CMAKE_CURRENT_BINARY_DIR}/${TEST_TARGET}.out" )
   endif ()
 
   set_tests_properties ( pyinstallcheck_${TESTNAME} PROPERTIES ENVIRONMENT "${PYINSTALLCHECK_ENVIRONMENT}" )
