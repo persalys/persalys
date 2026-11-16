@@ -11,7 +11,7 @@ endif ()
 set ( PYINSTALLCHECK_ENVIRONMENT "OPENTURNS_CONFIG_PATH=${INSTALL_DESTDIR}${SYSCONFIG_PATH}/openturns"
 	                         "PYTHONPATH=${OPENTURNS_PYTHON_MODULE_PATH}${PATH_SEP}${OTMORRIS_PYTHON_MODULE_PATH}${PATH_SEP}${INSTALL_DESTDIR}${PYTHON_MODULE_PATH}${PATH_SEP}$ENV{PYTHONPATH}"
 	                         # redirected stdout uses the ANSI code page on Windows: force UTF-8 to match the (UTF-8) reference outputs
-	                         "PYTHONUTF8=1"
+				 "PYTHONIOENCODING=UTF-8"
     )
 
 add_executable(dummyAnsys ansysConnector/dummyAnsys.cxx)
