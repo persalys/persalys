@@ -126,7 +126,7 @@ RUN curl -fsSL https://github.com/modelon-community/Assimulo/archive/Assimulo-3.
  && cd - && python3 -c "import assimulo; import assimulo.solvers" && rm -r Assimulo*
 
 # pyfmi
-RUN curl -fsSL https://github.com/modelon-community/PyFMI/archive/PyFMI-2.23.0.tar.gz | tar xz && cd PyFMI* \
+RUN curl -fsSL https://github.com/modelon-community/PyFMI/archive/PyFMI-2.24.0.tar.gz | tar xz && cd PyFMI* \
  && python3 setup.py install --fmil-home=/usr/local > /dev/null 2>&1 && cd - && python3 -c "import pyfmi" && rm -r PyFMI*
 
 # libbacktrace
@@ -151,10 +151,10 @@ RUN curl -fsSL https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.25.0/
 # qt
 RUN wget https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9-linux-x86_64.sh && bash cmake-3.27.9-linux-x86_64.sh --skip-license --prefix=/usr/local
 ADD qtbase-freetype28.patch qtbase-icu59.patch ./
-RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz | tar xJ && cd qtbase-everywhere* && patch -p1 -i ../qtbase-freetype28.patch && patch -p1 -R -i ../qtbase-icu59.patch && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_ARCHDATADIR=lib/qt -DQT_BUILD_TESTS=FALSE -DQT_BUILD_EXAMPLES=FALSE -DINPUT_xcb=yes -DINPUT_mimetype_database_compression=none -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtbase*
-RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qt5compat-everywhere-src-6.12.0.tar.xz | tar xJ && cd qt5compat* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qt5compat*
-RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtsvg-everywhere-src-6.12.0.tar.xz | tar xJ && cd qtsvg* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtsvg*
-RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz | tar xJ && cd qttools* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=6 . && ninja install install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qttools*
+RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz | tar xJ && cd qtbase-everywhere* && patch -p1 -i ../qtbase-freetype28.patch && patch -p1 -R -i ../qtbase-icu59.patch && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_ARCHDATADIR=lib/qt -DQT_BUILD_TESTS=FALSE -DQT_BUILD_EXAMPLES=FALSE -DINPUT_xcb=yes -DINPUT_mimetype_database_compression=none -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtbase*
+RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qt5compat-everywhere-src-6.12.1.tar.xz | tar xJ && cd qt5compat* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qt5compat*
+RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz | tar xJ && cd qtsvg* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 . && ninja install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qtsvg*
+RUN curl -fSsL https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz | tar xJ && cd qttools* && cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_MESSAGE_LOG_LEVEL=STATUS -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=6 . && ninja install install ${MAKEFLAGS} > /dev/null 2>&1 && cd - && rm -r qttools*
 
 # qwt
 RUN curl -fsSL https://downloads.sourceforge.net/qwt/qwt-6.3.0.tar.bz2 | tar xj && cd qwt* \
@@ -177,12 +177,12 @@ RUN git clone -b v1.28 --depth 1 https://github.com/openturns/openturns.git && c
  && make install > /dev/null 2>&1 && cd - && rm -r openturns*
 
 # otmorris
-RUN git clone -b v0.20 --depth 1 https://github.com/openturns/otmorris.git && cd otmorris \
+RUN git clone -b v0.21 --depth 1 https://github.com/openturns/otmorris.git && cd otmorris \
  && cmake -DPython_EXECUTABLE=/usr/local/bin/python3 -DCMAKE_INSTALL_LIBDIR=lib . \
  && make install > /dev/null 2>&1 && cd - && rm -r otmorris*
 
 # otfmi
-RUN pip3 install git+https://github.com/openturns/otfmi@v0.18.2 --quiet && python3 -c "import otfmi"
+RUN pip3 install git+https://github.com/openturns/otfmi@v0.19.1 --quiet && python3 -c "import otfmi"
 
 # openmodelica
 RUN curl -fsSL https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.1/OpenModelica-v1.27.1-src-with-submodules.zip | bsdtar -xf - && cd OpenModelica* \

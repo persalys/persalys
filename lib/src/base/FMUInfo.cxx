@@ -76,7 +76,7 @@ void FMUInfo::initialize(const String & fmuType)
     throw InternalException(HERE) << "Failed to find load_fmu in otfmi.fmi";
 
   ScopedPyObjectPointer fileName_py(convert< String, _PyString_>(fileName_));
-  ScopedPyObjectPointer kind(PyUnicode_FromString(fmuType.c_str())); // new reference
+  ScopedPyObjectPointer kind(fmuType == "auto" ? Py_None : PyUnicode_FromString(fmuType.c_str())); // new reference
   ScopedPyObjectPointer model(PyObject_CallFunctionObjArgs(load_fmuMethod, fileName_py.get(), kind.get(), NULL)); // new reference
   // loading can fail if no binary for the target platform, or wrong kind
   handleException();
