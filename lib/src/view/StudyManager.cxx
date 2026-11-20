@@ -57,14 +57,14 @@ StudyManager::StudyManager(MainWidget * mainWidget, QObject * parent)
   : QObject(parent)
   , mainWidget_(mainWidget)
 {
-  connect(mainWidget_->getStudyTree(), SIGNAL(windowRequested(Item*)), this, SLOT(createWindow(Item*)));
+  connect(mainWidget_->getStudyTree(), &StudyTreeView::windowRequested, this, &StudyManager::createWindow);
 
-  connect(mainWidget_->getActions()->newAction(), SIGNAL(triggered()), this, SLOT(createStudy()));
-  connect(mainWidget_->getActions()->openAction(), SIGNAL(triggered()), this, SLOT(open()));
-  connect(mainWidget_->getActions()->saveAction(), SIGNAL(triggered()), this, SLOT(saveCurrent()));
-  connect(mainWidget_->getActions()->saveAsAction(), SIGNAL(triggered()), this, SLOT(saveAsCurrent()));
-  connect(mainWidget_->getActions()->closeAction(), SIGNAL(triggered()), this, SLOT(closeCurrent()));
-  connect(mainWidget_->getActions()->importPyAction(), SIGNAL(triggered()), this, SLOT(importPythonScript()));
+  connect(mainWidget_->getActions()->newAction(), &QAction::triggered, this, &StudyManager::createStudy);
+  connect(mainWidget_->getActions()->openAction(), &QAction::triggered, this, [this]() { open(); });
+  connect(mainWidget_->getActions()->saveAction(), &QAction::triggered, this, &StudyManager::saveCurrent);
+  connect(mainWidget_->getActions()->saveAsAction(), &QAction::triggered, this, &StudyManager::saveAsCurrent);
+  connect(mainWidget_->getActions()->closeAction(), &QAction::triggered, this, &StudyManager::closeCurrent);
+  connect(mainWidget_->getActions()->importPyAction(), &QAction::triggered, this, [this]() { importPythonScript(); });
 }
 
 
@@ -319,27 +319,27 @@ void StudyManager::createWindow(Item *item)
     return;
 
   // connections
-  connect(item, SIGNAL(showErrorMessageRequested(QString)), this, SLOT(showErrorMessage(QString)));
-  connect(item, SIGNAL(changeCurrentItemRequested(QModelIndex)), mainWidget_->getStudyTree(), SLOT(setCurrentIndex(QModelIndex)));
+  connect(item, &AnalysisItem::showErrorMessageRequested, this, &StudyManager::showErrorMessage);
+  connect(item, &AnalysisItem::changeCurrentItemRequested, mainWidget_->getStudyTree(), &StudyTreeView::setCurrentIndex);
 
-  connect(item, SIGNAL(wizardRequested(QObject*, Analysis, bool)), this, SLOT(openAnalysisWizard(QObject*, Analysis, bool)));
-  connect(item, SIGNAL(doeEvaluationWizardRequested(Analysis, bool)), this, SLOT(openDesignOfExperimentEvaluationWizard(Analysis, bool)));
-  connect(item, SIGNAL(mmExportWizardRequested(QObject*, Analysis, bool)), this, SLOT(openMetamodelExportWizard(QObject*, Analysis, bool)));
+  connect(item, QOverload<QObject*, const Analysis&, bool>::of(&ItemFactory::wizardRequested), this, &StudyManager::openAnalysisWizard);
+  connect(item, &AnalysisItem::doeEvaluationWizardRequested, this, &StudyManager::openDesignOfExperimentEvaluationWizard);
+  connect(item, &AnalysisItem::mmExportWizardRequested, this, &StudyManager::openMetamodelExportWizard);
   connect(item, &ItemFactory::doeExportWizardRequested, this, &StudyManager::openDesignOfExperimentExportWizard);
   connect(item, &Item::openPropertiesRequested, [item, this] () {
     openProperties(item);
   });
-  connect(item, SIGNAL(observationsWizardRequested(QObject*, PhysicalModel, QString)), this, SLOT(openObservationsWizard(QObject*, PhysicalModel, QString)));
+  connect(item, &AnalysisItem::observationsWizardRequested, this, &StudyManager::openObservationsWizard);
 
-  connect(item, SIGNAL(analysisRequested(QObject*, Analysis)), this, SLOT(openAnalysisWindow(QObject*, Analysis)));
+  connect(item, &AnalysisItem::analysisRequested, this, &StudyManager::openAnalysisWindow);
 
-  connect(item, SIGNAL(windowRequested(Item*)), this, SLOT(createWindow(Item*)));
-  connect(item, SIGNAL(windowRequested(QObject*, bool)), this, SLOT(createAnalysisWindow(QObject*, bool)));
+  connect(item, QOverload<Item*>::of(&Item::windowRequested), this, &StudyManager::createWindow);
+  connect(item, QOverload<QObject*, bool>::of(&Item::windowRequested), this, &StudyManager::createAnalysisWindow);
 
-  connect(item, SIGNAL(exportRequested()), this, SLOT(exportPythonScript()));
-  connect(item, SIGNAL(saveRequested(QObject*)), this, SLOT(save(QObject*)));
-  connect(item, SIGNAL(saveAsRequested(QObject*)), this, SLOT(saveAs(QObject*)));
-  connect(item, SIGNAL(closeRequested(QObject*)), this, SLOT(close(QObject*)));
+  connect(item, &AnalysisItem::exportRequested, this, &StudyManager::exportPythonScript);
+  connect(item, &AnalysisItem::saveRequested, this, &StudyManager::save);
+  connect(item, &AnalysisItem::saveAsRequested, this, &StudyManager::saveAs);
+  connect(item, &AnalysisItem::closeRequested, this, &StudyManager::close);
 
   // window
   SubWindow * window = WindowFactory::GetWindow(item, mainWidget_);
@@ -356,13 +356,13 @@ void StudyManager::createAnalysisWindow(QObject* obj, const bool createConnectio
   if (createConnections)
   {
     // connections
-    connect(item, SIGNAL(showErrorMessageRequested(QString)), this, SLOT(showErrorMessage(QString)));
-    connect(item, SIGNAL(modifyAnalysisRequested(QObject*)), this, SLOT(modifyAnalysis(QObject*)));
-    connect(item, SIGNAL(dataExtractionWizardRequested(QObject*, Analysis)), this, SLOT(openExtractDataFieldWizard(QObject*, Analysis)));
-    connect(item, SIGNAL(windowRequested(QObject*, bool)), this, SLOT(createAnalysisWindow(QObject*, bool)));
-    connect(item, SIGNAL(wizardRequested(QObject*, Analysis)), this, SLOT(openAnalysisWizard(QObject*, Analysis)));
-    connect(item, SIGNAL(doeEvaluationWizardRequested(Analysis)), this, SLOT(openDesignOfExperimentEvaluationWizard(Analysis)));
-    connect(item, SIGNAL(pythonMetamodelExportRequested(PhysicalModel)), this, SLOT(exportMetamodelPython(PhysicalModel)));
+    connect(item, &AnalysisItem::showErrorMessageRequested, this, &StudyManager::showErrorMessage);
+    connect(item, &AnalysisItem::modifyAnalysisRequested, this, &StudyManager::modifyAnalysis);
+    connect(item, &AnalysisItem::dataExtractionWizardRequested, this, &StudyManager::openExtractDataFieldWizard);
+    connect(item, QOverload<QObject*, bool>::of(&Item::windowRequested), this, &StudyManager::createAnalysisWindow);
+    connect(item, QOverload<QObject*, const Analysis&, bool>::of(&ItemFactory::wizardRequested), this, &StudyManager::openAnalysisWizard);
+    connect(item, &AnalysisItem::doeEvaluationWizardRequested, this, &StudyManager::openDesignOfExperimentEvaluationWizard);
+    connect(item, &AnalysisItem::pythonMetamodelExportRequested, this, &StudyManager::exportMetamodelPython);
     connect(item, &AnalysisItem::evaluationsImportRequested, this,  &StudyManager::openImportEvaluationsWizard);
   }
 

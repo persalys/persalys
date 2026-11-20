@@ -140,7 +140,7 @@ void PVXYChartSettingWidget::addXYAxisTabs()
     QToolButton * resetButton = new QToolButton;
     resetButton->setIcon(QIcon(":/images/view-refresh.svg"));
     resetButton->setToolTip(tr("Reset axis ranges"));
-    connect(resetButton, SIGNAL(clicked()), pvViewWidget_, SLOT(resetDisplay()));
+    connect(resetButton, &QToolButton::clicked, pvViewWidget_, &PVViewWidget::resetDisplay);
     hLayout->addStretch();
     hLayout->addWidget(resetButton);
     gridLayoutTab->addLayout(hLayout, 3, 0, 1, 2);
@@ -166,7 +166,7 @@ void PVXYChartSettingWidget::addMarkerTab(const bool canChangeColor)
     px.fill(pvXYViewWidget_->getRepresentationColor());
     colorButton_->setIcon(px);
     colorButton_->setAccessibleName(tr("Select color"));
-    connect(colorButton_, SIGNAL(clicked()), this, SLOT(setColor()));
+    connect(colorButton_, &QToolButton::clicked, this, &PVXYChartSettingWidget::setColor);
     widgetLayout->addWidget(colorButton_, 0, 1, Qt::AlignLeft);
   }
 
@@ -196,7 +196,7 @@ void PVXYChartSettingWidget::addMarkerTab(const bool canChangeColor)
   markerSize->setMinimum(1);
   markerSize->setMaximum(10);
   markerSize->setValue(2);
-  connect(markerSize, SIGNAL(valueChanged(int)), pvXYViewWidget_, SLOT(setMarkerSize(int)));
+  connect(markerSize, QOverload<int>::of(&QSpinBox::valueChanged), pvXYViewWidget_, &PVXYChartViewWidget::setMarkerSize);
   widgetLayout->addWidget(markerSize, 2, 1);
 
   widgetLayout->setRowStretch(3, 1);
@@ -270,7 +270,7 @@ BagChartSettingWidget::BagChartSettingWidget(PVXYChartViewWidget *pvViewWidget, 
 //    quantileSpinBox_->setMinimum(10);
 //    quantileSpinBox_->setMaximum(100);
 //    quantileSpinBox_->setValue(dynamic_cast<PVBagChartViewWidget*>(pvXYViewWidget_)->getUserQuantile());
-//    connect(quantileSpinBox_, SIGNAL(valueChanged(double)), this, SLOT(updateQuantile()));
+//    connect(quantileSpinBox_, QOverload<double>::of(&ProcessNumberSpinBox::valueChanged), this, &PVXYChartSettingWidget::updateQuantile);
 //    frameLayout_->addWidget(quantileSpinBox_, rowGrid, 1);
 //  }
   // axis, plot properties
@@ -362,7 +362,7 @@ ScatterSettingWidget::ScatterSettingWidget(PVXYChartViewWidget *pvViewWidget,
   label = new QLabel(tr("Y-axis"));
   frameLayout_->addWidget(label, ++rowGrid, 0, 1, 1);
 
-  connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateYComboBox()));
+  connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ScatterSettingWidget::updateYComboBox);
   frameLayout_->addWidget(yAxisComboBox_, rowGrid, 1, 1, 1);
   connect(yAxisComboBox_, &QComboBox::currentTextChanged, [ = ]()
   {
@@ -466,7 +466,7 @@ MultiPDFSettingWidget::MultiPDFSettingWidget(PVXYChartViewWidget *pvViewWidget,
 
   frameLayout_->addWidget(xAxisComboBox_, rowGrid, 1, 1, 1);
 
-  connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), yAxisComboBox_, SLOT(setCurrentIndex(int)));
+  connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), yAxisComboBox_, &QComboBox::setCurrentIndex);
   connect(yAxisComboBox_, &QComboBox::currentTextChanged, [ = ]()
   {
     pvXYViewWidget_->showChart(xAxisComboBox_->currentText(), yAxisComboBox_->currentText());

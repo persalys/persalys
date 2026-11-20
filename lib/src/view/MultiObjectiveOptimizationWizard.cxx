@@ -66,7 +66,7 @@ void MultiObjectiveOptimizationAlgoPage::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(errorWidget_);
 }
 
@@ -94,8 +94,8 @@ void MultiObjectiveOptimizationAlgoPage::initialize(MultiObjectiveOptimizationAn
   PhysicalModel model = analysis.getPhysicalModel();
   outputsSelectionGroupBox_->updateComboBoxModel(model.getSelectedOutputsNames(), analysis.getInterestVariables());
 
-  connect(algoTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateRadioButtonsAlgoTable(QModelIndex)));
-  connect(algoTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(openDoc(QModelIndex)));
+  connect(algoTableView_, &QTableView::clicked, this, &MultiObjectiveOptimizationAlgoPage::updateRadioButtonsAlgoTable);
+  connect(algoTableView_, &QTableView::clicked, this, &MultiObjectiveOptimizationAlgoPage::openDoc);
 
 }
 
@@ -218,7 +218,7 @@ void MultiObjectiveOptimizationBoundsPage::initialize(const Analysis& analysis)
 
   // fill table
   tableModel_ = new MultiObjectiveOptimizationTableModel(*analysis_ptr, this);
-  connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(tableModel_, &MultiObjectiveOptimizationTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
   tableView_->setModel(tableModel_);
 
   // combobox delegate column 2
@@ -234,7 +234,7 @@ void MultiObjectiveOptimizationBoundsPage::initialize(const Analysis& analysis)
   {
     tableView_->resizeWithOptimalHeight();
   }
-  connect(tableModel_, SIGNAL(variablesChanged()), this, SLOT(updateTable()));
+  connect(tableModel_, &MultiObjectiveOptimizationTableModel::variablesChanged, this, &MultiObjectiveOptimizationBoundsPage::updateTable);
 }
 
 void MultiObjectiveOptimizationBoundsPage::updateTable()

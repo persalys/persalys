@@ -53,7 +53,7 @@ PlotMatrixConfigurationWidget::PlotMatrixConfigurationWidget(PlotMatrixWidget * 
   QLabel * label = new QLabel(tr("Title"));
   mainGridLayout->addWidget(label, rowGrid, 0);
   titleLineEdit_ = new QLineEdit;
-  connect(titleLineEdit_, SIGNAL(textChanged(QString)), this, SLOT(updateTitle()));
+  connect(titleLineEdit_, &QLineEdit::textChanged, this, &PlotMatrixConfigurationWidget::updateTitle);
   mainGridLayout->addWidget(titleLineEdit_, rowGrid, 1);
 
   // columns label
@@ -63,7 +63,7 @@ PlotMatrixConfigurationWidget::PlotMatrixConfigurationWidget(PlotMatrixWidget * 
   // combobox to select the columns to display
   TitledComboBox * inputsComboBox = new TitledComboBox("-- " + tr("Select variables") + " --");
   columnsListWidget_ = new ListWidgetWithCheckBox("-- " + tr("Select variables") + " --", plotMatrix_->getColumnsNames(), this);
-  connect(columnsListWidget_, SIGNAL(checkedItemsChanged(QStringList)), plotMatrix_, SLOT(setColumnsToDisplay(QStringList)));
+  connect(columnsListWidget_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), plotMatrix_, &PlotMatrixWidget::setColumnsToDisplay);
   inputsComboBox->setModel(columnsListWidget_->model());
   inputsComboBox->setView(columnsListWidget_);
   mainGridLayout->addWidget(inputsComboBox, rowGrid, 1);
@@ -75,7 +75,7 @@ PlotMatrixConfigurationWidget::PlotMatrixConfigurationWidget(PlotMatrixWidget * 
   // combobox to select the rows to display
   TitledComboBox * outputsComboBox = new TitledComboBox("-- " + tr("Select variables") + " --");
   rowsListWidget_ = new ListWidgetWithCheckBox("-- " + tr("Select variables") + " --", plotMatrix_->getRowsNames(), this);
-  connect(rowsListWidget_, SIGNAL(checkedItemsChanged(QStringList)), plotMatrix_, SLOT(setRowsToDisplay(QStringList)));
+  connect(rowsListWidget_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), plotMatrix_, &PlotMatrixWidget::setRowsToDisplay);
   outputsComboBox->setModel(rowsListWidget_->model());
   outputsComboBox->setView(rowsListWidget_);
   mainGridLayout->addWidget(outputsComboBox, rowGrid, 1);
@@ -87,14 +87,14 @@ PlotMatrixConfigurationWidget::PlotMatrixConfigurationWidget(PlotMatrixWidget * 
   {
     QCheckBox * outputVsInputCheckBox = new QCheckBox(tr("Outputs vs inputs"));
     outputVsInputCheckBox->setChecked(false);
-    connect(outputVsInputCheckBox, SIGNAL(clicked(bool)), this, SLOT(showXY(bool)));
+    connect(outputVsInputCheckBox, &QCheckBox::clicked, this, &PlotMatrixConfigurationWidget::showXY);
     frameLayout->addWidget(outputVsInputCheckBox);
   }
 
   // pushbutton to export the plot
   QHBoxLayout * hboxForBottomButtons = new QHBoxLayout;
   QPushButton * button = new QPushButton(QIcon(":/images/document-export-table.png"), tr("Export"));
-  connect(button, SIGNAL(clicked()), this, SLOT(exportPlot()));
+  connect(button, &QPushButton::clicked, this, &PlotMatrixConfigurationWidget::exportPlot);
   hboxForBottomButtons->addWidget(button);
   hboxForBottomButtons->addStretch();
 

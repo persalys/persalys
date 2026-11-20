@@ -61,7 +61,7 @@ MetaModelExportWizard::MetaModelExportWizard(const Analysis& analysis, const boo
         }
       }
     }
-    connect(mmsComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateWidgets()));
+    connect(mmsComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MetaModelExportWizard::updateWidgets);
   }
   else
   {

@@ -77,7 +77,7 @@ void AnalysisWindow::buildInterface()
   runButton_ = new QPushButton(tr("Run"));
   runButton_->setObjectName("runbutton");
   runButton_->setIcon(QIcon(":/images/system-run.png"));
-  connect(runButton_, SIGNAL(clicked(bool)), this, SLOT(launchAnalysis()));
+  connect(runButton_, &QPushButton::clicked, this, &AnalysisWindow::launchAnalysis);
   mainLayout->addWidget(runButton_, 1, 0);
 
   // - stop button
@@ -85,7 +85,7 @@ void AnalysisWindow::buildInterface()
   stopButton_->setToolTip(tr("Clean exit after current block"));
   stopButton_->setIcon(QIcon(":/images/kt-stop-all.png"));
   stopButton_->setEnabled(false);
-  connect(stopButton_, SIGNAL(clicked(bool)), this, SLOT(stopAnalysis()));
+  connect(stopButton_, &QPushButton::clicked, this, &AnalysisWindow::stopAnalysis);
   mainLayout->addWidget(stopButton_, 1, 1);
 
   // - interrupt button
@@ -93,7 +93,7 @@ void AnalysisWindow::buildInterface()
   interruptButton_->setToolTip(tr("Immediate dirty exit"));
   interruptButton_->setIcon(QIcon(":/images/process-stop.png"));
   interruptButton_->setVisible(analysisItem_->getAnalysis().canBeInterrupted());
-  connect(interruptButton_, SIGNAL(clicked(bool)), this, SLOT(interruptAnalysis()));
+  connect(interruptButton_, &QPushButton::clicked, this, &AnalysisWindow::interruptAnalysis);
   mainLayout->addWidget(interruptButton_, 1, 2);
 
   // - detach button
@@ -101,7 +101,7 @@ void AnalysisWindow::buildInterface()
   detachButton_->setToolTip(tr("Continue running offline"));
   detachButton_->setIcon(QIcon(":/images/offline.png"));
   detachButton_->setVisible(analysisItem_->getAnalysis().canBeDetached());
-  connect(detachButton_, SIGNAL(clicked(bool)), this, SLOT(detachAnalysis()));
+  connect(detachButton_, &QPushButton::clicked, this, &AnalysisWindow::detachAnalysis);
   mainLayout->addWidget(detachButton_, 1, 3);
   mainLayout->setColumnStretch(4, 1);
 
@@ -112,7 +112,7 @@ void AnalysisWindow::buildInterface()
   p.setColor(QPalette::Highlight, ApplicationColor["darkColor"]);
   progressBar_->setPalette(p);
   mainLayout->addWidget(progressBar_, 2, 0, 1, 3);
-  connect(analysisItem_, SIGNAL(progressValueChanged(int)), this, SLOT(updateProgressBar(int)));
+  connect(analysisItem_, &AnalysisItem::progressValueChanged, this, &AnalysisWindow::updateProgressBar);
 
   // information message
   messageWidget_ = new ErrorWidget;
@@ -196,8 +196,8 @@ void AnalysisWindow::launchAnalysis()
   // create controller
   Controller * controller = new Controller;
   controller->setParent(this);
-  connect(controller, SIGNAL(launchAnalysisRequested(Analysis)), analysisItem_, SLOT(processStatusChanged()));
-  connect(controller, SIGNAL(processFinished()), analysisItem_, SLOT(processStatusChanged()));
+  connect(controller, &Controller::launchAnalysisRequested, analysisItem_, &AnalysisItem::processStatusChanged);
+  connect(controller, &Controller::processFinished, analysisItem_, &AnalysisItem::processStatusChanged);
 
   // launch the analysis in a separate thread
   controller->launchAnalysis(analysisItem_->getAnalysis());

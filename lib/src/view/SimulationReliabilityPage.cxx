@@ -84,8 +84,8 @@ void SimulationReliabilityPage::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(stopCriteriaGroupBox_, SIGNAL(criteriaChanged()), errorWidget_, SLOT(reset()));
-  connect(blockSizeGroupBox_, SIGNAL(blockSizeChanged(double)), errorWidget_, SLOT(reset()));
+  connect(stopCriteriaGroupBox_, &StopCriteriaGroupBox::criteriaChanged, errorWidget_, &ErrorWidget::reset);
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::blockSizeChanged, errorWidget_, &ErrorWidget::reset);
 
   pageLayout->addStretch();
   pageLayout->addWidget(errorWidget_);

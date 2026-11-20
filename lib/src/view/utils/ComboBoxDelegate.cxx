@@ -217,7 +217,7 @@ QWidget *ComboBoxDelegate::createEditor(QWidget * parent, const QStyleOptionView
   const QColor defaultColor = index.model()->data(index, Qt::BackgroundRole).value<QColor>();
   if (defaultColor.isValid())
     editor->lineEdit()->setStyleSheet("QLineEdit {background: " + defaultColor.name() + ";}");
-  connect(editor, SIGNAL(textActivated(QString)), this, SLOT(emitCommitData()));
+  connect(editor, &QComboBox::textActivated, this, &ComboBoxDelegate::emitCommitData);
   return editor;
 }
 

@@ -55,19 +55,19 @@ WelcomeWindow::WelcomeWindow(const Actions* actions, QWidget * parent)
   DiagramPushButton * button = new DiagramPushButton(tr("New study"));
   button->setIcon(QIcon(":/images/document-new22x22.png"));
   button->setStatusTip(tr("Create a new study"));
-  connect(button, SIGNAL(clicked(bool)), actions->newAction(), SIGNAL(triggered()));
+  connect(button, &DiagramPushButton::clicked, actions->newAction(), &QAction::triggered);
   layout->addWidget(button, 0, 0);
 
   button = new DiagramPushButton(tr("Open study"));
   button->setIcon(QIcon(":/images/document-open22x22.png"));
   button->setStatusTip(tr("Open an existing study"));
-  connect(button, SIGNAL(clicked(bool)), actions->openAction(), SIGNAL(triggered()));
+  connect(button, &DiagramPushButton::clicked, actions->openAction(), &QAction::triggered);
   layout->addWidget(button, 1, 0);
 
   button = new DiagramPushButton(tr("Import Python script"));
   button->setIcon(QIcon(":/images/document-import22x22.png"));
   button->setStatusTip(tr("Import a Python Script"));
-  connect(button, SIGNAL(clicked(bool)), actions->importPyAction(), SIGNAL(triggered()));
+  connect(button, &DiagramPushButton::clicked, actions->importPyAction(), &QAction::triggered);
   layout->addWidget(button, 2, 0);
 
   layout->setRowStretch(3, 1);

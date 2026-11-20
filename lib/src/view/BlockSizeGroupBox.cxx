@@ -40,7 +40,7 @@ BlockSizeGroupBox::BlockSizeGroupBox(const QString &title, const bool withReplic
     replicationSizeSpinbox_ = new LogSpinBox;
     replicationSizeSpinbox_->setMinimum(2.);
     layout->addWidget(replicationSizeSpinbox_, 0, 1);
-    connect(replicationSizeSpinbox_, SIGNAL(valueChanged(double)), this, SIGNAL(replicationSizeChanged(double)));
+    connect(replicationSizeSpinbox_, QOverload<double>::of(&LogSpinBox::valueChanged), this, &BlockSizeGroupBox::replicationSizeChanged);
   }
 
   QLabel * blockSizeLabel = new QLabel(tr("Block size"));
@@ -49,7 +49,7 @@ BlockSizeGroupBox::BlockSizeGroupBox(const QString &title, const bool withReplic
   blockSizeLabel->setBuddy(blockSizeSpinbox_);
   layout->addWidget(blockSizeSpinbox_, 1, 1);
 
-  connect(blockSizeSpinbox_, SIGNAL(valueChanged(double)), this, SIGNAL(blockSizeChanged(double)));
+  connect(blockSizeSpinbox_, QOverload<double>::of(&UIntSpinBox::valueChanged), this, &BlockSizeGroupBox::blockSizeChanged);
 }
 
 

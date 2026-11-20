@@ -141,7 +141,7 @@ PieChartView::PieChartView(const PointWithDescription& values, QWidget *parent)
 
   // context menu
   setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(this, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(contextMenu(QPoint)));
+  connect(this, &PieChartView::customContextMenuRequested, this, &PieChartView::contextMenu);
 }
 
 
@@ -706,7 +706,7 @@ QVector<QColor> PieChartView::generateSegmentsColors(const int nbColors) const
 void PieChartView::contextMenu(const QPoint & pos)
 {
   QAction * exportPlotAction = new QAction(tr("Export plot"), this);
-  connect(exportPlotAction, SIGNAL(triggered(bool)), this, SLOT(exportPlot()));
+  connect(exportPlotAction, &QAction::triggered, this, &PieChartView::exportPlot);
 
   QMenu * contextMenu(new QMenu(this));
   contextMenu->addAction(exportPlotAction);

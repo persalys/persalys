@@ -248,7 +248,7 @@ SimpleGraphSetting::SimpleGraphSetting(const QVector<PlotWidget *> &plotWidgets,
     QComboBox * xAxisComboBox = new QComboBox;
     xAxisComboBox->addItems(inputNames);
     frameLayout_->addWidget(xAxisComboBox, rowGrid, 1);
-    connect(xAxisComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged(int)));
+    connect(xAxisComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
   }
 
   // axis, plot properties
@@ -282,7 +282,7 @@ ScatterGraphSetting::ScatterGraphSetting(const QVector<PlotWidget *> &plotWidget
     xAxisComboBox_->addItem(outputNames[i], false);
 
   frameLayout_->addWidget(xAxisComboBox_, rowGrid, 1);
-  connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateYComboBox()));
+  connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ScatterGraphSetting::updateYComboBox);
 
   // Y-axis combobox
   label = new QLabel(tr("Y-axis"));
@@ -290,12 +290,16 @@ ScatterGraphSetting::ScatterGraphSetting(const QVector<PlotWidget *> &plotWidget
 
   yAxisComboBox_ = new QComboBox;
   frameLayout_->addWidget(yAxisComboBox_, rowGrid, 1);
-  connect(yAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged(int)));
+  connect(yAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
 
   // rank check box
   rankCheckBox_ = new QCheckBox(tr("Ranks"));
   frameLayout_->addWidget(rankCheckBox_, ++rowGrid, 0, 1, 2);
-  connect(rankCheckBox_, SIGNAL(stateChanged(int)), this, SLOT(currentPlotIndexChanged()));
+#if QT_VERSION < 0x060700
+  connect(rankCheckBox_, &QCheckBox::stateChanged, this, &GraphConfigurationWidget::currentPlotIndexChanged);
+#else
+  connect(rankCheckBox_, &QCheckBox::checkStateChanged, this, [this]() { currentPlotIndexChanged(); });
+#endif
 
   // axis, plot properties
   addXYAxisTabs();
@@ -366,7 +370,7 @@ PDFGraphSetting::PDFGraphSetting(const QVector<PlotWidget *> &plotWidgets, const
   reprComboBox_ = new QComboBox;
   reprComboBox_->addItems(reprs);
   frameLayout_->addWidget(reprComboBox_, rowGrid, 0, 1, 2);
-  connect(reprComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged()));
+  connect(reprComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
   // X-axis combobox
   if (inputNames.size())
   {
@@ -377,7 +381,7 @@ PDFGraphSetting::PDFGraphSetting(const QVector<PlotWidget *> &plotWidgets, const
     xAxisComboBox_->addItems(inputNames);
     frameLayout_->addWidget(xAxisComboBox_, rowGrid, 1);
     if (type == PDFGraphSetting::Ksi)
-      connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged(int)));
+      connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
     else
     {
       // Y-axis combobox
@@ -386,8 +390,8 @@ PDFGraphSetting::PDFGraphSetting(const QVector<PlotWidget *> &plotWidgets, const
 
       yAxisComboBox_ = new QComboBox;
       frameLayout_->addWidget(yAxisComboBox_, rowGrid, 1);
-      connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateYComboBox()));
-      connect(yAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged(int)));
+      connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &PDFGraphSetting::updateYComboBox);
+      connect(yAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
     }
   }
   // axis, plot properties
@@ -455,7 +459,7 @@ BoxPlotGraphSetting::BoxPlotGraphSetting(BoxPlot *plotWidget, const QStringList 
   }
 
   ListWidgetWithCheckBox * varListWidget = new ListWidgetWithCheckBox("-- " + tr("Select") + " --", inputNames, visibleReprNames, this);
-  connect(varListWidget, SIGNAL(checkedItemsChanged(QStringList)), plotWidget, SLOT(setVariablesToShow(QStringList)));
+  connect(varListWidget, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), plotWidget, &BoxPlot::setVariablesToShow);
 
   varComboBox->setModel(varListWidget->model());
   varComboBox->setView(varListWidget);
@@ -499,7 +503,7 @@ FrontsGraphSetting::FrontsGraphSetting(const QVector<PlotWidget *> &plotWidgets,
     xAxisComboBox_->addItem(outputNames[i]);
 
   frameLayout_->addWidget(xAxisComboBox_, rowGrid, 1);
-  connect(xAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateYComboBox()));
+  connect(xAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &FrontsGraphSetting::updateYComboBox);
 
   // Y-axis combobox
   label = new QLabel(tr("Y-axis"));
@@ -507,7 +511,7 @@ FrontsGraphSetting::FrontsGraphSetting(const QVector<PlotWidget *> &plotWidgets,
 
   yAxisComboBox_ = new QComboBox;
   frameLayout_->addWidget(yAxisComboBox_, rowGrid, 1);
-  connect(yAxisComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(currentPlotIndexChanged(int)));
+  connect(yAxisComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GraphConfigurationWidget::currentPlotIndexChanged);
 
   // axis, plot properties
   addXYAxisTabs();

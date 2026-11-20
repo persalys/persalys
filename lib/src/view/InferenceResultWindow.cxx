@@ -61,7 +61,7 @@ void InferenceResultWindow::buildInterface()
 
   auto * listVariables = new VariablesListWidget;
   listVariables->addItems(variablesNames);
-  connect(listVariables, SIGNAL(currentTextChanged(QString)), this, SLOT(updateInferenceResultWidget(QString)));
+  connect(listVariables, &VariablesListWidget::currentTextChanged, this, &InferenceResultWindow::updateInferenceResultWidget);
   variablesLayoutGroupBox->addWidget(listVariables);
 
   mainWidget->addWidget(variablesGroupBox);

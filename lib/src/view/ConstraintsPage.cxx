@@ -58,11 +58,11 @@ ConstraintsPage::ConstraintsPage(QWidget* parent)
 
   QPushButton * addInputLineButton = new QPushButton(QIcon(":/images/list-add.png"), tr("Add"));
   addInputLineButton->setToolTip(tr("Add a constraint"));
-  connect(addInputLineButton, SIGNAL(clicked(bool)), this, SLOT(addInputLine()));
+  connect(addInputLineButton, &QPushButton::clicked, this, &ConstraintsPage::addInputLine);
 
   QPushButton * removeInputLineButton = new QPushButton(QIcon(":/images/list-remove.png"), tr("Remove"));
   removeInputLineButton->setToolTip(tr("Remove the selected constraint"));
-  connect(removeInputLineButton, SIGNAL(clicked(bool)), this, SLOT(removeInputLine()));
+  connect(removeInputLineButton, &QPushButton::clicked, this, QOverload<>::of(&ConstraintsPage::removeInputLine));
 
   QHBoxLayout * buttonsLayout = new QHBoxLayout;
   buttonsLayout->addStretch();
@@ -90,7 +90,7 @@ void ConstraintsPage::initialize(OptimizationAnalysis& analysis)
   cstrTableView_->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
   updateView();
 
-  connect(this, SIGNAL(removeInputLine(QModelIndex)), cstrTableModel_, SLOT(removeLine(QModelIndex)));
+  connect(this, QOverload<QModelIndex>::of(&ConstraintsPage::removeInputLine), cstrTableModel_, &ConstraintsTableModel::removeLine);
 }
 
 

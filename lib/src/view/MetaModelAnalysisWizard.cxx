@@ -83,18 +83,18 @@ void MetaModelAnalysisWizard::buildInterface()
   // chaos page
   functionalChaosPage_ = new FunctionalChaosPage(this);
   setPage(Page_ChaosMethod, functionalChaosPage_);
-  connect(introPage_, SIGNAL(designOfExperimentChanged(DesignOfExperiment)), functionalChaosPage_, SLOT(updateInputSampleSizeAndDimension(DesignOfExperiment)));
+  connect(introPage_, &MetaModelIntroPage::designOfExperimentChanged, functionalChaosPage_, &FunctionalChaosPage::updateInputSampleSizeAndDimension);
 
   // kriging page
   krigingPage_ = new KrigingPage(this);
   setPage(Page_KrigingMethod, krigingPage_);
-  connect(introPage_, SIGNAL(designOfExperimentChanged(DesignOfExperiment)), krigingPage_, SLOT(updateCovarianceModel(DesignOfExperiment)));
+  connect(introPage_, &MetaModelIntroPage::designOfExperimentChanged, krigingPage_, QOverload<DesignOfExperiment>::of(&KrigingPage::updateCovarianceModel));
 
   // validation page
   validationPage_ = new MetaModelValidationPage(this);
   validationPage_->initialize(analysis_);
   setPage(Page_Validation, validationPage_);
-  connect(introPage_, SIGNAL(designOfExperimentChanged(DesignOfExperiment)), validationPage_, SLOT(updateInputSampleSize(DesignOfExperiment)));
+  connect(introPage_, &MetaModelIntroPage::designOfExperimentChanged, validationPage_, &MetaModelValidationPage::updateInputSampleSize);
 
   // initialization
   introPage_->initialize(analysis_, doeList_);

@@ -44,7 +44,7 @@ PVSpreadSheetViewWidget::PVSpreadSheetViewWidget(QWidget *parent, PVServerManage
 {
   // context menu
   setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(this, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(contextMenu(QPoint)));
+  connect(this, &PVSpreadSheetViewWidget::customContextMenuRequested, this, &PVSpreadSheetViewWidget::contextMenu);
 }
 
 
@@ -58,10 +58,10 @@ void PVSpreadSheetViewWidget::contextMenu(const QPoint& pos)
 {
   QMenu menu;
   QAction * exportDataAction = menu.addAction(QIcon(":/images/document-export-table.png"), tr("Export"));
-  connect(exportDataAction, SIGNAL(triggered(bool)), this, SIGNAL(exportDataRequested()));
+  connect(exportDataAction, &QAction::triggered, this, &PVSpreadSheetViewWidget::exportDataRequested);
 
   QAction * copyDataAction = menu.addAction(QIcon(":/images/document-export.png"), tr("Copy"));
-  connect(copyDataAction, SIGNAL(triggered(bool)), this, SIGNAL(copyDataRequested()));
+  connect(copyDataAction, &QAction::triggered, this, &PVSpreadSheetViewWidget::copyDataRequested);
 
   menu.exec(mapToGlobal(pos));
 }
@@ -174,11 +174,11 @@ QWidget * PVSpreadSheetViewWidget::GetSpreadSheetViewWidget(PVSpreadSheetViewWid
     pvWidget->setData(sample);
   }
 
-  connect(exportButton, SIGNAL(clicked()), tableView, SLOT(exportData()));
-  connect(pvWidget, SIGNAL(exportDataRequested()), tableView, SLOT(exportData()));
+  connect(exportButton, &QPushButton::clicked, tableView, &ExportableTableView::exportData);
+  connect(pvWidget, &PVSpreadSheetViewWidget::exportDataRequested, tableView, &ExportableTableView::exportData);
 
   if (item)
-    connect(item, SIGNAL(dataExportRequested()), tableView, SLOT(exportData()));
+    connect(item, &Item::dataExportRequested, tableView, &ExportableTableView::exportData);
   mainLayout->addWidget(pvWidget);
 
   // add decorator
@@ -218,7 +218,7 @@ QWidget * PVSpreadSheetViewWidget::GetSpreadSheetViewWidget(PVSpreadSheetViewWid
       }
     }
 
-    connect(pvWidget, SIGNAL(copyDataRequested()), pvWidget, SLOT(copyToClipboard()));
+    connect(pvWidget, &PVSpreadSheetViewWidget::copyDataRequested, pvWidget, &PVSpreadSheetViewWidget::copyToClipboard);
 
     // pqSpreadSheetViewDecorator::copyToClipboard() toggles "SelectionOnly"
     // and re-renders the view, causing flicker and scrollbar reset.
@@ -229,7 +229,7 @@ QWidget * PVSpreadSheetViewWidget::GetSpreadSheetViewWidget(PVSpreadSheetViewWid
       QAction * copyShortcut = new QAction(pvTable);
       copyShortcut->setShortcut(QKeySequence::Copy);
       copyShortcut->setShortcutContext(Qt::WidgetShortcut);
-      QObject::connect(copyShortcut, SIGNAL(triggered()), pvWidget, SLOT(copyToClipboard()));
+      QObject::connect(copyShortcut, &QAction::triggered, pvWidget, &PVSpreadSheetViewWidget::copyToClipboard);
       pvTable->addAction(copyShortcut);
     }
   }

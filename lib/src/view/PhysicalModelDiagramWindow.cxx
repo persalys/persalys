@@ -37,15 +37,15 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * modelDefinitionButton = new DiagramPushButton;
   modelDefinitionButton->setText(tr("Model\ndefinition"));
   modelDefinitionButton->setWhatsThis(tr("Define the input and output variables"));
-  connect(modelDefinitionButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(appendPhysicalModelItem()));
+  connect(modelDefinitionButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::appendPhysicalModelItem);
 
   appendButton(modelDefinitionButton, row);
 
   DiagramPushButton * modelEvaluationButton = new DiagramPushButton;
   modelEvaluationButton->setText(tr("Model\nevaluation"));
   modelEvaluationButton->setWhatsThis(tr("Evaluate the model at a given point"));
-  connect(modelEvaluationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newModelEvaluation_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(physicalModelValidityChanged(bool, QString)), modelEvaluationButton, SLOT(setEnabled(bool, QString)));
+  connect(modelEvaluationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newModelEvaluation_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::physicalModelValidityChanged, modelEvaluationButton, &DiagramPushButton::setEnabled);
 
   appendButton(modelEvaluationButton, row, modelDefinitionButton);
 
@@ -53,8 +53,8 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * screeningButton = new DiagramPushButton;
   screeningButton->setText(tr("Morris"));
   screeningButton->setWhatsThis(tr("One screening method : Morris"));
-  connect(screeningButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newScreening_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(twoInputsValidityChanged(bool, QString)), screeningButton, SLOT(setEnabled(bool, QString)));
+  connect(screeningButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newScreening_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::twoInputsValidityChanged, screeningButton, &DiagramPushButton::setEnabled);
 
   appendButton(screeningButton, ++row, modelDefinitionButton);
 #endif
@@ -62,8 +62,8 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * optimizationCreationButton = new DiagramPushButton;
   optimizationCreationButton->setText(tr("Optimization"));
   optimizationCreationButton->setWhatsThis(tr("Optimization of the model function"));
-  connect(optimizationCreationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newOptimization_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(physicalModelValidityChanged(bool, QString)), optimizationCreationButton, SLOT(setEnabled(bool, QString)));
+  connect(optimizationCreationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newOptimization_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::physicalModelValidityChanged, optimizationCreationButton, &DiagramPushButton::setEnabled);
 
   appendButton(optimizationCreationButton, ++row, modelDefinitionButton);
 
@@ -72,8 +72,8 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
     DiagramPushButton * moOptimizationCreationButton = new DiagramPushButton;
     moOptimizationCreationButton->setText(tr("Multi-objective\noptimization"));
     moOptimizationCreationButton->setWhatsThis(tr("Multi-objective optimization of the model function"));
-    connect(moOptimizationCreationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newMoOptimization_, SIGNAL(triggered()));
-    connect(physicalModelDiagramItem, SIGNAL(outputNumberValidityChanged(bool, QString)), moOptimizationCreationButton, SLOT(setEnabled(bool, QString)));
+    connect(moOptimizationCreationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newMoOptimization_, &QAction::triggered);
+    connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::outputNumberValidityChanged, moOptimizationCreationButton, &DiagramPushButton::setEnabled);
 
     appendButton(moOptimizationCreationButton, ++row, modelDefinitionButton);
   }
@@ -81,16 +81,16 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * observationButton = new DiagramPushButton;
   observationButton->setText(tr("Observations"));
   observationButton->setWhatsThis(tr("Define observations of variables"));
-  connect(observationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newObservations_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(twoInputsValidityChanged(bool, QString)), observationButton, SLOT(setEnabled(bool, QString)));
+  connect(observationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newObservations_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::twoInputsValidityChanged, observationButton, &DiagramPushButton::setEnabled);
 
   appendButton(observationButton, ++row, modelDefinitionButton);
 
   DiagramPushButton * calibrationButton = new DiagramPushButton;
   calibrationButton->setText(tr("Calibration"));
   calibrationButton->setWhatsThis(tr("Calibrate the model"));
-  connect(calibrationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(requestCalibrationCreation()));
-  connect(physicalModelDiagramItem, SIGNAL(observationsNumberValidityChanged(bool, QString)), calibrationButton, SLOT(setEnabled(bool, QString)));
+  connect(calibrationButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::requestCalibrationCreation);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::observationsNumberValidityChanged, calibrationButton, &DiagramPushButton::setEnabled);
   // emitted by ItemFactory in ItemFactory::newAnalysis
   connect(physicalModelDiagramItem, &ItemFactory::showErrorMessageRequested, this, [this] (const QString & message)
   {
@@ -102,16 +102,16 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * doeCreationButton = new DiagramPushButton;
   doeCreationButton->setText(tr("Design of\nexperiments\ncreation"));
   doeCreationButton->setWhatsThis(tr("Create a design of experiments manually or import an existing one"));
-  connect(doeCreationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newDesignOfExperiment_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(inputNumberValidityChanged(bool, QString)), doeCreationButton, SLOT(setEnabled(bool, QString)));
+  connect(doeCreationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newDesignOfExperiment_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::inputNumberValidityChanged, doeCreationButton, &DiagramPushButton::setEnabled);
 
   appendButton(doeCreationButton, ++row, modelDefinitionButton);
 
   DiagramPushButton * doeEvaluationButton = new DiagramPushButton;
   doeEvaluationButton->setText(tr("Design of\nexperiments\nevaluation"));
   doeEvaluationButton->setWhatsThis(tr("Evaluate the model at the points of the design of experiments"));
-  connect(doeEvaluationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(requestDesignOfExperimentEvaluation()));
-  connect(physicalModelDiagramItem, SIGNAL(doeNumberValidityChanged(bool, QString)), doeEvaluationButton, SLOT(setEnabled(bool, QString)));
+  connect(doeEvaluationButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::requestDesignOfExperimentEvaluation);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::doeNumberValidityChanged, doeEvaluationButton, &DiagramPushButton::setEnabled);
 
   appendButton(doeEvaluationButton, row, doeCreationButton);
 
@@ -134,40 +134,40 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   DiagramPushButton * probaModelButton = new DiagramPushButton;
   probaModelButton->setText(tr("Probabilistic\nmodel\ndefinition"));
   probaModelButton->setWhatsThis(tr("Define the stochastic input variables and the dependence"));
-  connect(probaModelButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(appendProbabilisticModelItem()));
-  connect(physicalModelDiagramItem, SIGNAL(inputNumberValidityChanged(bool, QString)), probaModelButton, SLOT(setEnabled(bool, QString)));
+  connect(probaModelButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::appendProbabilisticModelItem);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::inputNumberValidityChanged, probaModelButton, &DiagramPushButton::setEnabled);
 
   appendButton(probaModelButton, ++row, modelDefinitionButton);
 
   DiagramPushButton * sensitivityButton = new DiagramPushButton;
   sensitivityButton->setText(tr("Sobol\nSensitivity"));
   sensitivityButton->setWhatsThis(tr("Sensitivity analysis"));
-  connect(sensitivityButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newSensitivityAnalysis_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(dependenceValidityChanged(bool, QString)), sensitivityButton, SLOT(setEnabled(bool, QString)));
+  connect(sensitivityButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newSensitivityAnalysis_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::dependenceValidityChanged, sensitivityButton, &DiagramPushButton::setEnabled);
 
   appendButton(sensitivityButton, row, probaModelButton);
 
   DiagramPushButton * centralTendencyButton = new DiagramPushButton;
   centralTendencyButton->setText(tr("Central\ntendency"));
   centralTendencyButton->setWhatsThis(tr("Two methods : Monte Carlo and Taylor expansion"));
-  connect(centralTendencyButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newCentralTendency_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(probabilisticModelValidityChanged(bool, QString)), centralTendencyButton, SLOT(setEnabled(bool, QString)));
+  connect(centralTendencyButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newCentralTendency_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::probabilisticModelValidityChanged, centralTendencyButton, &DiagramPushButton::setEnabled);
 
   appendButton(centralTendencyButton, ++row, probaModelButton);
 
   DiagramPushButton * limitStateButton = new DiagramPushButton;
   limitStateButton->setText(tr("Limit state\ndefinition"));
   limitStateButton->setWhatsThis(tr("Define a limit state to perform threshold exceedance analysis"));
-  connect(limitStateButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newLimitState_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(probabilisticModelValidityChanged(bool, QString)), limitStateButton, SLOT(setEnabled(bool, QString)));
+  connect(limitStateButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newLimitState_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::probabilisticModelValidityChanged, limitStateButton, &DiagramPushButton::setEnabled);
 
   appendButton(limitStateButton, ++row, probaModelButton);
 
   DiagramPushButton * reliabilityButton = new DiagramPushButton;
   reliabilityButton->setText(tr("Reliability"));
   reliabilityButton->setWhatsThis(tr("Four methods : Monte Carlo, FORM-Importance Sampling, FORM, SORM"));
-  connect(physicalModelDiagramItem, SIGNAL(limitStateNumberValidityChanged(bool, QString)), reliabilityButton, SLOT(setEnabled(bool, QString)));
-  connect(reliabilityButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(requestReliabilityCreation()));
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::limitStateNumberValidityChanged, reliabilityButton, &DiagramPushButton::setEnabled);
+  connect(reliabilityButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::requestReliabilityCreation);
 
   appendButton(reliabilityButton, row, limitStateButton);
 

@@ -72,7 +72,7 @@ void CopulaInferenceResultWindow::buildInterface()
   QTabWidget * tabWidget = new QTabWidget;
 
   ResizableStackedWidget * inferenceResultStackWidget = new ResizableStackedWidget;
-  connect(listSetOfVariables, SIGNAL(currentRowChanged(int)), inferenceResultStackWidget, SLOT(setCurrentIndex(int)));
+  connect(listSetOfVariables, &VariablesListWidget::currentRowChanged, inferenceResultStackWidget, &ResizableStackedWidget::setCurrentIndex);
 
   const Description variablesDOE = result_.getDesignOfExperiment().getSample().getDescription();
 

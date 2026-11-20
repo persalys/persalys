@@ -71,10 +71,8 @@ void MonteCarloPage::buildInterface()
   levelConfidenceIntervalSpinbox_->setRange(0.0, 0.99);
   levelConfidenceIntervalSpinbox_->setSingleStep(0.01);
 
-  connect(confidenceIntervalCheckBox_, SIGNAL(toggled(bool)),
-          this, SLOT(updateLevelCISpinbox()));
-  connect(stopCriteriaGroupBox_, SIGNAL(maxiCILengthActivated(bool)),
-          this, SLOT(updateLevelCISpinbox()));
+  connect(confidenceIntervalCheckBox_, &QCheckBox::toggled, this, &MonteCarloPage::updateLevelCISpinbox);
+  connect(stopCriteriaGroupBox_, &StopCriteriaGroupBox::maxiCILengthActivated, this, &MonteCarloPage::updateLevelCISpinbox);
 
   advancedWidgetsLayout->addWidget(levelConfidenceIntervalSpinbox_, 1, 1);
 
@@ -97,8 +95,8 @@ void MonteCarloPage::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(stopCriteriaGroupBox_, SIGNAL(criteriaChanged()), errorWidget_, SLOT(reset()));
-  connect(blockSizeGroupBox_, SIGNAL(blockSizeChanged(double)), errorWidget_, SLOT(reset()));
+  connect(stopCriteriaGroupBox_, &StopCriteriaGroupBox::criteriaChanged, errorWidget_, &ErrorWidget::reset);
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::blockSizeChanged, errorWidget_, &ErrorWidget::reset);
 
   pageLayout->addWidget(errorWidget_);
 

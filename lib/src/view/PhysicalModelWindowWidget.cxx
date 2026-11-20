@@ -48,16 +48,16 @@ PhysicalModelWindowWidget::PhysicalModelWindowWidget(const PhysicalModelItem * i
   : QTabWidget()
   , physicalModel_(item->getPhysicalModel())
 {
-  connect(item, SIGNAL(numberInputsChanged()), this, SIGNAL(updateInputTableData()));
-  connect(item, SIGNAL(inputListDefinitionChanged()), this, SIGNAL(updateInputTableData()));
+  connect(item, &PhysicalModelItem::numberInputsChanged, this, &PhysicalModelWindowWidget::updateInputTableData);
+  connect(item, &PhysicalModelItem::inputListDefinitionChanged, this, &PhysicalModelWindowWidget::updateInputTableData);
 
-  connect(item, SIGNAL(numberOutputsChanged()), this, SIGNAL(updateOutputTableData()));
-  connect(item, SIGNAL(outputChanged()), this, SIGNAL(updateOutputTableData()));
+  connect(item, &PhysicalModelItem::numberOutputsChanged, this, &PhysicalModelWindowWidget::updateOutputTableData);
+  connect(item, &PhysicalModelItem::outputChanged, this, &PhysicalModelWindowWidget::updateOutputTableData);
 
   if (!physicalModel_.hasMesh())
-    connect(item, SIGNAL(inputListDifferentiationChanged()), this, SIGNAL(updateDifferentiationTableData()));
+    connect(item, &PhysicalModelItem::inputListDifferentiationChanged, this, &PhysicalModelWindowWidget::updateDifferentiationTableData);
 
-  connect(item, SIGNAL(meshChanged()), this, SLOT(updateIndexParamLabel()));
+  connect(item, &PhysicalModelItem::meshChanged, this, &PhysicalModelWindowWidget::updateIndexParamLabel);
 
   buildInterface();
 }
@@ -94,7 +94,7 @@ void PhysicalModelWindowWidget::addDefinitionTab()
   inputTableView_->setModel(inputTableModel_);
 
   // connections
-  connect(this, SIGNAL(updateInputTableData()), inputTableModel_, SLOT(updateData()));
+  connect(this, &PhysicalModelWindowWidget::updateInputTableData, inputTableModel_, &InputTableModel::updateData);
 
   inputsLayout->addWidget(inputTableView_);
 
@@ -103,12 +103,12 @@ void PhysicalModelWindowWidget::addDefinitionTab()
   {
     QPushButton * addInputLineButton = new QPushButton(QIcon(":/images/list-add.png"), tr("Add"));
     addInputLineButton->setToolTip(tr("Add an input"));
-    connect(addInputLineButton, SIGNAL(clicked(bool)), inputTableModel_, SLOT(addLine()));
+    connect(addInputLineButton, &QPushButton::clicked, inputTableModel_, &InputTableModel::addLine);
 
     QPushButton * removeInputLineButton = new QPushButton(QIcon(":/images/list-remove.png"), tr("Remove"));
     removeInputLineButton->setToolTip(tr("Remove the selected input"));
-    connect(removeInputLineButton, SIGNAL(clicked(bool)), this, SLOT(removeInputLine()));
-    connect(this, SIGNAL(removeInputLine(QModelIndex)), inputTableModel_, SLOT(removeLine(QModelIndex)));
+    connect(removeInputLineButton, &QPushButton::clicked, this, QOverload<>::of(&PhysicalModelWindowWidget::removeInputLine));
+    connect(this, QOverload<QModelIndex>::of(&PhysicalModelWindowWidget::removeInputLine), inputTableModel_, &InputTableModel::removeLine);
 
     QHBoxLayout * buttonsLayout = new QHBoxLayout;
     buttonsLayout->addStretch();
@@ -146,7 +146,7 @@ void PhysicalModelWindowWidget::addDefinitionTab()
   outputTableView_->setHorizontalHeader(outputTableHeaderView);
 
   // connections
-  connect(this, SIGNAL(updateOutputTableData()), outputTableModel_, SLOT(updateData()));
+  connect(this, &PhysicalModelWindowWidget::updateOutputTableData, outputTableModel_, &OutputTableModel::updateData);
 
   outputsLayout->addWidget(outputTableView_);
 
@@ -171,12 +171,12 @@ void PhysicalModelWindowWidget::addDefinitionTab()
   {
     QPushButton * addOutputLineButton = new QPushButton(QIcon(":/images/list-add.png"), tr("Add"));
     addOutputLineButton->setToolTip(tr("Add an output"));
-    connect(addOutputLineButton, SIGNAL(clicked(bool)), outputTableModel_, SLOT(addLine()));
+    connect(addOutputLineButton, &QPushButton::clicked, outputTableModel_, &OutputTableModel::addLine);
 
     QPushButton * removeOutputLineButton = new QPushButton(QIcon(":/images/list-remove.png"), tr("Remove"));
     removeOutputLineButton->setToolTip(tr("Remove the selected output"));
-    connect(removeOutputLineButton, SIGNAL(clicked(bool)), this, SLOT(removeOutputLine()));
-    connect(this, SIGNAL(removeOutputLine(QModelIndex)), outputTableModel_, SLOT(removeLine(QModelIndex)));
+    connect(removeOutputLineButton, &QPushButton::clicked, this, QOverload<>::of(&PhysicalModelWindowWidget::removeOutputLine));
+    connect(this, QOverload<QModelIndex>::of(&PhysicalModelWindowWidget::removeOutputLine), outputTableModel_, &OutputTableModel::removeLine);
 
     outputButtonsLayout->addWidget(addOutputLineButton);
     outputButtonsLayout->addWidget(removeOutputLineButton);
@@ -188,8 +188,8 @@ void PhysicalModelWindowWidget::addDefinitionTab()
   vbox->addWidget(verticalSplitter);
 
   // - error message label
-  connect(inputTableModel_, SIGNAL(errorMessageChanged(QString)), this, SIGNAL(errorMessageChanged(QString)));
-  connect(outputTableModel_, SIGNAL(errorMessageChanged(QString)), this, SIGNAL(errorMessageChanged(QString)));
+  connect(inputTableModel_, &InputTableModel::errorMessageChanged, this, &PhysicalModelWindowWidget::errorMessageChanged);
+  connect(outputTableModel_, &OutputTableModel::errorMessageChanged, this, &PhysicalModelWindowWidget::errorMessageChanged);
 
 
   addTab(scrollArea, tr("Definition"));
@@ -218,11 +218,11 @@ void PhysicalModelWindowWidget::addDifferentiationTab()
     differentiationTableView->setModel(differentiationTableModel);
 
     // connections
-    connect(spinBoxDelegate, SIGNAL(applyToAllRequested(double)), differentiationTableModel, SLOT(applyValueToAll(double)));
-    connect(this, SIGNAL(updateInputTableData()), differentiationTableModel, SLOT(updateData()));
-    connect(this, SIGNAL(updateDifferentiationTableData()), differentiationTableModel, SLOT(updateData()));
-    connect(inputTableModel_, SIGNAL(inputNumberChanged()), differentiationTableModel, SLOT(updateData()));
-    connect(inputTableModel_, SIGNAL(inputNameChanged()), differentiationTableModel, SLOT(updateData()));
+    connect(spinBoxDelegate, &SpinBoxDelegate::applyToAllRequested, differentiationTableModel, &DifferentiationTableModel::applyValueToAll);
+    connect(this, &PhysicalModelWindowWidget::updateInputTableData, differentiationTableModel, &DifferentiationTableModel::updateData);
+    connect(this, &PhysicalModelWindowWidget::updateDifferentiationTableData, differentiationTableModel, &DifferentiationTableModel::updateData);
+    connect(inputTableModel_, &InputTableModel::inputNumberChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
+    connect(inputTableModel_, &InputTableModel::inputNameChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
 
     vbox->addWidget(differentiationTableView);
   }
@@ -237,14 +237,14 @@ void PhysicalModelWindowWidget::addDifferentiationTab()
   gradientTableView->setModel(gradientTableModel);
 
   // connections
-  connect(this, SIGNAL(updateInputTableData()), gradientTableModel, SLOT(updateData()));
-  connect(this, SIGNAL(updateOutputTableData()), gradientTableModel, SLOT(updateData()));
+  connect(this, &PhysicalModelWindowWidget::updateInputTableData, gradientTableModel, &GradientTableModel::updateData);
+  connect(this, &PhysicalModelWindowWidget::updateOutputTableData, gradientTableModel, &GradientTableModel::updateData);
 
-  connect(inputTableModel_, SIGNAL(inputNumberChanged()), gradientTableModel, SLOT(updateData()));
-  connect(inputTableModel_, SIGNAL(inputNameChanged()), gradientTableModel, SLOT(updateData()));
+  connect(inputTableModel_, &InputTableModel::inputNumberChanged, gradientTableModel, &GradientTableModel::updateData);
+  connect(inputTableModel_, &InputTableModel::inputNameChanged, gradientTableModel, &GradientTableModel::updateData);
 
-  connect(outputTableModel_, SIGNAL(dataChanged(QModelIndex, QModelIndex)), gradientTableModel, SLOT(updateData()));
-  connect(gradientTableModel, SIGNAL(errorMessageChanged(QString)), this, SIGNAL(errorMessageChanged(QString)));
+  connect(outputTableModel_, &OutputTableModel::dataChanged, gradientTableModel, &GradientTableModel::updateData);
+  connect(gradientTableModel, &GradientTableModel::errorMessageChanged, this, &PhysicalModelWindowWidget::errorMessageChanged);
 
   connect(this, &PhysicalModelWindowWidget::evaluateGradientRequested, [ = ] ()
   {

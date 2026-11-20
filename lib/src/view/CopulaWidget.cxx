@@ -101,7 +101,7 @@ CopulaWidget::CopulaWidget(const PhysicalModel &model, const Distribution &copul
 
   // -- GraphConfigurationWidget
   PDFGraphSetting * plotSettingWidget = new PDFGraphSetting(listPlot_, dim == 1 ? QStringList() : variablesNames, PDFGraphSetting::Copula, this);
-  connect(plotSettingWidget, SIGNAL(currentPlotChanged(int)), plotStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(plotSettingWidget, &PDFGraphSetting::currentPlotChanged, plotStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   vSplitter->addWidget(new WidgetBoundToDockWidget(plotStackedWidget, plotSettingWidget, this));
 
@@ -111,7 +111,7 @@ CopulaWidget::CopulaWidget(const PhysicalModel &model, const Distribution &copul
 
   // button to open the OT documentation
   DocumentationToolButton * infoButton = new DocumentationToolButton("", FileTools::docOT);
-  connect(infoButton, SIGNAL(clicked()), this, SLOT(openDocUrl()));
+  connect(infoButton, &DocumentationToolButton::clicked, this, &CopulaWidget::openDocUrl);
   parameterLayout_->addWidget(infoButton);
 
   parameterLayout_->addStretch(1);
@@ -181,8 +181,8 @@ void CopulaWidget::updateParameters()
           throw InvalidArgumentException(HERE) << "Unknown correlation type";
       }
     });
-    connect(corrTableModel, SIGNAL(dataUpdated(OT::Distribution)), this, SLOT(updateCopulaFromCorrTable(OT::Distribution)));
-    connect(corrTableModel, SIGNAL(errorMessageChanged(QString)), this, SIGNAL(emitErrorMessage(QString)));
+    connect(corrTableModel, &CorrelationTableModel::dataUpdated, this, &CopulaWidget::updateCopulaFromCorrTable);
+    connect(corrTableModel, &CorrelationTableModel::errorMessageChanged, this, &CopulaWidget::emitErrorMessage);
 
     corrTableView->resizeColumnsToContents();
   }
@@ -195,7 +195,7 @@ void CopulaWidget::updateParameters()
     groupBoxLayout->addWidget(paramValueLabel_, 0, 0);
 
     paramValueEdit_ = new ValueLineEdit(copula_.getParameter()[0], paramEditor_);
-    connect(paramValueEdit_, SIGNAL(editingFinished()), this, SLOT(updateCopulaFromLineEdit()));
+    connect(paramValueEdit_, &ValueLineEdit::editingFinished, this, &CopulaWidget::updateCopulaFromLineEdit);
     groupBoxLayout->addWidget(paramValueEdit_, 0, 1);
   }
   parameterLayout_->insertWidget(1, paramEditor_);

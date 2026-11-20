@@ -41,10 +41,10 @@ MetaModelWindow::MetaModelWindow(PhysicalModelItem * item, QWidget * parent)
 
   // buttons
   CheckModelButtonGroup *buttons = new CheckModelButtonGroup;
-  connect(buttons, SIGNAL(evaluateOutputsRequested()), widget, SIGNAL(evaluateOutputsRequested()));
-  connect(buttons, SIGNAL(evaluateGradientRequested()), widget, SIGNAL(evaluateGradientRequested()));
-  connect(widget, SIGNAL(errorMessageChanged(QString)), buttons->getErrorMessageWidget(), SLOT(setMessage(QString)));
-  connect(widget, SIGNAL(resetMessageLabel()), buttons->getErrorMessageWidget(), SLOT(reset()));
+  connect(buttons, &CheckModelButtonGroup::evaluateOutputsRequested, widget, &PhysicalModelWindowWidget::evaluateOutputsRequested);
+  connect(buttons, &CheckModelButtonGroup::evaluateGradientRequested, widget, &PhysicalModelWindowWidget::evaluateGradientRequested);
+  connect(widget, &PhysicalModelWindowWidget::errorMessageChanged, buttons->getErrorMessageWidget(), [errWidget = buttons->getErrorMessageWidget()](const QString & msg) { errWidget->setMessage(msg); });
+  connect(widget, &PhysicalModelWindowWidget::resetMessageLabel, buttons->getErrorMessageWidget(), &ErrorWidget::reset);
   widgetLayout->addWidget(buttons);
 
 }

@@ -79,8 +79,8 @@ void OptimizationAlgoPage::buildInterface()
 
   groupBoxLayout->setColumnStretch(4, 1);
 
-  connect(localityCombobox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateFilters()));
-  connect(derivativeCombobox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateFilters()));
+  connect(localityCombobox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &OptimizationAlgoPage::updateFilters);
+  connect(derivativeCombobox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &OptimizationAlgoPage::updateFilters);
 
   algoTableView_ = new QTableView;
   RadioButtonDelegate * delegate = new RadioButtonDelegate(0, algoTableView_);
@@ -103,7 +103,7 @@ void OptimizationAlgoPage::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
 
   //pageLayout->addStretch();
   pageLayout->addWidget(errorWidget_);
@@ -188,8 +188,8 @@ void OptimizationAlgoPage::initialize(OptimizationAnalysis& analysis)
   PhysicalModel model = analysis.getPhysicalModel();
   outputsSelectionGroupBox_->updateComboBoxModel(model.getSelectedOutputsNames(), analysis.getInterestVariables());
 
-  connect(algoTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateRadioButtonsAlgoTable(QModelIndex)));
-  connect(algoTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(openDoc(QModelIndex)));
+  connect(algoTableView_, &QTableView::clicked, this, &OptimizationAlgoPage::updateRadioButtonsAlgoTable);
+  connect(algoTableView_, &QTableView::clicked, this, &OptimizationAlgoPage::openDoc);
 }
 
 

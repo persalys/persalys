@@ -104,7 +104,7 @@ void InferenceWizard::buildInterface()
   varTableView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   varTableView->setShowGrid(false);
   varTableView->setStyleSheet("QTableView::item:selected{background-color: " + ApplicationColor["lightColor"] + ";color: doubledarkgray;}");
-  connect(varTableView, SIGNAL(applyToAllRequested()), this, SLOT(applyCurrentDistToAll()));
+  connect(varTableView, &VariablesTableView::applyToAllRequested, this, &InferenceWizard::applyCurrentDistToAll);
 
   // - model
   const Description varNames(inference_.getDesignOfExperiment().getSample().getDescription());
@@ -115,9 +115,9 @@ void InferenceWizard::buildInterface()
   varTableModel_ = new VariablesSelectionTableModel(varNames, isVarChecked, varTableView);
   varTableView->setModel(varTableModel_);
 
-  connect(varTableView, SIGNAL(clicked(QModelIndex)), varTableView, SLOT(setCurrentIndex(QModelIndex)));
-  connect(varTableModel_, SIGNAL(selectionChanged(OT::Description, OT::String)), this, SLOT(updateInterestVar(OT::Description, OT::String)));
-  connect(varTableView->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)), this, SLOT(selectedVarChanged(QModelIndex, QModelIndex)));
+  connect(varTableView, &VariablesTableView::clicked, varTableView, &VariablesTableView::setCurrentIndex);
+  connect(varTableModel_, &VariablesSelectionTableModel::selectionChanged, this, &InferenceWizard::updateInterestVar);
+  connect(varTableView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &InferenceWizard::selectedVarChanged);
 
   // - header
   CheckableHeaderView * varTableHeaderView = new CheckableHeaderView;
@@ -152,15 +152,15 @@ void InferenceWizard::buildInterface()
     }
 
     DistributionsForInferenceWidget * distWidget = new DistributionsForInferenceWidget(dist, Description(1, varNames[i]), this);
-    connect(distWidget, SIGNAL(distributionsListChanged(QStringList)), this, SLOT(updateDistListForVar(QStringList)));
+    connect(distWidget, QOverload<QStringList>::of(&DistributionsForInferenceWidget::distributionsListChanged), this, &InferenceWizard::updateDistListForVar);
     connect(distWidget, &DistributionsForInferenceWidget::applySelectedDistributionsToAllVariablesRequested,
       this, &InferenceWizard::applyCurrentDistToAll);
 
     stackWidget_->addWidget(distWidget);
   }
   splitter->addWidget(stackWidget_, 1);
-  connect(this, SIGNAL(currentVarChanged(int)), stackWidget_, SLOT(setCurrentIndex(int)));
-  connect(this, SIGNAL(currentVarChecked(bool)), stackWidget_, SLOT(setEnabled(bool)));
+  connect(this, &InferenceWizard::currentVarChanged, stackWidget_, &ResizableStackedWidget::setCurrentIndex);
+  connect(this, &InferenceWizard::currentVarChecked, stackWidget_, &ResizableStackedWidget::setEnabled);
 
   pageLayout->addLayout(splitter);
 

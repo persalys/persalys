@@ -107,7 +107,7 @@ PlotWidget::PlotWidget(const QString &plotTypeName, const bool disableZoom, QWid
 
   // context menu
   setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(this, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(contextMenu(QPoint)));
+  connect(this, &PlotWidget::customContextMenuRequested, this, &PlotWidget::contextMenu);
 }
 
 
@@ -116,7 +116,7 @@ void PlotWidget::contextMenu(const QPoint & pos)
 {
   QMenu contextMenu(this);
   QAction * exportPlotAction = new QAction(tr("Export plot"), this);
-  connect(exportPlotAction, SIGNAL(triggered(bool)), this, SLOT(exportPlot()));
+  connect(exportPlotAction, &QAction::triggered, this, &PlotWidget::exportPlot);
   contextMenu.addAction(exportPlotAction);
   contextMenu.popup(mapToGlobal(pos));
 }
@@ -567,8 +567,7 @@ void PlotWidget::plotFronts(const OT::Collection<OT::Sample> & allFronts,
       legendLabel->setChecked(true );
   }
 
-  connect(legend, SIGNAL(checked(const QVariant &, bool, int)),
-          this, SLOT(showCurve(const QVariant &, bool, int)));
+  connect(legend, &QwtLegend::checked, this, &PlotWidget::showCurve);
 }
 
 void PlotWidget::showCurve(const QVariant &itemInfo, bool on, int /*index*/)

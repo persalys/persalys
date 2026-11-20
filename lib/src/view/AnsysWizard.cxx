@@ -31,7 +31,7 @@ AnsysWizard::AnsysWizard(QWidget * parent)
   sysPage_ = new AnsysWizardSystemPage(this);
   addPage(sysPage_);
 
-  connect(varPage_, SIGNAL(loadModelRequested()), this, SLOT(loadModel()));
+  connect(varPage_, &AnsysWizardVariablePage::loadModelRequested, this, &AnsysWizard::loadModel);
   connect(varPage_, &AnsysWizardVariablePage::executableFileFound, [this]()
   {
     parser_->setExecutableFileName(varPage_->executableLineEdit_->text().toStdString());
@@ -130,7 +130,7 @@ AnsysWizardVariablePage::AnsysWizardVariablePage(QWidget * parent)
   label->setToolTip(tr("Path to the wbpj file"));
   modelFileLineEdit_ = new QLineEdit;
   QPushButton * findFile = new QPushButton(tr("..."));
-  connect(findFile, SIGNAL(clicked()), this, SLOT(findModelFile()));
+  connect(findFile, &QPushButton::clicked, this, &AnsysWizardVariablePage::findModelFile);
 
   gridLayout->addWidget(label, 1, 0);
   gridLayout->addWidget(modelFileLineEdit_, 1, 1, 1, 2);
@@ -141,7 +141,7 @@ AnsysWizardVariablePage::AnsysWizardVariablePage(QWidget * parent)
   label->setToolTip(tr("Path to the runwb2 executable"));
   executableLineEdit_ = new QLineEdit;
   findFile = new QPushButton(tr("..."));
-  connect(findFile, SIGNAL(clicked()), this, SLOT(findExecutableFile()));
+  connect(findFile, &QPushButton::clicked, this, &AnsysWizardVariablePage::findExecutableFile);
   gridLayout->addWidget(label, 2, 0);
   gridLayout->addWidget(executableLineEdit_, 2, 1, 1, 2);
   gridLayout->addWidget(findFile, 2, 3);
@@ -161,8 +161,7 @@ AnsysWizardVariablePage::AnsysWizardVariablePage(QWidget * parent)
 
   // error message
   errorMessageWidget_ = new ErrorWidget;
-  connect(varModel_, SIGNAL(dataChanged(QModelIndex, QModelIndex)),
-          errorMessageWidget_, SLOT(reset()));
+  connect(varModel_, &AnsysVariableTableModel::dataChanged, errorMessageWidget_, &ErrorWidget::reset);
   gridLayout->addWidget(errorMessageWidget_, 4, 0, 1, 4);
   setLayout(gridLayout);
 }
@@ -246,8 +245,7 @@ AnsysWizardSystemPage::AnsysWizardSystemPage(QWidget * parent)
 
   // error message
   errorMessageWidget_ = new ErrorWidget;
-  connect(sysModel_, SIGNAL(dataChanged(QModelIndex, QModelIndex)),
-          errorMessageWidget_, SLOT(reset()));
+  connect(sysModel_, &AnsysSystemTableModel::dataChanged, errorMessageWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(errorMessageWidget_);
 
   setLayout(pageLayout);

@@ -44,7 +44,7 @@ MetaModelIntroPage::MetaModelIntroPage(QWidget* parent)
 
   doesComboBox_ = new QComboBox;
   doeLayout->addWidget(doesComboBox_);
-  connect(doesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateDesignOfExperiment(int)));
+  connect(doesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MetaModelIntroPage::updateDesignOfExperiment);
   doesComboBoxModel_ = new QStandardItemModel(doesComboBox_);
   doesComboBox_->setModel(doesComboBoxModel_);
 
@@ -56,7 +56,7 @@ MetaModelIntroPage::MetaModelIntroPage(QWidget* parent)
 
   // output selection
   outputsSelectionGroupBox_ = new OutputsSelectionGroupBox(this);
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), this, SLOT(updateInterestVariables(QStringList)));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, this, &MetaModelIntroPage::updateInterestVariables);
   pageLayout->addWidget(outputsSelectionGroupBox_);
 
   // choose the method
@@ -84,7 +84,7 @@ MetaModelIntroPage::MetaModelIntroPage(QWidget* parent)
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
 
   pageLayout->addStretch();
   pageLayout->addWidget(errorWidget_);

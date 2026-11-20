@@ -43,7 +43,7 @@ Wizard::Wizard(QWidget * parent)
   setOption(QWizard::NoBackButtonOnStartPage, true);
   setOption(QWizard::HaveHelpButton, true);
   button(QWizard::HelpButton)->setIcon(QIcon(":/images/documentinfo.png"));
-  connect(this, SIGNAL(helpRequested()), this, SLOT(showHelp()));
+  connect(this, &Wizard::helpRequested, this, &Wizard::showHelp);
   resize(800, 500);
 }
 

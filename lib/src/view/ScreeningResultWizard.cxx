@@ -83,8 +83,8 @@ void ScreeningResultWizard::buildInterface()
   mainLayout->addWidget(errorWidget_, 3, 0, 1, 2);
 
   // connections
-  connect(variablesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateTableModel(int)));
-  connect(screeningResultsComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateVariablesComboBox(int)));
+  connect(variablesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ScreeningResultWizard::updateTableModel);
+  connect(screeningResultsComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ScreeningResultWizard::updateVariablesComboBox);
 
   addPage(page);
 }

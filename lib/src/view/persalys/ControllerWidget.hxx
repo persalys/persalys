@@ -68,7 +68,7 @@ public:
     QHBoxLayout * hLayout = new QHBoxLayout;
     hLayout->addStretch();
     QPushButton * stopButton = new QPushButton(tr("Stop"));
-    connect(stopButton, SIGNAL(clicked(bool)), this, SIGNAL(stopRunningRequested()));
+    connect(stopButton, &QPushButton::clicked, this, &ControllerWidget::stopRunningRequested);
     hLayout->addWidget(stopButton);
     mainLayout->addLayout(hLayout);
 

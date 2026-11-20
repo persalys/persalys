@@ -179,7 +179,7 @@ void PolynomialRegressionResultWindow::buildInterface()
     resultStackedWidget->addWidget(resultWidget);
   }
 
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), resultStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, resultStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   scrollArea->setWidget(resultStackedWidget);
   tabWidget->addTab(scrollArea, tr("Results"));
@@ -189,7 +189,7 @@ void PolynomialRegressionResultWindow::buildInterface()
   QVBoxLayout * tabLayout = new QVBoxLayout(tab);
 
   ResizableStackedWidget * plotsStackedWidget = new ResizableStackedWidget;
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), plotsStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, plotsStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   for (UnsignedInteger i = 0; i < nbOutputs; ++i)
   {
@@ -215,7 +215,7 @@ void PolynomialRegressionResultWindow::buildInterface()
       tabLayout = new QVBoxLayout(tab);
 
       ResizableStackedWidget * plotStackedWidget = new ResizableStackedWidget;
-      connect(outputsListWidget, SIGNAL(currentRowChanged(int)), plotStackedWidget, SLOT(setCurrentIndex(int)));
+      connect(outputsListWidget, &VariablesListWidget::currentRowChanged, plotStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
       // retrieve the output sample
       Sample outputSample(result_.getOutputSample());
@@ -369,7 +369,7 @@ void PolynomialRegressionResultWindow::buildInterface()
     residualStackedWidget->addWidget(residualTabWidget);
   }
 
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), residualStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, residualStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
 //   residualScrollArea->setWidget(residualStackedWidget);
   tabWidget->addTab(residualStackedWidget, tr("Residual"));

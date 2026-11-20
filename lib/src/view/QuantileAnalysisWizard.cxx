@@ -69,7 +69,7 @@ namespace PERSALYS
 
     // error message
     errorWidget_ = new ErrorWidget;
-    connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+    connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
 
     pageLayout->addStretch();
     pageLayout->addWidget(errorWidget_);
@@ -187,7 +187,7 @@ namespace PERSALYS
 
     // fill table
     tableModel_ = new QuantileTableModel(*analysis_ptr, this);
-    connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setFramelessErrorMessage(QString)));
+    connect(tableModel_, &QuantileTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setFramelessErrorMessage);
     tableView_->setModel(tableModel_);
     tableView_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     tableView_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
@@ -295,7 +295,7 @@ namespace PERSALYS
     tableView_->setSpan(0,3,1,2);
     tableView_->setSpan(0,5,1,2);
 
-    connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setFramelessErrorMessage(QString)));
+    connect(tableModel_, &QuantileThresholdTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setFramelessErrorMessage);
 
     tableModel_->validateCurrentValues();
 

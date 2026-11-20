@@ -112,7 +112,7 @@ void CopulaInferenceWizard::buildInterface()
   arrowButton->setToolTip(tr("Add a group of variables"));
   arrowButton->setAccessibleName(tr("Add a group of variables"));
   leftWidgetLayout->addWidget(arrowButton, 0, 1, Qt::AlignBottom);
-  connect(arrowButton, SIGNAL(pressed()), this, SLOT(defineGroup()));
+  connect(arrowButton, &QToolButton::pressed, this, &CopulaInferenceWizard::defineGroup);
 
   // - remove button
   arrowButton = new QToolButton;
@@ -120,7 +120,7 @@ void CopulaInferenceWizard::buildInterface()
   arrowButton->setToolTip(tr("Remove the selected group of variables"));
   arrowButton->setAccessibleName(tr("Remove the selected group of variables"));
   leftWidgetLayout->addWidget(arrowButton, 1, 1, Qt::AlignTop);
-  connect(arrowButton, SIGNAL(pressed()), this, SLOT(removeGroup()));
+  connect(arrowButton, &QToolButton::pressed, this, &CopulaInferenceWizard::removeGroup);
 
   // left side
   QWidget * leftSideWidget = new QWidget;
@@ -140,7 +140,7 @@ void CopulaInferenceWizard::buildInterface()
   tableModel_ = new QStandardItemModel(tableView_);
   tableModel_->setHorizontalHeaderLabels(QStringList() << tr("Groups"));
   tableView_->setModel(tableModel_);
-  connect(tableView_->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)), this, SLOT(selectedItemChanged(QModelIndex, QModelIndex)));
+  connect(tableView_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &CopulaInferenceWizard::selectedItemChanged);
 
   hSplitter->addWidget(leftSideWidget);
 
@@ -163,7 +163,7 @@ void CopulaInferenceWizard::buildInterface()
     }
 
     DistributionsForInferenceWidget * distWidget = new DistributionsForInferenceWidget(dist, vars, this, true);
-    connect(distWidget, SIGNAL(distributionsListChanged(OT::Description, QStringList)), this, SLOT(updateDistForVars(OT::Description, QStringList)));
+    connect(distWidget, QOverload<const OT::Description &, const QStringList &>::of(&DistributionsForInferenceWidget::distributionsListChanged), this, &CopulaInferenceWizard::updateDistForVars);
 
     stackedWidget_->addWidget(distWidget);
   }
@@ -190,7 +190,7 @@ void CopulaInferenceWizard::buildInterface()
   // error message
   errorWidget_ = new ErrorWidget;
   pageLayout->addWidget(errorWidget_);
-  connect(varTableModel_, SIGNAL(selectionChanged(OT::Description, OT::String)), errorWidget_, SLOT(reset()));
+  connect(varTableModel_, &VariablesSelectionTableModel::selectionChanged, errorWidget_, &ErrorWidget::reset);
 
   tableView_->selectRow(0);
 
@@ -278,7 +278,7 @@ void CopulaInferenceWizard::defineGroup()
   QStringList dist(TranslationManager::GetTranslatedCopulaName("Normal"));
 
   DistributionsForInferenceWidget * distWidget = new DistributionsForInferenceWidget(dist, selectedVars, this, true);
-  connect(distWidget, SIGNAL(distributionsListChanged(OT::Description, QStringList)), this, SLOT(updateDistForVars(OT::Description, QStringList)));
+  connect(distWidget, QOverload<const OT::Description &, const QStringList &>::of(&DistributionsForInferenceWidget::distributionsListChanged), this, &CopulaInferenceWizard::updateDistForVars);
 
   stackedWidget_->addWidget(distWidget);
   tableView_->selectRow(tableModel_->rowCount() - 1);

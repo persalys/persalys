@@ -43,10 +43,10 @@ SymbolicPhysicalModelWindow::SymbolicPhysicalModelWindow(PhysicalModelItem * ite
 
   // buttons
   auto *buttons = new CheckModelButtonGroup(this, !item->getPhysicalModel().hasMesh());
-  connect(buttons, SIGNAL(evaluateOutputsRequested()), widget, SIGNAL(evaluateOutputsRequested()));
-  connect(buttons, SIGNAL(evaluateGradientRequested()), widget, SIGNAL(evaluateGradientRequested()));
-  connect(widget, SIGNAL(errorMessageChanged(QString)), buttons->getErrorMessageWidget(), SLOT(setFramelessErrorMessage(QString)));
-  connect(widget, SIGNAL(resetMessageLabel()), buttons->getErrorMessageWidget(), SLOT(reset()));
+  connect(buttons, &CheckModelButtonGroup::evaluateOutputsRequested, widget, &PhysicalModelWindowWidget::evaluateOutputsRequested);
+  connect(buttons, &CheckModelButtonGroup::evaluateGradientRequested, widget, &PhysicalModelWindowWidget::evaluateGradientRequested);
+  connect(widget, &PhysicalModelWindowWidget::errorMessageChanged, buttons->getErrorMessageWidget(), &ErrorWidget::setFramelessErrorMessage);
+  connect(widget, &PhysicalModelWindowWidget::resetMessageLabel, buttons->getErrorMessageWidget(), &ErrorWidget::reset);
   widgetLayout->addWidget(buttons);
 
 }

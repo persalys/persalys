@@ -67,7 +67,7 @@ CalibrationIntroPage::CalibrationIntroPage(QWidget * parent)
 
   observationsComboBox_ = new QComboBox;
   observationsLayout->addWidget(observationsComboBox_);
-  connect(observationsComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(changeObservationsLabel(int)));
+  connect(observationsComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &CalibrationIntroPage::changeObservationsLabel);
   observationsComboBoxModel_ = new QStandardItemModel(observationsComboBox_);
   observationsComboBox_->setModel(observationsComboBoxModel_);
 
@@ -204,7 +204,7 @@ CalibrationReferencePointPage::CalibrationReferencePointPage(QWidget *parent)
   tableView_->setItemDelegateForColumn(2, spinBoxDelegate);
   tableView_->setSelectionMode(QAbstractItemView::NoSelection);
   tableModel_ = new CalibrationTableModel(tableView_);
-  connect(tableModel_, SIGNAL(modelChanged(PhysicalModel)), this, SIGNAL(modelChanged(PhysicalModel)));
+  connect(tableModel_, &CalibrationTableModel::modelChanged, this, &CalibrationReferencePointPage::modelChanged);
   connect(tableModel_, &CalibrationTableModel::modelChanged, [ = ](const PhysicalModel & model)
   {
     calibratedLabel_->setText(QString::number(model.getStochasticInputNames().getSize()));
@@ -213,7 +213,7 @@ CalibrationReferencePointPage::CalibrationReferencePointPage(QWidget *parent)
   pageLayout->addWidget(tableView_, 0, Qt::AlignTop);
 
   errorMessageWidget_ = new ErrorWidget;
-  connect(tableModel_, SIGNAL(modelChanged(PhysicalModel)), errorMessageWidget_, SLOT(reset()));
+  connect(tableModel_, &CalibrationTableModel::modelChanged, errorMessageWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(errorMessageWidget_, 0, Qt::AlignBottom);
 }
 
@@ -276,7 +276,7 @@ CalibrationDistributionPage::CalibrationDistributionPage(const QString &title, c
 
   // Second Tab: dependencies
   distTab->addTab(dependenciesWidget, tr("Dependence"));
-  connect(marginalsWidget, SIGNAL(updateDependenciesRequested()), dependenciesWidget, SLOT(updateWidgets()));
+  connect(marginalsWidget, &MarginalsWidget::updateDependenciesRequested, dependenciesWidget, &DependenciesWidget::updateWidgets);
   connect(this, &CalibrationDistributionPage::updateWidgetRequested, marginalsWidget, &MarginalsWidget::updateProbabilisticModel);
   connect(this, &CalibrationDistributionPage::updateWidgetRequested, dependenciesWidget, &DependenciesWidget::updateWidgets);
 
@@ -352,7 +352,7 @@ void CalibrationParametersPage::buildInterface()
   bootStrapSizeSpinBox_ = new UIntSpinBox;
   bootStrapSizeSpinBox_->setMinimum(1);
   bootStrapSizeSpinBox_->setSingleStep(5);
-  connect(bootstrapCheckBox_, SIGNAL(clicked(bool)), bootStrapSizeSpinBox_, SLOT(setEnabled(bool)));
+  connect(bootstrapCheckBox_, &QCheckBox::clicked, bootStrapSizeSpinBox_, &UIntSpinBox::setEnabled);
   sampleSizeLayout->addWidget(bootStrapSizeSpinBox_);
   bootStrapLayout->addLayout(sampleSizeLayout, 1, 1);
 
@@ -910,7 +910,7 @@ CalibrationAnalysisWizard::CalibrationAnalysisWizard(const Analysis &analysis, c
   defaultSize_ = size();
   buildInterface();
 
-  connect(this, SIGNAL(currentIdChanged(int)), this, SLOT(fitContent(int)));
+  connect(this, &CalibrationAnalysisWizard::currentIdChanged, this, &CalibrationAnalysisWizard::fitContent);
 }
 
 
@@ -923,7 +923,7 @@ void CalibrationAnalysisWizard::buildInterface()
   introPage_ = new CalibrationIntroPage(this);
   introPage_->initialize(analysis_, observationsList_);
   setPage(Page_Intro, introPage_);
-  connect(introPage_, SIGNAL(observationsChanged(DesignOfExperiment)), this, SLOT(updatePages(DesignOfExperiment)));
+  connect(introPage_, &CalibrationIntroPage::observationsChanged, this, &CalibrationAnalysisWizard::updatePages);
 
   // Second Page: choose the calibrated variables
   refPointPage_ = new CalibrationReferencePointPage(this);
@@ -934,7 +934,7 @@ void CalibrationAnalysisWizard::buildInterface()
       tr("Define the covariance matrix of the parameters θ to calibrate."),
       this);
 
-  connect(refPointPage_, SIGNAL(modelChanged(PhysicalModel)), priorDistPage_, SLOT(updateData(PhysicalModel)));
+  connect(refPointPage_, &CalibrationReferencePointPage::modelChanged, priorDistPage_, &CalibrationDistributionPage::updateData);
   setPage(Page_PriorDist, priorDistPage_);
 
 

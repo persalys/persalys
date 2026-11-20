@@ -38,8 +38,8 @@ EditableExportableTableView::EditableExportableTableView(QWidget* parent)
   // https://store.kde.org/p/1283153
   cleanAction_ = new QAction(QIcon(":/images/clean.png"), tr("Clean"), this);
 
-  connect(addRowAction_, SIGNAL(triggered()), this, SLOT(addRow()));
-  connect(removeRowAction_, SIGNAL(triggered()), this, SLOT(removeRows()));
+  connect(addRowAction_, &QAction::triggered, this, &EditableExportableTableView::addRow);
+  connect(removeRowAction_, &QAction::triggered, this, &EditableExportableTableView::removeRows);
   connect(cleanAction_, &QAction::triggered, [this]()
   {
     emit cleanRequested();  // connected to DataModelWindow::launchCleaningWizard

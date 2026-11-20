@@ -153,8 +153,8 @@ StudyTreeView::StudyTreeView(QWidget * parent)
   // set model
   Study::SetInstanceObserver(treeViewModel_);
   setModel(treeViewModel_);
-  connect(treeViewModel_, SIGNAL(windowRequested(Item*)), this, SIGNAL(windowRequested(Item*)));
-  connect(treeViewModel_, SIGNAL(studySubItemsAdded(StudyItem*)), this, SLOT(modifyStudySubItemsExpansion(StudyItem*)));
+  connect(treeViewModel_, &StudyTreeViewModel::windowRequested, this, &StudyTreeView::windowRequested);
+  connect(treeViewModel_, &StudyTreeViewModel::studySubItemsAdded, this, &StudyTreeView::modifyStudySubItemsExpansion);
 
   // forbid the user to define not valid item's name
   // draw a line at the bottom of the StudyItem
@@ -162,10 +162,10 @@ StudyTreeView::StudyTreeView(QWidget * parent)
 
   // context menu
   setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(this, SIGNAL(customContextMenuRequested(const QPoint &)), this, SLOT(onCustomContextMenu(const QPoint &)));
+  connect(this, &StudyTreeView::customContextMenuRequested, this, &StudyTreeView::onCustomContextMenu);
 
   // connections
-  connect(this->selectionModel(), SIGNAL(currentChanged(QModelIndex, QModelIndex)), this, SLOT(selectedItemChanged(QModelIndex, QModelIndex)));
+  connect(this->selectionModel(), &QItemSelectionModel::currentChanged, this, &StudyTreeView::selectedItemChanged);
 
   setExpandsOnDoubleClick(false);
 

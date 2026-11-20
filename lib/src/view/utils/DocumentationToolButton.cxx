@@ -36,7 +36,7 @@ DocumentationToolButton::DocumentationToolButton(const QString& urlLink, const F
   setAccessibleName(toolTip);
 
   if (!urlLink.isEmpty())
-    connect(this, SIGNAL(clicked()), this, SLOT(openUrl()));
+    connect(this, &DocumentationToolButton::clicked, this, &DocumentationToolButton::openUrl);
 }
 
 

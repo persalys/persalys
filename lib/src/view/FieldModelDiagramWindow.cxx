@@ -33,30 +33,30 @@ FieldModelDiagramWindow::FieldModelDiagramWindow(PhysicalModelDiagramItem * phys
   DiagramPushButton * modelDefinitionButton = new DiagramPushButton;
   modelDefinitionButton->setText(tr("Model\ndefinition"));
   modelDefinitionButton->setWhatsThis(tr("Define the input and output variables"));
-  connect(modelDefinitionButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(appendPhysicalModelItem()));
+  connect(modelDefinitionButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::appendPhysicalModelItem);
 
   appendButton(modelDefinitionButton, 0);
 
   DiagramPushButton * modelEvaluationButton = new DiagramPushButton;
   modelEvaluationButton->setText(tr("Model\nevaluation"));
   modelEvaluationButton->setWhatsThis(tr("Evaluate the model at a given point"));
-  connect(modelEvaluationButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newModelEvaluation_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(physicalModelValidityChanged(bool, QString)), modelEvaluationButton, SLOT(setEnabled(bool, QString)));
+  connect(modelEvaluationButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newModelEvaluation_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::physicalModelValidityChanged, modelEvaluationButton, &DiagramPushButton::setEnabled);
 
   appendButton(modelEvaluationButton, 0, modelDefinitionButton);
 
   DiagramPushButton * probaModelButton = new DiagramPushButton;
   probaModelButton->setText(tr("Probabilistic\nmodel\ndefinition"));
   probaModelButton->setWhatsThis(tr("Define the stochastic input variables and the dependence"));
-  connect(probaModelButton, SIGNAL(clicked(bool)), physicalModelDiagramItem, SLOT(appendProbabilisticModelItem()));
-  connect(physicalModelDiagramItem, SIGNAL(inputNumberValidityChanged(bool, QString)), probaModelButton, SLOT(setEnabled(bool, QString)));
+  connect(probaModelButton, &DiagramPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::appendProbabilisticModelItem);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::inputNumberValidityChanged, probaModelButton, &DiagramPushButton::setEnabled);
   appendButton(probaModelButton, 1, modelDefinitionButton);
 
   DiagramPushButton * centralTendencyButton = new DiagramPushButton;
   centralTendencyButton->setText(tr("Central\ntendency"));
   centralTendencyButton->setWhatsThis(tr("Two methods : Monte Carlo and Taylor expansion"));
-  connect(centralTendencyButton, SIGNAL(clicked(bool)), physicalModelDiagramItem->newCentralTendency_, SIGNAL(triggered()));
-  connect(physicalModelDiagramItem, SIGNAL(probabilisticModelValidityChanged(bool, QString)), centralTendencyButton, SLOT(setEnabled(bool, QString)));
+  connect(centralTendencyButton, &DiagramPushButton::clicked, physicalModelDiagramItem->newCentralTendency_, &QAction::triggered);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::probabilisticModelValidityChanged, centralTendencyButton, &DiagramPushButton::setEnabled);
   appendButton(centralTendencyButton, 1, probaModelButton);
 
   updateDiagram();

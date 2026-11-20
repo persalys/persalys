@@ -110,8 +110,8 @@ void OutputsSelectionGroupBox::updateComboBoxModel(const Description& outputsNam
     variablesStringList = outputsList;
   outputsListWidget_ = new ListWidgetWithCheckBox("-- " + (pluralText_ ? tr("Select outputs") : tr("Select output")) + " --", outputsList, variablesStringList, this);
 
-  connect(outputsListWidget_, SIGNAL(checkedItemsChanged(QStringList)), this, SIGNAL(outputsSelectionChanged(QStringList)));
-  connect(outputsListWidget_, SIGNAL(checkedItemsChanged(QStringList)), this, SLOT(updateLabel(QStringList)));
+  connect(outputsListWidget_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &OutputsSelectionGroupBox::outputsSelectionChanged);
+  connect(outputsListWidget_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &OutputsSelectionGroupBox::updateLabel);
   outputsComboBox_->setModel(outputsListWidget_->model());
   outputsComboBox_->setView(outputsListWidget_);
 

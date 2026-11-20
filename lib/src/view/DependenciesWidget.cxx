@@ -51,7 +51,7 @@ DependenciesWidget::DependenciesWidget(PhysicalModelItem * item, QWidget *parent
   , study_(item->getParentStudyItem()->getStudy())
   , physicalModel_(item->getPhysicalModel())
 {
-  connect(item, SIGNAL(copulaChanged()), this, SLOT(updateWidgets()));
+  connect(item, &PhysicalModelItem::copulaChanged, this, &DependenciesWidget::updateWidgets);
   buildInterface();
 }
 
@@ -97,7 +97,7 @@ void DependenciesWidget::buildInterface()
   arrowButton->setToolTip(tr("Add a group of variables"));
   arrowButton->setAccessibleName(tr("Add a group of variables"));
   leftWidgetLayout->addWidget(arrowButton, 0, 1, Qt::AlignBottom);
-  connect(arrowButton, SIGNAL(pressed()), this, SLOT(addCopula()));
+  connect(arrowButton, &QToolButton::pressed, this, &DependenciesWidget::addCopula);
 
   // remove button
   arrowButton = new QToolButton;
@@ -105,7 +105,7 @@ void DependenciesWidget::buildInterface()
   arrowButton->setToolTip(tr("Remove the selected group of variables"));
   arrowButton->setAccessibleName(tr("Remove the selected group of variables"));
   leftWidgetLayout->addWidget(arrowButton, 1, 1, Qt::AlignTop);
-  connect(arrowButton, SIGNAL(pressed()), this, SLOT(removeCopula()));
+  connect(arrowButton, &QToolButton::pressed, this, &DependenciesWidget::removeCopula);
 
   mainSplitter->addWidget(leftWidget);
   mainSplitter->setStretchFactor(0, 2);
@@ -127,10 +127,10 @@ void DependenciesWidget::buildInterface()
   tableModel_ = new DependenciesTableModel(physicalModel_, failSoftMode_, tableView_);
   tableView_->setModel(tableModel_);
 
-  connect(this, SIGNAL(removeTableLine(QModelIndex)), tableModel_, SLOT(removeLine(QModelIndex)));
-  connect(tableModel_, SIGNAL(dataUpdated(int, OT::Distribution)), this, SLOT(updateCopulaWidget(int, OT::Distribution)));
-  connect(tableModel_, SIGNAL(inferenceResultRequested(const QModelIndex&)), this, SLOT(openWizardToChooseInferenceResult(const QModelIndex&)));
-  connect(tableView_->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)), this, SLOT(selectedItemChanged(QModelIndex, QModelIndex)));
+  connect(this, &DependenciesWidget::removeTableLine, tableModel_, &DependenciesTableModel::removeLine);
+  connect(tableModel_, &DependenciesTableModel::dataUpdated, this, &DependenciesWidget::updateCopulaWidget);
+  connect(tableModel_, &DependenciesTableModel::inferenceResultRequested, this, &DependenciesWidget::openWizardToChooseInferenceResult);
+  connect(tableView_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &DependenciesWidget::selectedItemChanged);
 
   // - ComboBoxDelegate
   if (!failSoftMode_)
@@ -207,7 +207,7 @@ void DependenciesWidget::updateWidgets()
   {
     CopulaWidget * newWidget = new CopulaWidget(physicalModel_, coll[i], this);
     copulaStackedWidget_->addWidget(newWidget);
-    connect(newWidget, SIGNAL(emitErrorMessage(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+    connect(newWidget, &CopulaWidget::emitErrorMessage, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
   }
 
   // update table
@@ -313,7 +313,7 @@ void DependenciesWidget::addCopula()
   physicalModel_.blockNotification();
   // add a copula widget
   CopulaWidget * newWidget = new CopulaWidget(physicalModel_, newCopula, this);
-  connect(newWidget, SIGNAL(emitErrorMessage(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(newWidget, &CopulaWidget::emitErrorMessage, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
   copulaStackedWidget_->addWidget(newWidget);
 
   // update table

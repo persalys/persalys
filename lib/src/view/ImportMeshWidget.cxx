@@ -62,7 +62,7 @@ void ImportMeshWidget::buildInterface()
   QToolButton * openFileButton = new QToolButton;
   openFileButton->setText("...");
   openFileButton->setToolTip(tr("Search file"));
-  connect(openFileButton, SIGNAL(clicked()), this, SLOT(openFileRequested()));
+  connect(openFileButton, &QToolButton::clicked, this, &ImportMeshWidget::openFileRequested);
   hboxLayout->addWidget(openFileButton);
 
   int row = 0;
@@ -153,7 +153,7 @@ void ImportMeshWidget::updateWidgets(const Sample& fileSample, const Description
 
   // set table model
   dataPreviewTableView_->setModel(new SampleTableModel(sample, initialDescription, dataPreviewTableView_));
-  connect(dataPreviewTableView_->model(), SIGNAL(headerDataChanged(Qt::Orientation, int, int)), this, SIGNAL(checkColumnsRequested())); // connected to MeshDefinitionWizard::checkColumns
+  connect(dataPreviewTableView_->model(), &QAbstractItemModel::headerDataChanged, this, &ImportMeshWidget::checkColumnsRequested); // connected to MeshDefinitionWizard::checkColumns
 
   // set comboboxes items: each of them contains the input Names and an empty item
   QStringList comboBoxItems;
@@ -167,7 +167,7 @@ void ImportMeshWidget::updateWidgets(const Sample& fileSample, const Description
     columnsWithCombo[i] = i;
   HorizontalHeaderViewWithCombobox * header = new HorizontalHeaderViewWithCombobox(comboBoxItems, columnsWithCombo, dataPreviewTableView_);
   dataPreviewTableView_->setHorizontalHeader(header);
-  connect(dataPreviewTableView_->horizontalScrollBar(), SIGNAL(valueChanged(int)), header, SLOT(fixComboPositions()));
+  connect(dataPreviewTableView_->horizontalScrollBar(), &QScrollBar::valueChanged, header, &HorizontalHeaderViewWithCombobox::fixComboPositions);
   dataPreviewTableView_->horizontalHeader()->show();
   dataPreviewTableView_->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
 

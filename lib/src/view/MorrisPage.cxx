@@ -74,7 +74,7 @@ void MorrisPage::initialize(const Analysis& analysis)
 
   // table
   tableModel_ = new MorrisTableModel(*analysis_ptr, tableView_);
-  connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(tableModel_, &MorrisTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
   tableView_->setModel(tableModel_);
 
   // SpinBoxDelegate for editable the cells
@@ -159,7 +159,7 @@ void MorrisSecondPage::buildInterface()
 
   trajNbSpinbox_ = new UIntSpinBox;
   paramGroupBoxLayout->addWidget(trajNbSpinbox_, 0, 1);
-  connect(trajNbSpinbox_, SIGNAL(valueChanged(double)), this, SLOT(updateNbSimuLabel()));
+  connect(trajNbSpinbox_, QOverload<double>::of(&UIntSpinBox::valueChanged), this, &MorrisSecondPage::updateNbSimuLabel);
 
   // level
   paramGroupBoxLayout->addWidget(new QLabel(tr("Level")), 1, 0);

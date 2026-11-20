@@ -91,7 +91,7 @@ PVViewWidget::PVViewWidget(QWidget *parent, PVServerManagerInterface *smb, const
       if (v != this->getView()) return;
       if (auto* selMgr = qobject_cast<pqSelectionManager*>(
             pqApplicationCore::instance()->manager("SelectionManager")))
-        QObject::disconnect(v, SIGNAL(selected(pqOutputPort*)), selMgr, SLOT(select(pqOutputPort*)));
+        QObject::disconnect(v, &pqView::selected, selMgr, &pqSelectionManager::select);
     });
 }
 
@@ -196,7 +196,7 @@ void PVViewWidget::setArrayData(const std::vector< std::vector<T> >& valuesByCol
   // cross-window selection clearing
   if (auto* selMgr = qobject_cast<pqSelectionManager*>(
         pqApplicationCore::instance()->manager("SelectionManager")))
-    QObject::disconnect(getView(), SIGNAL(selected(pqOutputPort*)), selMgr, SLOT(select(pqOutputPort*)));
+    QObject::disconnect(getView(), &pqView::selected, selMgr, &pqSelectionManager::select);
   getView()->resetDisplay();
   getView()->render();
 }

@@ -92,9 +92,9 @@ void InferenceResultWidget::buildInterface()
   distTableView_->verticalHeader()->hide();
   distTableView_->horizontalHeader()->hide();
 
-  connect(distTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateParametersTable(QModelIndex)));
-  connect(distTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateGraphs(QModelIndex)));
-  connect(distTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateRadioButtonsDistributionTable(QModelIndex)));
+  connect(distTableView_, &ExportableTableView::clicked, this, &InferenceResultWidget::updateParametersTable);
+  connect(distTableView_, &ExportableTableView::clicked, this, &InferenceResultWidget::updateGraphs);
+  connect(distTableView_, &ExportableTableView::clicked, this, &InferenceResultWidget::updateRadioButtonsDistributionTable);
 
   // --- table model
   distTableModel_ = new CustomStandardItemModel(0, 4, distTableView_);
@@ -150,7 +150,7 @@ void InferenceResultWidget::buildInterface()
     listpdf_cdfPlot.append(quantilePlot_);
     listpdf_cdfPlot.append(survPlot_);
     pdf_cdfPlotSettingWidget_ = new PDFGraphSetting(listpdf_cdfPlot, PDFGraphSetting::Distribution, this);
-    connect(pdf_cdfPlotSettingWidget_, SIGNAL(currentPlotChanged(int)), pdf_cdfStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(pdf_cdfPlotSettingWidget_, &PDFGraphSetting::currentPlotChanged, pdf_cdfStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     scrollArea->setWidget(new WidgetBoundToDockWidget(pdf_cdfStackedWidget, pdf_cdfPlotSettingWidget_, this));
     tabWidget_->addTab(scrollArea, tr("Distribution"));
@@ -187,7 +187,7 @@ void InferenceResultWidget::buildInterface()
     paramGroupBoxLayout->addWidget(distParamTableView_);
     // button to open the OT documentation
     infoButton_ = new DocumentationToolButton("", FileTools::docOT);
-    connect(infoButton_, SIGNAL(clicked()), this, SLOT(openUrl()));
+    connect(infoButton_, &DocumentationToolButton::clicked, this, &InferenceResultWidget::openUrl);
     paramGroupBoxLayout->addWidget(infoButton_);
     analysisErrorMessageLabel_ = new ErrorWidget;
     paramGroupBoxLayout->addWidget(analysisErrorMessageLabel_);

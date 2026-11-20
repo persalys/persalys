@@ -64,7 +64,7 @@ DesignOfExperimentEvaluationWizard::DesignOfExperimentEvaluationWizard(const Ana
         }
       }
     }
-    connect(doesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateWidgets()));
+    connect(doesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &DesignOfExperimentEvaluationWizard::updateWidgets);
   }
   else
   {
@@ -115,8 +115,8 @@ void DesignOfExperimentEvaluationWizard::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
-  connect(blockSizeGroupBox_, SIGNAL(blockSizeChanged(double)), errorWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::blockSizeChanged, errorWidget_, &ErrorWidget::reset);
 
   pageLayout->addStretch();
   pageLayout->addWidget(errorWidget_);

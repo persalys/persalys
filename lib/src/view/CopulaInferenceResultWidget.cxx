@@ -152,8 +152,8 @@ void CopulaInferenceResultWidget::buildInterface()
   distTableModel_->setData(distTableModel_->index(0 + 1, 0), true, Qt::CheckStateRole);
   distTableView_->resizeToContents();
 
-  connect(distTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateParametersTable(QModelIndex)));
-  connect(distTableView_, SIGNAL(clicked(QModelIndex)), this, SLOT(updateRadioButtonsDistributionTable(QModelIndex)));
+  connect(distTableView_, &ExportableTableView::clicked, this, &CopulaInferenceResultWidget::updateParametersTable);
+  connect(distTableView_, &ExportableTableView::clicked, this, &CopulaInferenceResultWidget::updateRadioButtonsDistributionTable);
   distTableView_->selectRow(0 + 1);
 
   distGroupBoxLayout->addWidget(distTableView_);
@@ -172,8 +172,8 @@ void CopulaInferenceResultWidget::buildInterface()
           currentSetResult_.getKendallPlotData().getSize() == nbTests ? currentSetResult_.getKendallPlotData()[indices[i]] : ProcessSample(),
           displaySetting_,
           this);
-      connect(paramWidget, SIGNAL(currentChanged(int)), this, SIGNAL(currentTabChanged(int)));
-      connect(this, SIGNAL(currentTabChanged(int)), paramWidget, SLOT(setCurrentIndexWithoutSignal(int)));
+      connect(paramWidget, &CopulaParametersTabWidget::currentChanged, this, &CopulaInferenceResultWidget::currentTabChanged);
+      connect(this, &CopulaInferenceResultWidget::currentTabChanged, paramWidget, &CopulaParametersTabWidget::setCurrentIndexWithoutSignal);
       paramStackWidget->addWidget(paramWidget);
     }
     // if not valid copula
@@ -203,7 +203,7 @@ void CopulaInferenceResultWidget::buildInterface()
       paramStackWidget->addWidget(paramWidget);
     }
   }
-  connect(this, SIGNAL(distributionChanged(int)), paramStackWidget, SLOT(setCurrentIndex(int)));
+  connect(this, &CopulaInferenceResultWidget::distributionChanged, paramStackWidget, &ResizableStackedWidget::setCurrentIndex);
 
   rightWidgetLayout->addWidget(paramStackWidget);
 

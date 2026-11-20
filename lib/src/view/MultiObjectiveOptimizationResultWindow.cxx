@@ -122,7 +122,7 @@ void MultiObjectiveOptimizationResultWindow::initialize(AnalysisItem * item)
   }
 
   FrontsGraphSetting * settingsWidget = new FrontsGraphSetting(listPlot, outputNames_, this);
-  connect(settingsWidget, SIGNAL(currentPlotChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+  connect(settingsWidget, &FrontsGraphSetting::currentPlotChanged, stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   scrollArea->setWidget(new WidgetBoundToDockWidget(stackedWidget, settingsWidget, this));
   resultsTab->addTab(scrollArea, tr("Fronts"));

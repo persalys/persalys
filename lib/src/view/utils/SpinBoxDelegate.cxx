@@ -81,7 +81,7 @@ QWidget* SpinBoxDelegate::createEditor(QWidget *parent, const QStyleOptionViewIt
       editor->setFrame(false);
       editor->setDecimals(15);
       editor->setApplyToAllInContextMenu(true);
-      connect(editor, SIGNAL(applyToAllRequested(double)), this, SIGNAL(applyToAllRequested(double)));
+      connect(editor, &LogDoubleSpinBox::applyToAllRequested, this, &SpinBoxDelegate::applyToAllRequested);
       return editor;
     }
     default:

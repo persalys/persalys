@@ -110,9 +110,9 @@ MomentsEstimatesTableGroupBox::MomentsEstimatesTableGroupBox(const DataAnalysisR
   quantLayout->setColumnStretch(3, 2);
   quantLayout->setColumnStretch(5, 5);
 
-  connect(probaSpinBox_, SIGNAL(valueChanged(double)), this, SLOT(probaValueChanged(double)));
-  connect(quantileSpinBox_, SIGNAL(valueChanged(double)), this, SLOT(quantileValueChanged(double)));
-  connect(ciLevelSpinBox_, SIGNAL(valueChanged(double)), this, SLOT(ciLevelValueChanged(double)));
+  connect(probaSpinBox_, QOverload<double>::of(&DoubleSpinBox::valueChanged), this, &MomentsEstimatesTableGroupBox::probaValueChanged);
+  connect(quantileSpinBox_, QOverload<double>::of(&DoubleSpinBox::valueChanged), this, &MomentsEstimatesTableGroupBox::quantileValueChanged);
+  connect(ciLevelSpinBox_, QOverload<double>::of(&DoubleSpinBox::valueChanged), this, &MomentsEstimatesTableGroupBox::ciLevelValueChanged);
 
   estimatesGroupBoxLayout->addLayout(quantLayout);
   updateSpinBoxes();

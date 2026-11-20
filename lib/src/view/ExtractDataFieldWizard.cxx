@@ -59,7 +59,7 @@ ExtractDataFieldWizard::ExtractDataFieldWizard(const Analysis& analysis, QWidget
     items.append(QString::fromUtf8(meshNodesNames[i].c_str()));
 
   ListWidgetWithCheckBox * listWidget = new ListWidgetWithCheckBox("-- " + tr("Select") + " --", items, this);
-  connect(listWidget, SIGNAL(checkedItemsChanged(QList<int>)), this, SLOT(updateSelectedNodes(QList<int>)));
+  connect(listWidget, QOverload<const QList<int> &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &ExtractDataFieldWizard::updateSelectedNodes);
   combo->setModel(listWidget->model());
   combo->setView(listWidget);
   layout->addWidget(combo);
@@ -73,11 +73,11 @@ ExtractDataFieldWizard::ExtractDataFieldWizard(const Analysis& analysis, QWidget
   buttonsLayout->addStretch();
 
   QPushButton * cancelButton = new QPushButton(tr("&Cancel"));
-  connect(cancelButton, SIGNAL(clicked()), this, SLOT(reject()));
+  connect(cancelButton, &QPushButton::clicked, this, &ExtractDataFieldWizard::reject);
   buttonsLayout->addWidget(cancelButton);
 
   QPushButton * okButton = new QPushButton(tr("&OK"));
-  connect(okButton, SIGNAL(clicked()), this, SLOT(accept()));
+  connect(okButton, &QPushButton::clicked, this, &ExtractDataFieldWizard::accept);
   buttonsLayout->addWidget(okButton);
 
   layout->addLayout(buttonsLayout);

@@ -94,7 +94,7 @@ void MorrisResultWidget::buildInterface()
   scrollArea->setWidgetResizable(true);
 
   MorrisPlot * plotMuStarSigma = new MorrisPlot(tr("morrisResult"), QPointF(noEffectBoundary, 0));
-  connect(this, SIGNAL(plotItemsChanged()), plotMuStarSigma, SLOT(replot()));
+  connect(this, &MorrisResultWidget::plotItemsChanged, plotMuStarSigma, &MorrisPlot::replot);
 
   SimpleGraphSetting * graphSetting = new SimpleGraphSetting(plotMuStarSigma, this);
 
@@ -106,7 +106,7 @@ void MorrisResultWidget::buildInterface()
   scrollArea->setWidgetResizable(true);
 
   MorrisPlot * plotMuStarMu = new MorrisPlot(tr("morrisResultMuStarMu"), QPointF(noEffectBoundary, 0));
-  connect(this, SIGNAL(plotItemsChanged()), plotMuStarMu, SLOT(replot()));
+  connect(this, &MorrisResultWidget::plotItemsChanged, plotMuStarMu, &MorrisPlot::replot);
 
   graphSetting = new SimpleGraphSetting(plotMuStarMu, this);
 
@@ -117,8 +117,8 @@ void MorrisResultWidget::buildInterface()
   plotMuStarSigma->setTitle(tr("Standard deviation (σ) and mean of the absolute value (µ*) of the elementary effects"));
   plotMuStarSigma->setAxisTitle(QwtPlot::yLeft, tr("σ"));
   plotMuStarSigma->legend()->setToolTip(tr("Coefficient of variation cv = σ / µ*"));
-  connect(plotMuStarSigma, SIGNAL(selectedPointsChanged()), this, SLOT(updateSelectedPointsFromMuSigma()));
-  connect(this, SIGNAL(noEffectBoundaryChanged(QPointF)), plotMuStarSigma, SLOT(updateVerticalMarkerValue(QPointF)));
+  connect(plotMuStarSigma, QOverload<>::of(&MorrisPlot::selectedPointsChanged), this, &MorrisResultWidget::updateSelectedPointsFromMuSigma);
+  connect(this, &MorrisResultWidget::noEffectBoundaryChanged, plotMuStarSigma, &MorrisPlot::updateVerticalMarkerValue);
   connect(this, &MorrisResultWidget::updateSelectedMarkerRequested, plotMuStarSigma, &MorrisPlot::updateFakeSelectedMarkerTitle);
   connect(this, &MorrisResultWidget::updateUnselectedMarkerRequested, plotMuStarSigma, &MorrisPlot::updateFakeUnSelectedMarkerTitle);
 
@@ -136,8 +136,8 @@ void MorrisResultWidget::buildInterface()
   // set plot (µ*, µ)
   plotMuStarMu->setTitle(tr("Mean (µ) and mean of the absolute value (µ*) of the elementary effects"));
   plotMuStarMu->setAxisTitle(QwtPlot::yLeft, tr("µ"));
-  connect(plotMuStarMu, SIGNAL(selectedPointsChanged()), this, SLOT(updateSelectedPointsFromMuMu()));
-  connect(this, SIGNAL(noEffectBoundaryChanged(QPointF)), plotMuStarMu, SLOT(updateVerticalMarkerValue(QPointF)));
+  connect(plotMuStarMu, QOverload<>::of(&MorrisPlot::selectedPointsChanged), this, &MorrisResultWidget::updateSelectedPointsFromMuMu);
+  connect(this, &MorrisResultWidget::noEffectBoundaryChanged, plotMuStarMu, &MorrisPlot::updateVerticalMarkerValue);
   connect(this, &MorrisResultWidget::updateSelectedMarkerRequested, plotMuStarMu, &MorrisPlot::updateFakeSelectedMarkerTitle);
   connect(this, &MorrisResultWidget::updateUnselectedMarkerRequested, plotMuStarMu, &MorrisPlot::updateFakeUnSelectedMarkerTitle);
 
@@ -200,8 +200,7 @@ void MorrisResultWidget::buildInterface()
   muStarSlider->setValue(noEffectBoundary);
   mainSplitter->addWidget(muStarSlider);
 
-  connect(muStarSlider, SIGNAL(valueChanged(double)),
-          this, SLOT(updateNoEffectBoundary(double)));
+  connect(muStarSlider, QOverload<double>::of(&QwtSlider::valueChanged), this, &MorrisResultWidget::updateNoEffectBoundary);
 
 
   // third widget of the splitter : tableView
@@ -216,8 +215,8 @@ void MorrisResultWidget::buildInterface()
 
   // table model
   MorrisResultTableModel * model = new MorrisResultTableModel(result_, outputIndex_, MorrisResultTableModel::Edition, tableView);
-  connect(this, SIGNAL(resetTableModel()), model, SLOT(updateData()));
-  connect(model, SIGNAL(selectionChanged()), this, SLOT(updateSelectedPointsFromTable()));
+  connect(this, &MorrisResultWidget::resetTableModel, model, QOverload<>::of(&MorrisResultTableModel::updateData));
+  connect(model, &MorrisResultTableModel::selectionChanged, this, &MorrisResultWidget::updateSelectedPointsFromTable);
 
   // QSortFilterProxyModel
   QSortFilterProxyModel * proxyModel = new QSortFilterProxyModel(tableView);

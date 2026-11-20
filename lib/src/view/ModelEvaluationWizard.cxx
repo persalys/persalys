@@ -61,7 +61,7 @@ void ModelEvaluationWizard::buildInterface()
 
   // output selection
   outputsGroupBox_ = new OutputsSelectionGroupBox(model.getSelectedOutputsNames(), analysis.getInterestVariables(), this);
-  connect(outputsGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+  connect(outputsGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(outputsGroupBox_, 0, Qt::AlignTop);
 
   // table

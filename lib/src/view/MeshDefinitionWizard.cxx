@@ -114,16 +114,16 @@ void MeshDefinitionWizard::buildInterface()
 
   sampleWidget_ = new ImportMeshWidget(this);
   pageLayout->addWidget(sampleWidget_);
-  connect(sampleWidget_, SIGNAL(updateTableRequested(QString)), this, SLOT(setTable(QString)));
-  connect(sampleWidget_, SIGNAL(checkColumnsRequested()), this, SLOT(checkColumns()));
+  connect(sampleWidget_, &ImportMeshWidget::updateTableRequested, this, &MeshDefinitionWizard::setTable);
+  connect(sampleWidget_, &ImportMeshWidget::checkColumnsRequested, this, &MeshDefinitionWizard::checkColumns);
 
   addPage(page);
 
   // connections
-  connect(tableModel_, SIGNAL(dataChanged(QModelIndex, QModelIndex)), errorWidget_, SLOT(reset()));
-  connect(importButton, SIGNAL(toggled(bool)), sampleWidget_, SLOT(setEnabled(bool)));
-  connect(importButton, SIGNAL(toggled(bool)), tableView_, SLOT(setDisabled(bool)));
-  connect(importButton, SIGNAL(toggled(bool)), errorWidget_, SLOT(setDisabled(bool)));
+  connect(tableModel_, &CustomStandardItemModel::dataChanged, errorWidget_, &ErrorWidget::reset);
+  connect(importButton, &QRadioButton::toggled, sampleWidget_, &ImportMeshWidget::setEnabled);
+  connect(importButton, &QRadioButton::toggled, tableView_, &CopyableTableView::setDisabled);
+  connect(importButton, &QRadioButton::toggled, errorWidget_, &ErrorWidget::setDisabled);
 
   // initialize widgets
   const auto * importedMeshModel = dynamic_cast<ImportedMeshModel*> (mesh_.getImplementation().get());

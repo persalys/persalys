@@ -98,7 +98,7 @@ void ApproximationReliabilityPage::buildInterface()
   QToolButton * editButton = new QToolButton;
   editButton->setText("...");
   pointGroupLayout->addWidget(editButton, 0, 2);
-  connect(editButton, SIGNAL(pressed()), this, SLOT(openPointDefinitionWizard()));
+  connect(editButton, &QToolButton::pressed, this, &ApproximationReliabilityPage::openPointDefinitionWizard);
 
   pageLayout->addWidget(pointGroup);
 

@@ -29,7 +29,7 @@ TitledComboBox::TitledComboBox(const QString & title, QWidget * parent)
   : QComboBox(parent)
   , title_(title)
 {
-  connect(this, SIGNAL(activated(int)), this, SLOT(activateText(int)));
+  connect(this, QOverload<int>::of(&QComboBox::activated), this, &TitledComboBox::activateText);
   // fake item to have the minimum size
   addItem(title_);
   setMinimumSize(sizeHint());
@@ -42,7 +42,7 @@ TitledComboBox::TitledComboBox(const QIcon & icon, const QString & title, QWidge
   , title_(title)
   , icon_(icon)
 {
-  connect(this, SIGNAL(activated(int)), this, SLOT(activateText(int)));
+  connect(this, QOverload<int>::of(&QComboBox::activated), this, &TitledComboBox::activateText);
   // fake item to have the minimum size
   addItem(icon_, title_);
   setMinimumSize(sizeHint());

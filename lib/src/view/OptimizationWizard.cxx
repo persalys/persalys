@@ -66,7 +66,7 @@ void OptimizationBoundsPage::initialize(const Analysis& analysis)
 
   // fill table
   tableModel_ = new OptimizationTableModel(*analysis_ptr, this);
-  connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(tableModel_, &OptimizationTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
   tableView_->setModel(tableModel_);
 
   // combobox delegate column 2
@@ -92,7 +92,7 @@ void OptimizationBoundsPage::initialize(const Analysis& analysis)
     tableView_->resizeWithOptimalHeight();
   }
 
-  connect(tableModel_, SIGNAL(variablesChanged()), this, SLOT(updateTable()));
+  connect(tableModel_, &OptimizationTableModel::variablesChanged, this, &OptimizationBoundsPage::updateTable);
 }
 
 void OptimizationBoundsPage::updateTable()

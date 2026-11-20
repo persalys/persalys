@@ -47,7 +47,7 @@ CentralTendencyIntroPage::CentralTendencyIntroPage(QWidget* parent)
   QVBoxLayout * methodLayout = new QVBoxLayout(methodBox);
 
   methodGroup_ = new QButtonGroup(this);
-  connect(methodGroup_, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(updateFinalPage()));
+  connect(methodGroup_, QOverload<QAbstractButton *>::of(&QButtonGroup::buttonClicked), this, &CentralTendencyIntroPage::updateFinalPage);
 
   // MC
   QRadioButton * buttonToChooseMethodMC = new QRadioButton(tr("Monte Carlo"));
@@ -64,7 +64,7 @@ CentralTendencyIntroPage::CentralTendencyIntroPage(QWidget* parent)
 
   // error message
   errorMessageWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorMessageWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorMessageWidget_, &ErrorWidget::reset);
 
   pageLayout->addStretch();
   pageLayout->addWidget(errorMessageWidget_);

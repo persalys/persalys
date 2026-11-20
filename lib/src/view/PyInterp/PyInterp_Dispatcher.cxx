@@ -82,8 +82,7 @@ void PyInterp_Dispatcher::Exec( PyInterp_Request* theRequest )
     myQueue.enqueue( theRequest );
     if ( theRequest->listener() )
     {
-      connect( theRequest->listener(), SIGNAL( destroyed( QObject* ) ),
-               this, SLOT( objectDestroyed( QObject* ) ) );
+      connect(theRequest->listener(), &QObject::destroyed, this, [this](QObject* obj) { objectDestroyed(obj); });
     }
 
     myQueueMutex.unlock();

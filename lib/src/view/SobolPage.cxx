@@ -59,7 +59,7 @@ void SobolPage::buildInterface()
 
   // block size
   blockSizeGroupBox_ = new BlockSizeGroupBox(tr("Evaluation parameters"), true);
-  connect(blockSizeGroupBox_, SIGNAL(replicationSizeChanged(double)), this, SLOT(updateNumberSimulations(double)));
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::replicationSizeChanged, this, &SobolPage::updateNumberSimulations);
   pageLayout->addWidget(blockSizeGroupBox_);
 
   // nb simu
@@ -101,8 +101,8 @@ void SobolPage::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(stopCriteriaGroupBox_, SIGNAL(criteriaChanged()), errorWidget_, SLOT(reset()));
-  connect(blockSizeGroupBox_, SIGNAL(blockSizeChanged(double)), errorWidget_, SLOT(reset()));
+  connect(stopCriteriaGroupBox_, &StopCriteriaGroupBox::criteriaChanged, errorWidget_, &ErrorWidget::reset);
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::blockSizeChanged, errorWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(errorWidget_);
 
   initialize(SobolAnalysis());

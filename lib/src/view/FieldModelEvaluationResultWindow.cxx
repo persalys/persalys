@@ -177,11 +177,11 @@ void FieldAnalysisResultWindow::addDecompositionTab()
 
   ResizableStackedWidget * modesStackedWidget = new ResizableStackedWidget;
   klTabWidget->addTab(modesStackedWidget, tr("Modes"));
-  connect(mainWidget_->getOutListWidget(), SIGNAL(currentRowChanged(int)), modesStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(mainWidget_->getOutListWidget(), &VariablesListWidget::currentRowChanged, modesStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   ResizableStackedWidget * eigStackedWidget = new ResizableStackedWidget;
   klTabWidget->addTab(eigStackedWidget, tr("Eigenvalues"));
-  connect(mainWidget_->getOutListWidget(), SIGNAL(currentRowChanged(int)), eigStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(mainWidget_->getOutListWidget(), &VariablesListWidget::currentRowChanged, eigStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   QTabWidget * xiTab = 0;
   ResizableStackedWidget * xiPDFStackedWidget = 0;
@@ -192,11 +192,11 @@ void FieldAnalysisResultWindow::addDecompositionTab()
     klTabWidget->addTab(xiTab, tr("ξi"));
 
     xiPDFStackedWidget = new ResizableStackedWidget;
-    connect(mainWidget_->getOutListWidget(), SIGNAL(currentRowChanged(int)), xiPDFStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(mainWidget_->getOutListWidget(), &VariablesListWidget::currentRowChanged, xiPDFStackedWidget, &ResizableStackedWidget::setCurrentIndex);
     xiTab->addTab(xiPDFStackedWidget, tr("PDF"));
 
     xiMatrixStackedWidget = new ResizableStackedWidget;
-    connect(mainWidget_->getOutListWidget(), SIGNAL(currentRowChanged(int)), xiMatrixStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(mainWidget_->getOutListWidget(), &VariablesListWidget::currentRowChanged, xiMatrixStackedWidget, &ResizableStackedWidget::setCurrentIndex);
     xiTab->addTab(xiMatrixStackedWidget, tr("Plot matrix"));
   }
 
@@ -361,7 +361,7 @@ void FieldAnalysisResultWindow::addDecompositionTab()
       }
       PDFGraphSetting * graphSetting = new PDFGraphSetting(listPlotWidgets,
           QtOT::DescriptionToStringList(Description::BuildDefault(nbModes, "ξ")), PDFGraphSetting::Ksi, this);
-      connect(graphSetting, SIGNAL(currentPlotChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+      connect(graphSetting, &SimpleGraphSetting::currentPlotChanged, stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
       xiPDFStackedWidget->addWidget(new WidgetBoundToDockWidget(stackedWidget, graphSetting, this));
 
@@ -442,7 +442,7 @@ void FieldAnalysisResultWindow::addCorrelationTab()
     SimpleGraphSetting * graphSetting = new SimpleGraphSetting(corrPlot, this);
     outStackedWidget->addWidget(new WidgetBoundToDockWidget(corrPlot, graphSetting, this));
   }
-  connect(mainWidget_->getOutListWidget(), SIGNAL(currentRowChanged(int)), outStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(mainWidget_->getOutListWidget(), &VariablesListWidget::currentRowChanged, outStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   scrollArea->setWidget(outStackedWidget);
   mainWidget_->getTabWidget()->addTab(scrollArea, tr("Correlation"));
@@ -697,7 +697,7 @@ void FieldModelEvaluationResultWidget::addParaviewWidgetsTabs()
 
   ResizableStackedWidget * trajStackedWidget = new ResizableStackedWidget;
   outTabWidget->addTab(trajStackedWidget, nbInputPt == 1 ? tr("Trajectory") : tr("Trajectories"));
-  connect(outListWidget_, SIGNAL(currentRowChanged(int)), trajStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outListWidget_, &VariablesListWidget::currentRowChanged, trajStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   // mean graph tab
   if (meanSample_.getSize())
@@ -707,7 +707,7 @@ void FieldModelEvaluationResultWidget::addParaviewWidgetsTabs()
     ResizableStackedWidget * meanStackedWidget = new ResizableStackedWidget;
     scrollArea->setWidget(meanStackedWidget);
     outTabWidget->addTab(scrollArea, tr("Mean trajectory"));
-    connect(outListWidget_, SIGNAL(currentRowChanged(int)), meanStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outListWidget_, &VariablesListWidget::currentRowChanged, meanStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     // for each output
     for (UnsignedInteger out = 0; out < nbOutput; ++out)
@@ -744,16 +744,16 @@ void FieldModelEvaluationResultWidget::addParaviewWidgetsTabs()
   {
     functionalBagChartStackedWidget = new ResizableStackedWidget;
     outTabWidget->addTab(functionalBagChartStackedWidget, tr("Functional bag chart"));
-    connect(outListWidget_, SIGNAL(currentRowChanged(int)), functionalBagChartStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outListWidget_, &VariablesListWidget::currentRowChanged, functionalBagChartStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     bagChartStackedWidget = new ResizableStackedWidget;
     outTabWidget->addTab(bagChartStackedWidget, tr("Bag chart"));
-    connect(outListWidget_, SIGNAL(currentRowChanged(int)), bagChartStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outListWidget_, &VariablesListWidget::currentRowChanged, bagChartStackedWidget, &ResizableStackedWidget::setCurrentIndex);
   }
 
   ResizableStackedWidget * tableStackedWidget = new ResizableStackedWidget;
   outTabWidget->addTab(tableStackedWidget, tr("Table"));
-  connect(outListWidget_, SIGNAL(currentRowChanged(int)), tableStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outListWidget_, &VariablesListWidget::currentRowChanged, tableStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   // for each output
   QList<PVXYChartViewWidget*> listCharts;

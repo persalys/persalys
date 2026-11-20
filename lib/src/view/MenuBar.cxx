@@ -53,7 +53,7 @@ void MenuBar::buildActions(const Actions* actions)
   {
     recentFileActions_[i] = new QAction(this);
     recentFileActions_[i]->setVisible(false);
-    connect(recentFileActions_[i], SIGNAL(triggered()), this, SLOT(openRecentFile()));
+    connect(recentFileActions_[i], &QAction::triggered, this, &MenuBar::openRecentFile);
   }
   recentFilesMenu_ = fileMenu->addMenu(QIcon(":/images/document-open-recent.png"), tr("Open Recent"));
   for(int i = 0; i < NbMaxRecentFiles; ++i)
@@ -62,7 +62,7 @@ void MenuBar::buildActions(const Actions* actions)
 
   recentFilesMenu_->addSeparator();
   action = new QAction(tr("Clear list"), this);
-  connect(action, SIGNAL(triggered()), this, SLOT(clearRecentFilesActions()));
+  connect(action, &QAction::triggered, this, &MenuBar::clearRecentFilesActions);
   recentFilesMenu_->addAction(action);
 
   fileMenu->addSeparator();
@@ -97,13 +97,13 @@ void MenuBar::buildActions(const Actions* actions)
   QMenu * helpMenu = new QMenu(tr("&Help"), this);
 
   action = new QAction(QIcon(":/images/help-contents.png"), tr("User's manual"), this);
-  connect(action, SIGNAL(triggered()), this, SLOT(openUserManual()));
+  connect(action, &QAction::triggered, this, &MenuBar::openUserManual);
   helpMenu->addAction(action);
 
   helpMenu->addSeparator();
 
   action = new QAction(QIcon(":/images/persalys.ico"), tr("About Persalys"), this);
-  connect(action, SIGNAL(triggered()), this, SLOT(openAboutDialog()));
+  connect(action, &QAction::triggered, this, &MenuBar::openAboutDialog);
   helpMenu->addAction(action);
 
   addMenu(helpMenu);

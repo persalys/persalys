@@ -101,9 +101,9 @@ void FieldMonteCarloWizard::buildInterface()
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
-  connect(stopCriteriaGroupBox_, SIGNAL(criteriaChanged()), errorWidget_, SLOT(reset()));
-  connect(blockSizeGroupBox_, SIGNAL(blockSizeChanged(double)), errorWidget_, SLOT(reset()));
+  connect(outputsGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
+  connect(stopCriteriaGroupBox_, &StopCriteriaGroupBox::criteriaChanged, errorWidget_, &ErrorWidget::reset);
+  connect(blockSizeGroupBox_, &BlockSizeGroupBox::blockSizeChanged, errorWidget_, &ErrorWidget::reset);
   pageLayout->addWidget(errorWidget_, 0, Qt::AlignBottom);
 
   addPage(page);

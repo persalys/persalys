@@ -44,10 +44,10 @@ ExportableTableView::ExportableTableView(QWidget* parent)
   // default action
   exportAction_ = new QAction(QIcon(":/images/document-export-table.png"), tr("Export"), this);
   exportAction_->setStatusTip(tr("Export the data"));
-  connect(exportAction_, SIGNAL(triggered()), this, SLOT(exportData()));
+  connect(exportAction_, &QAction::triggered, this, &ExportableTableView::exportData);
 
   setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(this, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(contextMenu(QPoint)));
+  connect(this, &ExportableTableView::customContextMenuRequested, this, &ExportableTableView::contextMenu);
 }
 
 
@@ -57,7 +57,7 @@ void ExportableTableView::setExportableAsImage(const bool exportable)
   {
     exportableAsImageAction_ = new QAction(QIcon(":/images/document-export-table.png"), tr("Export as Image"), this);
     exportableAsImageAction_->setStatusTip(tr("Export table as image"));
-    connect(exportableAsImageAction_, SIGNAL(triggered()), this, SLOT(exportImage()));
+    connect(exportableAsImageAction_, &QAction::triggered, this, &ExportableTableView::exportImage);
   }
 }
 
@@ -195,7 +195,7 @@ QWidget * ExportableTableView::GetSampleTableViewWidget(Item* item, const OT::Sa
 {
   // create the Table
   ExportableTableView * tableView = new ExportableTableView;
-  connect(item, SIGNAL(dataExportRequested()), tableView, SLOT(exportData()));
+  connect(item, &Item::dataExportRequested, tableView, &ExportableTableView::exportData);
   tableView->setSortingEnabled(true);
 
   SampleTableModel * tableModel = new SampleTableModel(sample, tableView);
@@ -221,7 +221,7 @@ QWidget * ExportableTableView::GetSampleTableViewWidget(Item* item, const OT::Sa
   // - export button
   QPushButton * exportButton = new QPushButton(QIcon(":/images/document-export-table.png"), tr("Export"));
   hLayout->addWidget(exportButton);
-  connect(exportButton, SIGNAL(clicked()), tableView, SLOT(exportData()));
+  connect(exportButton, &QPushButton::clicked, tableView, &ExportableTableView::exportData);
 
   mainLayout->addLayout(hLayout);
 

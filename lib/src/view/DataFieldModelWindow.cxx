@@ -49,7 +49,7 @@ DataFieldModelWindow::DataFieldModelWindow(DataFieldModelItem * item, QWidget * 
   : SubWindow(item, parent)
 {
   dataModel_ = item->getDataFieldModel();
-  connect(item, SIGNAL(meshChanged()), this, SLOT(updateProcessSample()));
+  connect(item, &DataFieldModelItem::meshChanged, this, &DataFieldModelWindow::updateProcessSample);
   buildInterface();
 }
 
@@ -86,7 +86,7 @@ void DataFieldModelWindow::buildInterface()
   QToolButton * openFileButton = new QToolButton;
   openFileButton->setText("...");
   openFileButton->setToolTip(tr("Search file"));
-  connect(openFileButton, SIGNAL(clicked()), this, SLOT(openFileRequested()));
+  connect(openFileButton, &QToolButton::clicked, this, &DataFieldModelWindow::openFileRequested);
   hboxLayout->addWidget(openFileButton);
 
   int row = 0;
@@ -151,8 +151,8 @@ void DataFieldModelWindow::buildInterface()
   mainGridLayout->addWidget(frame, row++, 0, 1, 3);
 
   // connections
-  connect(tableModel_, SIGNAL(sampleChanged()), this, SLOT(updateProcessSample()));
-  connect(dataTableView_, SIGNAL(cleanRequested()), this, SLOT(launchCleaningWizard()));
+  connect(tableModel_, &SampleTableModel::sampleChanged, this, &DataFieldModelWindow::updateProcessSample);
+  connect(dataTableView_, &EditableExportableTableView::cleanRequested, this, &DataFieldModelWindow::launchCleaningWizard);
 
   // error message
   errorWidget_ = new ErrorWidget;

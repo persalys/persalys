@@ -50,18 +50,18 @@ Controller::Controller()
 
   // new thread
   QThread * workerThread = new QThread;
-  connect(workerThread, SIGNAL(finished()), workerThread, SLOT(deleteLater()));
+  connect(workerThread, &QThread::finished, workerThread, &QThread::deleteLater);
 
   // worker
   Worker * worker = new Worker;
   worker->moveToThread(workerThread);
 
   // connections
-  connect(this, SIGNAL(launchAnalysisRequested(Analysis)), worker, SLOT(process(Analysis)));
-  connect(worker, SIGNAL(processFinished()), this, SIGNAL(processFinished()));
-  connect(worker, SIGNAL(processFinished()), workerThread, SLOT(quit()));
-  connect(worker, SIGNAL(processFinished()), worker, SLOT(deleteLater()));
-  connect(worker, SIGNAL(processFinished()), this, SLOT(deleteLater()));
+  connect(this, &Controller::launchAnalysisRequested, worker, &Worker::process);
+  connect(worker, &Worker::processFinished, this, &Controller::processFinished);
+  connect(worker, &Worker::processFinished, workerThread, &QThread::quit);
+  connect(worker, &Worker::processFinished, worker, &Worker::deleteLater);
+  connect(worker, &Worker::processFinished, this, &Controller::deleteLater);
 
   // start thread
   workerThread->start();

@@ -83,25 +83,25 @@ void StudyWindow::buildInterface()
   int nbModels = 3;
   QPushButton * button = new DiagramPushButton(tr("Symbolic model"));
   button->setStatusTip(tr("Create a physical model with outputs defined by analytical formulae"));
-  connect(button, SIGNAL(clicked()), studyItem_->newSymbolicModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newSymbolicModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
 
   button = new DiagramPushButton(tr("Python model"));
   button->setStatusTip(tr("Create a physical model defined with a Python script"));
-  connect(button, SIGNAL(clicked()), studyItem_->newPythonModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newPythonModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
 
 #ifdef PERSALYS_HAVE_OTFMI
   button = new DiagramPushButton(tr("FMI model"));
   button->setStatusTip(tr("Create a physical model defined with a FMU file"));
-  connect(button, SIGNAL(clicked()), studyItem_->newFMIModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newFMIModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
   ++nbModels;
 #endif
 
   button = new DiagramPushButton(tr("Coupling model"));
   button->setStatusTip(tr("Create a coupling model"));
-  connect(button, SIGNAL(clicked()), studyItem_->newCouplingModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newCouplingModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
 
   layout->setRowStretch(row, 1);
@@ -140,7 +140,7 @@ void StudyWindow::buildInterface()
   // row - buttons
   button = new DiagramPushButton(tr("Symbolic Field model"));
   button->setStatusTip(tr("Create a physical model with outputs defined by analytical formulae"));
-  connect(button, SIGNAL(clicked()), studyItem_->newSymbolicFieldModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newSymbolicFieldModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0);
 
   textEdit = new QLabel;
@@ -152,7 +152,7 @@ void StudyWindow::buildInterface()
 
   button = new DiagramPushButton(tr("Python Field model"));
   button->setStatusTip(tr("Create a physical model defined with a Python script"));
-  connect(button, SIGNAL(clicked()), studyItem_->newPythonFieldModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newPythonFieldModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0);
 
   // row - HLine
@@ -172,7 +172,7 @@ void StudyWindow::buildInterface()
 
   button = new DiagramPushButton(tr("Data set"));
   button->setStatusTip(tr("Import a sample to create a model"));
-  connect(button, SIGNAL(clicked()), studyItem_->newDataModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newDataModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
 
   // functionalities list
@@ -189,7 +189,7 @@ void StudyWindow::buildInterface()
 
   button = new DiagramPushButton(tr("Field data set"));
   button->setStatusTip(tr("Import a process sample to create a field model"));
-  connect(button, SIGNAL(clicked()), studyItem_->newDataFieldModel_, SIGNAL(triggered()));
+  connect(button, &QPushButton::clicked, studyItem_->newDataFieldModel_, &QAction::triggered);
   layout->addWidget(button, ++row, 0, Qt::AlignTop);
   layout->setRowStretch(row, 1);
 

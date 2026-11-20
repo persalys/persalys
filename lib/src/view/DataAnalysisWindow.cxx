@@ -310,8 +310,8 @@ void DataAnalysisWindow::fillTabWidget()
   if (modelDescriptionWidget_)
     tabWidget_->addTab(new QWidget, tr("Model"));
 
-  connect(tabWidget_, SIGNAL(currentChanged(int)), this, SLOT(updateVariablesListVisibility(int)));
-  connect(tabWidget_, SIGNAL(currentChanged(int)), this, SLOT(buildLazyTab(int)));
+  connect(tabWidget_, &QTabWidget::currentChanged, this, &DataAnalysisWindow::updateVariablesListVisibility);
+  connect(tabWidget_, &QTabWidget::currentChanged, this, &DataAnalysisWindow::buildLazyTab);
 }
 
 
@@ -451,7 +451,7 @@ bool DataAnalysisWindow::addMomentsEstimatesToLayout(QGridLayout * layout, int &
       ind);
 
   layout->addWidget(estimatesGroupBox, ++row, 0);
-  connect(variablesListWidget_, SIGNAL(currentRowChanged(int)), estimatesGroupBox, SLOT(setCurrentIndexStackedWidget(int)));
+  connect(variablesListWidget_, &VariablesListWidget::currentRowChanged, estimatesGroupBox, &MomentsEstimatesTableGroupBox::setCurrentIndexStackedWidget);
 
   return true;
 }
@@ -461,7 +461,7 @@ void DataAnalysisWindow::addMinMaxTableToLayout(QGridLayout * layout, int & row,
 {
   MinMaxTableGroupBox * minMaxTableGroupBox = new MinMaxTableGroupBox(doe, false);
   layout->addWidget(minMaxTableGroupBox, ++row, 0);
-  connect(variablesListWidget_, SIGNAL(currentRowChanged(int)), minMaxTableGroupBox, SLOT(setCurrentIndexStackedWidget(int)));
+  connect(variablesListWidget_, &VariablesListWidget::currentRowChanged, minMaxTableGroupBox, &MinMaxTableGroupBox::setCurrentIndexStackedWidget);
 }
 
 
@@ -492,7 +492,7 @@ void DataAnalysisWindow::addPDF_CDFTab()
   QScrollArea * scrollArea = new QScrollArea;
   scrollArea->setWidgetResizable(true);
   ResizableStackedWidget * tabStackedWidget = new ResizableStackedWidget;
-  connect(variablesListWidget_, SIGNAL(currentRowChanged(int)), tabStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(variablesListWidget_, &VariablesListWidget::currentRowChanged, tabStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   const QStringList variablesNames = outputNames_ + inputNames_;
   const QStringList variablesAxisTitles = outAxisTitles_ + inAxisTitles_;
@@ -554,7 +554,7 @@ void DataAnalysisWindow::addPDF_CDFTab()
     if (result_.getSurvivalFunction().getSize())
       listPlotWidgets.append(survPlot);
     PDFGraphSetting * graphSetting = new PDFGraphSetting(listPlotWidgets, PDFGraphSetting::Distribution, this);
-    connect(graphSetting, SIGNAL(currentPlotChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+    connect(graphSetting, &PDFGraphSetting::currentPlotChanged, stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     tabStackedWidget->addWidget(new WidgetBoundToDockWidget(stackedWidget, graphSetting, this));
   }
@@ -775,7 +775,7 @@ void DataAnalysisWindow::addScatterPlotsTab()
     stackedWidget->addWidget(listScatterPlotWidgets[i]);
 
   ScatterGraphSetting * scatterSettingWidget = new ScatterGraphSetting(listScatterPlotWidgets, inputNames_, outputNames_, this);
-  connect(scatterSettingWidget, SIGNAL(currentPlotChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+  connect(scatterSettingWidget, &ScatterGraphSetting::currentPlotChanged, stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   tabWidget_->addTab(new WidgetBoundToDockWidget(stackedWidget, scatterSettingWidget, this), tr("Scatter plot"));
 }

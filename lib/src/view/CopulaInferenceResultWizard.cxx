@@ -100,7 +100,7 @@ void CopulaInferenceResultWizard::buildInterface()
     topWidgetLayout->addWidget(tableView_, 2, 0, 1, 2);
 
     // signal to update the table
-    connect(variablesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateVariablesTable(int)));
+    connect(variablesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &CopulaInferenceResultWizard::updateVariablesTable);
   }
 
   mainLayout->addWidget(topWidget);
@@ -108,14 +108,14 @@ void CopulaInferenceResultWizard::buildInterface()
   // widget with tables
   inferenceResultStackWidget_ = new ResizableStackedWidget;
   mainLayout->addWidget(inferenceResultStackWidget_);
-  connect(variablesComboBox_, SIGNAL(currentIndexChanged(int)), inferenceResultStackWidget_, SLOT(setCurrentIndex(int)));
+  connect(variablesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), inferenceResultStackWidget_, &ResizableStackedWidget::setCurrentIndex);
 
   // error message
   errorMessageWidget_ = new ErrorWidget;
   mainLayout->addWidget(errorMessageWidget_);
 
   // update tables
-  connect(inferenceResultsComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateVariablesComboBox(int)));
+  connect(inferenceResultsComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &CopulaInferenceResultWizard::updateVariablesComboBox);
   updateVariablesComboBox(0);
 
   addPage(page);

@@ -77,15 +77,15 @@ void InferenceResultWizard::buildInterface()
   // widget with tables
   inferenceResultWidget_ = new InferenceResultWidget(false, this);
   mainLayout->addWidget(inferenceResultWidget_);
-  connect(inferenceResultWidget_, SIGNAL(currentDistributionChanged()), this, SLOT(clearErrorMessage()));
+  connect(inferenceResultWidget_, &InferenceResultWidget::currentDistributionChanged, this, &InferenceResultWizard::clearErrorMessage);
 
   // error message
   errorWidget_ = new ErrorWidget;
   mainLayout->addWidget(errorWidget_);
 
   // update tables
-  connect(variablesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateInferenceResultWidget(int)));
-  connect(inferenceResultsComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateVariablesComboBox(int)));
+  connect(variablesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &InferenceResultWizard::updateInferenceResultWidget);
+  connect(inferenceResultsComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &InferenceResultWizard::updateVariablesComboBox);
   updateVariablesComboBox(0);
 
   addPage(page);

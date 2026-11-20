@@ -128,8 +128,8 @@ void DataCleaningWizard::buildAnalysisPage()
       tableModel_->prepareForReplacement();
   });
 
-  connect(lineEdit_, SIGNAL(editingFinished()), this, SLOT(updateUserValues()));
-  connect(userButton, SIGNAL(toggled(bool)), this, SLOT(updateUserValues()));
+  connect(lineEdit_, &ValueLineEdit::editingFinished, this, &DataCleaningWizard::updateUserValues);
+  connect(userButton, &QRadioButton::toggled, this, &DataCleaningWizard::updateUserValues);
 
   addPage(page);
 }

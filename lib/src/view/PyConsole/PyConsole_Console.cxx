@@ -302,37 +302,37 @@ void PyConsole_Console::createActions()
 {
   QAction* a = new QAction( tr( "EDIT_COPY_CMD" ), this );
   a->setStatusTip( tr( "EDIT_COPY_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( copy() ) );
+  connect(a, &QAction::triggered, myEditor, &PyConsole_Editor::copy);
   myActions.insert( CopyId, a );
 
   a = new QAction( tr( "EDIT_PASTE_CMD" ), this );
   a->setStatusTip( tr( "EDIT_PASTE_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( paste() ) );
+  connect(a, &QAction::triggered, myEditor, &PyConsole_Editor::paste);
   myActions.insert( PasteId, a );
 
   a = new QAction( tr( "EDIT_CLEAR_CMD" ), this );
   a->setStatusTip( tr( "EDIT_CLEAR_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( clear() ) );
+  connect(a, &QAction::triggered, myEditor, &PyConsole_Editor::clear);
   myActions.insert( ClearId, a );
 
   a = new QAction( tr( "EDIT_SELECTALL_CMD" ), this );
   a->setStatusTip( tr( "EDIT_SELECTALL_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( selectAll() ) );
+  connect(a, &QAction::triggered, myEditor, &PyConsole_Editor::selectAll);
   myActions.insert( SelectAllId, a );
 
   a = new QAction( tr( "EDIT_DUMPCOMMANDS_CMD" ), this );
   a->setStatusTip( tr( "EDIT_DUMPCOMMANDS_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( dump() ) );
+  connect(a, &QAction::triggered, myEditor, QOverload<>::of(&PyConsole_Editor::dump));
   myActions.insert( DumpCommandsId, a );
 
   a = new QAction( tr( "EDIT_STARTLOG_CMD" ), this );
   a->setStatusTip( tr( "EDIT_STARTLOG_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( startLog() ) );
+  connect(a, &QAction::triggered, myEditor, QOverload<>::of(&PyConsole_Editor::startLog));
   myActions.insert( StartLogId, a );
 
   a = new QAction( tr( "EDIT_STOPLOG_CMD" ), this );
   a->setStatusTip( tr( "EDIT_STOPLOG_CMD" ) );
-  connect( a, SIGNAL( triggered( bool ) ), myEditor, SLOT( stopLog() ) );
+  connect(a, &QAction::triggered, myEditor, &PyConsole_Editor::stopLog);
   myActions.insert( StopLogId, a );
 }
 

@@ -87,7 +87,7 @@ void SRCResultWindow::buildInterface()
 
   // - indices graph and table
   ResizableStackedWidget * stackedWidget = new ResizableStackedWidget;
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   for (UnsignedInteger i = 0; i < nbOutputs; ++i)
   {

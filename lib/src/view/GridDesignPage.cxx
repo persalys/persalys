@@ -67,7 +67,7 @@ void GridDesignPage::buildInterface()
   DOETimeLabel_->setVisible(DOETimeLabel_->text().toFloat() > 1e-6);
   timeLabel->setVisible(DOETimeLabel_->text().toFloat() > 1e-6);
 
-  connect(this, SIGNAL(showTime()), timeLabel, SLOT(show()));
+  connect(this, &GridDesignPage::showTime, timeLabel, &QLabel::show);
 
   // table
   QGroupBox * groupBox = new QGroupBox(tr("Define a grid"));
@@ -108,8 +108,8 @@ void GridDesignPage::initialize(const Analysis& analysis)
 
   // fill table
   tableModel_ = new ExperimentTableModel(doe, this);
-  connect(tableModel_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
-  connect(tableModel_, SIGNAL(doeSizeChanged(QString)), DOESizeLabel_, SLOT(setText(QString)));
+  connect(tableModel_, &ExperimentTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
+  connect(tableModel_, &ExperimentTableModel::doeSizeChanged, DOESizeLabel_, &QLabel::setText);
   tableView_->setModel(tableModel_);
   connect(tableModel_, &ExperimentTableModel::doeSizeChanged,
           [ = ](const QString & text)

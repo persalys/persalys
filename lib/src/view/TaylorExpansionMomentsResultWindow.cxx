@@ -81,7 +81,7 @@ void TaylorExpansionMomentsResultWindow::buildInterface()
   QVBoxLayout * momentsVbox = new QVBoxLayout(momentsGroupBox);
 
   QStackedWidget * momentsTablesWidget = new QStackedWidget;
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), momentsTablesWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, momentsTablesWidget, &QStackedWidget::setCurrentIndex);
 
   // loop on all the outputs
   for (UnsignedInteger i = 0; i < nbOutputs; ++i)

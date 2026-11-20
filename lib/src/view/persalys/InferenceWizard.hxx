@@ -90,7 +90,7 @@ public:
     : CopyableTableView(parent)
   {
     setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(this, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(contextMenu(QPoint)));
+    connect(this, &QWidget::customContextMenuRequested, this, &VariablesTableView::contextMenu);
   }
 
 public slots:
@@ -101,7 +101,7 @@ public slots:
     //Use the same list of distributions for all the variables
     QAction * applyToAllAction = new QAction(tr("Apply the list of distributions to all variables"), this);
     applyToAllAction->setStatusTip(tr("Export the data"));
-    connect(applyToAllAction, SIGNAL(triggered()), this, SIGNAL(applyToAllRequested()));
+    connect(applyToAllAction, &QAction::triggered, this, &VariablesTableView::applyToAllRequested);
     contextMenu->addAction(applyToAllAction);
     contextMenu->popup(this->mapToGlobal(pos));
   }

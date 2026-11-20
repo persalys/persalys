@@ -35,8 +35,8 @@ SubWindowsStackedWidget::SubWindowsStackedWidget(QWidget * parent)
 int SubWindowsStackedWidget::addSubWindow(SubWindow * win)
 {
   // connections
-  connect(win, SIGNAL(showWindowRequested(QWidget*)), this, SLOT(setCurrentWidget(QWidget*)));
-  connect(win, SIGNAL(removeWindowRequested(QWidget*)), this, SLOT(removeSubWindow(QWidget*)));
+  connect(win, &SubWindow::showWindowRequested, this, &SubWindowsStackedWidget::setCurrentWidget);
+  connect(win, &SubWindow::removeWindowRequested, this, &SubWindowsStackedWidget::removeSubWindow);
   if (win->layout())
   {
     QMargins margins(win->layout()->contentsMargins());

@@ -96,13 +96,13 @@ void PVPlotSettingWidget::addSelectDataWidget(const QString &labelName, const QL
   ListWidgetWithCheckBox * reprListWidget = new ListWidgetWithCheckBox("-- " + tr("Select") + " --", reprNames, visibleReprNames, this);
   if (pvViewWidget_->getNumberOfRepresentations() > 1)
   {
-    connect(reprListWidget, SIGNAL(checkedItemsChanged(QList<int>)), pvViewWidget_, SLOT(setRepresentationVisibility(QList<int>)));
-    connect(reprListWidget, SIGNAL(checkedItemsChanged(QList<int>)), this, SLOT(onSelectionCountChangedFromIndices(QList<int>)));
+    connect(reprListWidget, QOverload<const QList<int> &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), pvViewWidget_, &PVViewWidget::setRepresentationVisibility);
+    connect(reprListWidget, QOverload<const QList<int> &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &PVPlotSettingWidget::onSelectionCountChangedFromIndices);
   }
   else
   {
-    connect(reprListWidget, SIGNAL(checkedItemsChanged(QStringList)), pvViewWidget_, SLOT(setAxisToShow(QStringList)));
-    connect(reprListWidget, SIGNAL(checkedItemsChanged(QStringList)), this, SLOT(onSelectionCountChangedFromNames(QStringList)));
+    connect(reprListWidget, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), pvViewWidget_, QOverload<const QStringList &>::of(&PVViewWidget::setAxisToShow));
+    connect(reprListWidget, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &PVPlotSettingWidget::onSelectionCountChangedFromNames);
     if (plotNames_ != visibleReprNames) pvViewWidget_->setAxisToShow(visibleReprNames);
   }
 
@@ -157,7 +157,7 @@ void PVPlotSettingWidget::addExportLayout()
 {
   QHBoxLayout * exportLayout = new QHBoxLayout;
   QPushButton * button = new QPushButton(QIcon(":/images/document-export-table.png"), tr("Export"));
-  connect(button, SIGNAL(clicked()), pvViewWidget_, SLOT(exportPlot()));
+  connect(button, &QPushButton::clicked, pvViewWidget_, &PVViewWidget::exportPlot);
   exportLayout->addWidget(button);
   exportLayout->addStretch();
 

@@ -85,7 +85,7 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   QToolButton * selectFileButton = new QToolButton;
   selectFileButton->setText("...");
   selectFileButton->setToolTip(tr("Search file"));
-  connect(selectFileButton, SIGNAL(clicked()), this, SLOT(selectImportFileDialogRequested()));
+  connect(selectFileButton, &QToolButton::clicked, this, &FMIPhysicalModelWindow::selectImportFileDialogRequested);
   fieldsLayout->addWidget(selectFileButton);
 
   propertiesLayout->addLayout(fieldsLayout);
@@ -139,17 +139,21 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   // search name/description
   searchFieldComboBox_ = new QComboBox;
   searchFieldComboBox_->addItems(QStringList() << tr("Name") << tr("Description"));
-  connect(searchFieldComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateFilters()));
+  connect(searchFieldComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &FMIPhysicalModelWindow::updateFilters);
   filterLayout->addWidget(searchFieldComboBox_, 0, 0);
 
   // search text
   filterTextEdit_ = new QLineEdit;
-  connect(filterTextEdit_, SIGNAL(textChanged(QString)), this, SLOT(updateFilters()));
+  connect(filterTextEdit_, &QLineEdit::textChanged, this, &FMIPhysicalModelWindow::updateFilters);
   filterLayout->addWidget(filterTextEdit_, 0, 1);
 
   // case sensitivity
   matchCaseCheckBox_ = new QCheckBox(tr("Match case"));
-  connect(matchCaseCheckBox_, SIGNAL(stateChanged(int)), this, SLOT(updateFilters()));
+#if QT_VERSION < 0x060700
+  connect(matchCaseCheckBox_, &QCheckBox::stateChanged, this, &FMIPhysicalModelWindow::updateFilters);
+#else
+  connect(matchCaseCheckBox_, &QCheckBox::checkStateChanged, this, &FMIPhysicalModelWindow::updateFilters);
+#endif
   filterLayout->addWidget(matchCaseCheckBox_, 0, 2);
 
   // variability filter
@@ -160,7 +164,7 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   variabilityFieldComboBox->setModel(variabilityField_->model());
   variabilityFieldComboBox->setView(variabilityField_);
   filterLayout->addWidget(variabilityFieldComboBox, 0, 3);
-  connect(variabilityField_, SIGNAL(checkedItemsChanged(QStringList)), this, SLOT(updateFilters()));
+  connect(variabilityField_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &FMIPhysicalModelWindow::updateFilters);
 
   // causality filter
   QStringList causalityFields;
@@ -170,7 +174,7 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   causalityFieldComboBox->setModel(causalityField_->model());
   causalityFieldComboBox->setView(causalityField_);
   filterLayout->addWidget(causalityFieldComboBox, 0, 4);
-  connect(causalityField_, SIGNAL(checkedItemsChanged(QStringList)), this, SLOT(updateFilters()));
+  connect(causalityField_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &FMIPhysicalModelWindow::updateFilters);
 
   // I/O filter
   QStringList ioFields;
@@ -180,11 +184,11 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   ioFieldComboBox->setModel(ioField_->model());
   ioFieldComboBox->setView(ioField_);
   filterLayout->addWidget(ioFieldComboBox, 0, 5);
-  connect(ioField_, SIGNAL(checkedItemsChanged(QStringList)), this, SLOT(updateFilters()));
+  connect(ioField_, QOverload<const QStringList &>::of(&ListWidgetWithCheckBox::checkedItemsChanged), this, &FMIPhysicalModelWindow::updateFilters);
 
   // clear filters
   QPushButton * clearButton = new QPushButton(tr("Clear"));
-  connect(clearButton, SIGNAL(clicked(bool)), this, SLOT(clearFilters()));
+  connect(clearButton, &QPushButton::clicked, this, &FMIPhysicalModelWindow::clearFilters);
   filterLayout->addWidget(clearButton, 0, 6);
 
   filterLayout->setColumnStretch(7, 1);
@@ -195,7 +199,7 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
 
   QTreeView * view = new DeselectableTreeView;
   view->setModel(tree_model_);
-  connect(view->selectionModel(), SIGNAL(currentChanged(QModelIndex, QModelIndex)), this, SLOT(treeSelect(QModelIndex, QModelIndex)));
+  connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, &FMIPhysicalModelWindow::treeSelect);
   variablesLayout->addWidget(view);
 
   // variables tables
@@ -247,10 +251,10 @@ FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget
   differentiationTableView->setEditTriggers(QTableView::AllEditTriggers);
 
   DifferentiationTableModel * differentiationTableModel  = new DifferentiationTableModel(physicalModel_, differentiationTableView);
-  connect(spinBoxDelegate, SIGNAL(applyToAllRequested(double)), differentiationTableModel, SLOT(applyValueToAll(double)));
-  connect(item, SIGNAL(numberInputsChanged()), differentiationTableModel, SLOT(updateData()));
-  connect(item, SIGNAL(inputListDefinitionChanged()), differentiationTableModel, SLOT(updateData()));
-  connect(item, SIGNAL(inputListDifferentiationChanged()), differentiationTableModel, SLOT(updateData()));
+  connect(spinBoxDelegate, &SpinBoxDelegate::applyToAllRequested, differentiationTableModel, &DifferentiationTableModel::applyValueToAll);
+  connect(item, &PhysicalModelItem::numberInputsChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
+  connect(item, &PhysicalModelItem::inputListDefinitionChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
+  connect(item, &PhysicalModelItem::inputListDifferentiationChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
   differentiationTableView->setModel(differentiationTableModel);
 
   vbox->addWidget(differentiationTableView);
@@ -519,8 +523,8 @@ void FMIPhysicalModelWindow::treeSelect(const QModelIndex & current, const QMode
 void FMIPhysicalModelWindow::updateVariablesTableModel()
 {
   variablesTableModel_ = new DataTableModel(physicalModel_, variablesTableView_);
-  connect(variablesTableModel_, SIGNAL(ioCountChanged()), this, SLOT(updateIOCount()));
-  connect(dynamic_cast<PhysicalModelItem*>(getItem()), SIGNAL(outputChanged()), variablesTableModel_, SLOT(updateOutputValues()));
+  connect(variablesTableModel_, &DataTableModel::ioCountChanged, this, &FMIPhysicalModelWindow::updateIOCount);
+  connect(dynamic_cast<PhysicalModelItem*>(getItem()), &PhysicalModelItem::outputChanged, variablesTableModel_, &DataTableModel::updateOutputValues);
 
   proxyModel_ = new DataFilterProxyModel(this);
   proxyModel_->setSourceModel(variablesTableModel_);

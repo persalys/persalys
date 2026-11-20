@@ -146,7 +146,7 @@ CouplingModelWindow::CouplingModelWindow(PhysicalModelItem *item, QWidget *paren
     {
       updateStepTabWidget(item);
     });
-    connect(csWidget, SIGNAL(variableListChanged()), this, SIGNAL(variableListChanged()));
+    connect(csWidget, &CouplingStepWidget::variableListChanged, this, &CouplingModelWindow::variableListChanged);
   });
   connect(stepTabWidget_, &DynamicTabWidget::removeTabRequested, [ = ](int index)
   {
@@ -245,8 +245,8 @@ CouplingModelWindow::CouplingModelWindow(PhysicalModelItem *item, QWidget *paren
   differentiationTableView->setModel(differentiationTableModel);
 
   // connections
-  connect(item, SIGNAL(inputListDifferentiationChanged()), differentiationTableModel, SLOT(updateData()));
-  connect(spinBoxDelegate, SIGNAL(applyToAllRequested(double)), differentiationTableModel, SLOT(applyValueToAll(double)));
+  connect(item, &PhysicalModelItem::inputListDifferentiationChanged, differentiationTableModel, &DifferentiationTableModel::updateData);
+  connect(spinBoxDelegate, &SpinBoxDelegate::applyToAllRequested, differentiationTableModel, &DifferentiationTableModel::applyValueToAll);
 
   tabLayout->addWidget(differentiationTableView);
 
@@ -260,7 +260,7 @@ CouplingModelWindow::CouplingModelWindow(PhysicalModelItem *item, QWidget *paren
   gradientTableView->setModel(gradientTableModel);
 
   // connections
-  connect(this, SIGNAL(variableListChanged()), gradientTableModel, SLOT(updateData()));
+  connect(this, &CouplingModelWindow::variableListChanged, gradientTableModel, &GradientTableModel::updateData);
 
 
   tabLayout->addWidget(gradientTableView);
@@ -272,7 +272,7 @@ CouplingModelWindow::CouplingModelWindow(PhysicalModelItem *item, QWidget *paren
   tabLayout = new QGridLayout(tab);
   CouplingSummaryWidget * summaryTab = new CouplingSummaryWidget(item);
   tabLayout->addWidget(summaryTab);
-  connect(summaryTab, SIGNAL(evaluationRequested()), this, SLOT(evaluateOutputs()));
+  connect(summaryTab, &CouplingSummaryWidget::evaluationRequested, this, &CouplingModelWindow::evaluateOutputs);
   mainTabWidget->addTab(tab, tr("Summary"));
 
   // buttons
@@ -1290,10 +1290,10 @@ CouplingOutputFileWidget::CouplingOutputFileWidget(PhysicalModelItem *item, Coup
 
   connect(addRemoveWidget, &AddRemoveWidget::addRequested, outTableModel, &OutTableModel::addLine);
   connect(addRemoveWidget, &AddRemoveWidget::removeRequested, outTableModel, &OutTableModel::removeLine);
-  connect(outTableModel, SIGNAL(dataChanged(QModelIndex, QModelIndex)), item, SIGNAL(inputListDifferentiationChanged()));
+  connect(outTableModel, &OutTableModel::dataChanged, item, &PhysicalModelItem::inputListDifferentiationChanged);
   connect(item, &PhysicalModelItem::outputChanged, outTableModel, &OutTableModel::updateData);
 
-  connect(outTableModel, SIGNAL(dataChanged(QModelIndex, QModelIndex)), this, SIGNAL(variableListChanged()));
+  connect(outTableModel, &OutTableModel::dataChanged, this, &CouplingOutputFileWidget::variableListChanged);
 
 
   outTableView->setDisabled(outFileLineEdit->text().isEmpty());
@@ -1456,8 +1456,8 @@ void CouplingStepWidget::setupCommandTab(QTabWidget *stepTabWidget)
   CouplingStep cs(model_->getSteps()[indStep_]);
   auto * envTableModel = new EnvironmentTableModel(cs, envTableView);
   envTableView->setModel(envTableModel);
-  connect(addRemoveWidget, SIGNAL(addRequested()), envTableModel, SLOT(addLine()));
-  connect(addRemoveWidget, SIGNAL(removeRequested()), envTableModel, SLOT(removeLine()));
+  connect(addRemoveWidget, &AddRemoveWidget::addRequested, envTableModel, &EnvironmentTableModel::addLine);
+  connect(addRemoveWidget, &AddRemoveWidget::removeRequested, envTableModel, &EnvironmentTableModel::removeLine);
   connect(envTableModel, &EnvironmentTableModel::stepChanged, [this, envTableModel]()
   {
     CouplingStepCollection csColl(model_->getSteps());
@@ -1516,7 +1516,7 @@ void CouplingStepWidget::setupInputTab(QTabWidget *stepTabWidget)
     model_->blockNotification();
     auto * ciFileWidget = new CouplingInputFileWidget(item_, model_, indStep_, static_cast<int>(inColl.getSize()) - 1);
     inTabWidget_->addTab(ciFileWidget, tr("File"));
-    connect(ciFileWidget, SIGNAL(variableListChanged()), this, SIGNAL(variableListChanged()));
+    connect(ciFileWidget, &CouplingInputFileWidget::variableListChanged, this, &CouplingStepWidget::variableListChanged);
   });
 
   connect(inTabWidget_, &DynamicTabWidget::removeTabRequested, [this](int index)
@@ -1571,7 +1571,7 @@ void CouplingStepWidget::setupOutputTab(QTabWidget *stepTabWidget)
     model_->blockNotification();
     auto * outFileWidget = new CouplingOutputFileWidget(item_, model_, indStep_, static_cast<int>(outColl.getSize()) - 1);
     outTabWidget->addTab(outFileWidget, tr("File"));
-    connect(outFileWidget, SIGNAL(variableListChanged()), this, SIGNAL(variableListChanged()));
+    connect(outFileWidget, &CouplingOutputFileWidget::variableListChanged, this, &CouplingStepWidget::variableListChanged);
   });
 
   connect(outTabWidget, &DynamicTabWidget::removeTabRequested, [this](int index)
@@ -1769,7 +1769,7 @@ PythonCodeWidget::PythonCodeWidget(PhysicalModelItem * item, const int indStep, 
   PythonCodeModel * codeModel = new PythonCodeModel(item, indStep, parent);
   codeView->setModel(codeModel);
   codeView->openPersistentEditor(codeModel->index(0, 0));
-  connect(item, SIGNAL(codeChanged()), codeModel, SLOT(updateData()));
+  connect(item, &PhysicalModelItem::codeChanged, codeModel, &PythonCodeModel::updateData);
   widgetLayout->addWidget(codeView);
   setLayout(widgetLayout);
 }

@@ -105,7 +105,7 @@ CalibrationResultWindow::CalibrationResultWindow(AnalysisItem *item, QWidget *pa
     for (UnsignedInteger out = 0; out < nbOutput; ++out)
       predictionStackedWidget->addWidget(getPredictionTabWidget(out));
     
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), predictionStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, predictionStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     tabWidget->addTab(predictionStackedWidget, tr("Prediction"));
   }

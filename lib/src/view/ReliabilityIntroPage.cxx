@@ -43,7 +43,7 @@ ReliabilityIntroPage::ReliabilityIntroPage(QWidget * parent)
 
   limitStatesComboBox_ = new QComboBox;
   limitStateLayout->addWidget(limitStatesComboBox_);
-  connect(limitStatesComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(changeLimitStateLabel(int)));
+  connect(limitStatesComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ReliabilityIntroPage::changeLimitStateLabel);
   limitStatesComboBoxModel_ = new QStandardItemModel(limitStatesComboBox_);
   limitStatesComboBox_->setModel(limitStatesComboBoxModel_);
 

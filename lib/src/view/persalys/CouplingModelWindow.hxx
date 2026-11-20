@@ -170,7 +170,7 @@ public:
     auto * tb = new QToolButton;
     tb->setIcon(QIcon(":/images/list-add.png"));
     tb->setAutoRaise(true);
-    connect(tb, SIGNAL(clicked(bool)), this, SIGNAL(newTabRequested()));
+    connect(tb, &QToolButton::clicked, this, &DynamicTabWidget::newTabRequested);
     // Add empty, not enabled tab to tabWidget
     QTabWidget::addTab(new QWidget(), QString());
     setTabEnabled(0, false);
@@ -224,10 +224,10 @@ public:
   AddRemoveWidget()
   {
     auto * addButton = new QPushButton(QIcon(":/images/list-add.png"), tr("Add"));
-    connect(addButton, SIGNAL(clicked(bool)), this, SIGNAL(addRequested()));
+    connect(addButton, &QPushButton::clicked, this, &AddRemoveWidget::addRequested);
 
     auto * removeButton = new QPushButton(QIcon(":/images/list-remove.png"), tr("Remove"));
-    connect(removeButton, SIGNAL(clicked(bool)), this, SIGNAL(removeRequested()));
+    connect(removeButton, &QPushButton::clicked, this, &AddRemoveWidget::removeRequested);
 
     auto * buttonsLayout = new QHBoxLayout(this);
     buttonsLayout->setContentsMargins(0, 0, 0, 0);

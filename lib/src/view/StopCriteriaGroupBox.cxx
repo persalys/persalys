@@ -62,11 +62,9 @@ void StopCriteriaGroupBox::buildInterface()
     maxiCoefficientOfVariationSpinbox_->setMaximum(1.);
     maxiCoefficientOfVariationSpinbox_->setSingleStep(0.01);
 
-    connect(maxiCoefficientOfVariationSpinbox_, SIGNAL(valueChanged(double)),
-            this, SIGNAL(criteriaChanged()));
-    connect(maxiCoefOfVarCheckBox_, SIGNAL(toggled(bool)),
-            maxiCoefficientOfVariationSpinbox_, SLOT(setEnabled(bool)));
-    connect(maxiCoefOfVarCheckBox_, SIGNAL(toggled(bool)), this, SIGNAL(criteriaChanged()));
+    connect(maxiCoefficientOfVariationSpinbox_, QOverload<double>::of(&DoubleSpinBox::valueChanged), this, &StopCriteriaGroupBox::criteriaChanged);
+    connect(maxiCoefOfVarCheckBox_, &QCheckBox::toggled, maxiCoefficientOfVariationSpinbox_, &DoubleSpinBox::setEnabled);
+    connect(maxiCoefOfVarCheckBox_, &QCheckBox::toggled, this, &StopCriteriaGroupBox::criteriaChanged);
 
     groupBoxLayout->addWidget(maxiCoefOfVarCheckBox_, ++row, 0);
     groupBoxLayout->addWidget(maxiCoefficientOfVariationSpinbox_, row, 1);
@@ -82,12 +80,10 @@ void StopCriteriaGroupBox::buildInterface()
     maxiCILengthSpinbox_->setMaximum(1.);
     maxiCILengthSpinbox_->setSingleStep(0.01);
 
-    connect(maxiCILengthSpinbox_, SIGNAL(valueChanged(double)), this, SIGNAL(criteriaChanged()));
-    connect(maxiCILengthCheckBox_, SIGNAL(toggled(bool)),
-            maxiCILengthSpinbox_, SLOT(setEnabled(bool)));
-    connect(maxiCILengthCheckBox_, SIGNAL(toggled(bool)),
-            this, SIGNAL(maxiCILengthActivated(bool)));
-    connect(maxiCILengthCheckBox_, SIGNAL(toggled(bool)), this, SIGNAL(criteriaChanged()));
+    connect(maxiCILengthSpinbox_, QOverload<double>::of(&DoubleSpinBox::valueChanged), this, &StopCriteriaGroupBox::criteriaChanged);
+    connect(maxiCILengthCheckBox_, &QCheckBox::toggled, maxiCILengthSpinbox_, &DoubleSpinBox::setEnabled);
+    connect(maxiCILengthCheckBox_, &QCheckBox::toggled, this, &StopCriteriaGroupBox::maxiCILengthActivated);
+    connect(maxiCILengthCheckBox_, &QCheckBox::toggled, this, &StopCriteriaGroupBox::criteriaChanged);
 
     groupBoxLayout->addWidget(maxiCILengthCheckBox_, ++row, 0);
     groupBoxLayout->addWidget(maxiCILengthSpinbox_, row, 1);
@@ -97,9 +93,9 @@ void StopCriteriaGroupBox::buildInterface()
   maxiTimeCheckBox_ = new QCheckBox(tr("Maximum time"));
   maxTimeLineEdit_ = new TimeLineEdit("");
 
-  connect(maxTimeLineEdit_, SIGNAL(textChanged(QString)), this, SIGNAL(criteriaChanged()));
-  connect(maxiTimeCheckBox_, SIGNAL(toggled(bool)), maxTimeLineEdit_, SLOT(setEnabled(bool)));
-  connect(maxiTimeCheckBox_, SIGNAL(toggled(bool)), this, SIGNAL(criteriaChanged()));
+  connect(maxTimeLineEdit_, &TimeLineEdit::textChanged, this, &StopCriteriaGroupBox::criteriaChanged);
+  connect(maxiTimeCheckBox_, &QCheckBox::toggled, maxTimeLineEdit_, &TimeLineEdit::setEnabled);
+  connect(maxiTimeCheckBox_, &QCheckBox::toggled, this, &StopCriteriaGroupBox::criteriaChanged);
 
   groupBoxLayout->addWidget(maxiTimeCheckBox_, ++row, 0);
   groupBoxLayout->addWidget(maxTimeLineEdit_, row, 1);
@@ -108,9 +104,9 @@ void StopCriteriaGroupBox::buildInterface()
   maxiCallsCheckBox_ = new QCheckBox(tr("Maximum calls"));
   maxiCallsSpinbox_ = new LogSpinBox;
 
-  connect(maxiCallsSpinbox_, SIGNAL(valueChanged(double)), this, SIGNAL(criteriaChanged()));
-  connect(maxiCallsCheckBox_, SIGNAL(toggled(bool)), maxiCallsSpinbox_, SLOT(setEnabled(bool)));
-  connect(maxiCallsCheckBox_, SIGNAL(toggled(bool)), this, SIGNAL(criteriaChanged()));
+  connect(maxiCallsSpinbox_, QOverload<double>::of(&LogSpinBox::valueChanged), this, &StopCriteriaGroupBox::criteriaChanged);
+  connect(maxiCallsCheckBox_, &QCheckBox::toggled, maxiCallsSpinbox_, &LogSpinBox::setEnabled);
+  connect(maxiCallsCheckBox_, &QCheckBox::toggled, this, &StopCriteriaGroupBox::criteriaChanged);
 
   groupBoxLayout->addWidget(maxiCallsCheckBox_, ++row, 0);
   groupBoxLayout->addWidget(maxiCallsSpinbox_, row, 1);

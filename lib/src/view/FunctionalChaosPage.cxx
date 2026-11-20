@@ -93,8 +93,12 @@ void FunctionalChaosPage::initialize(const Analysis& analysis)
   updateBasisLabel();
   updateBasisSizeLabel();
 
-  connect(chaosDegreeSpinbox_, SIGNAL(valueChanged(int)), this, SLOT(updateBasisSizeLabel()));
-  connect(sparseCheckBox_, SIGNAL(stateChanged(int)), this, SLOT(updateBasisLabel()));
+  connect(chaosDegreeSpinbox_, QOverload<int>::of(&QSpinBox::valueChanged), this, &FunctionalChaosPage::updateBasisSizeLabel);
+#if QT_VERSION < 0x060700
+  connect(sparseCheckBox_, &QCheckBox::stateChanged, this, &FunctionalChaosPage::updateBasisLabel);
+#else
+  connect(sparseCheckBox_, &QCheckBox::checkStateChanged, this, &FunctionalChaosPage::updateBasisLabel);
+#endif
 }
 
 void FunctionalChaosPage::updateBasisLabel()

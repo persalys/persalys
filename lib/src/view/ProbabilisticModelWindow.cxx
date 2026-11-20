@@ -49,7 +49,7 @@ void ProbabilisticModelWindow::buildInterface()
 
   // Second Tab: dependencies
   rootTab->addTab(dependenciesWidget_, tr("Dependence"));
-  connect(marginalsWidget_, SIGNAL(updateDependenciesRequested()), dependenciesWidget_, SLOT(updateWidgets()));
+  connect(marginalsWidget_, &MarginalsWidget::updateDependenciesRequested, dependenciesWidget_, &DependenciesWidget::updateWidgets);
 
   mainWidgetLayout->addWidget(rootTab, 1);
 }

@@ -41,7 +41,7 @@ bool CheckableHeaderView::isChecked() const
 void CheckableHeaderView::setModel(QAbstractItemModel* model)
 {
   QHeaderView::setModel(model);
-  connect(model, SIGNAL(headerDataChanged(Qt::Orientation, int, int)), this, SLOT(updateCheckState(Qt::Orientation)));
+  connect(model, &QAbstractItemModel::headerDataChanged, this, &CheckableHeaderView::updateCheckState);
   updateCheckState(orientation());
   // we need to define a minimum section size
   // to avoid that the text takes place under the indicator when resizing the section 0

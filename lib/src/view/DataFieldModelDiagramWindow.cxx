@@ -33,15 +33,15 @@ DataFieldModelDiagramWindow::DataFieldModelDiagramWindow(DataFieldModelDiagramIt
   DiagramPushButton * modelDefinitionButton = new DiagramPushButton;
   modelDefinitionButton->setText(tr("Model\ndefinition"));
   modelDefinitionButton->setWhatsThis(tr("Import a data file and define the input and output variables"));
-  connect(modelDefinitionButton, SIGNAL(clicked(bool)), dataModelDiagramItem, SLOT(appendDataFieldModelItem()));
+  connect(modelDefinitionButton, &DiagramPushButton::clicked, dataModelDiagramItem, &DataFieldModelDiagramItem::appendDataFieldModelItem);
 
   appendButton(modelDefinitionButton, row);
 
   DiagramPushButton * dataAnalysisButton = new DiagramPushButton;
   dataAnalysisButton->setText(tr("Data\nanalysis"));
   dataAnalysisButton->setWhatsThis(tr("Analyse each variable"));
-  connect(dataAnalysisButton, SIGNAL(clicked(bool)), dataModelDiagramItem->newDataAnalysis_, SIGNAL(triggered()));
-  connect(dataModelDiagramItem, SIGNAL(modelValidityChanged(bool, QString)), dataAnalysisButton, SLOT(setEnabled(bool, QString)));
+  connect(dataAnalysisButton, &DiagramPushButton::clicked, dataModelDiagramItem->newDataAnalysis_, &QAction::triggered);
+  connect(dataModelDiagramItem, &DataFieldModelDiagramItem::modelValidityChanged, dataAnalysisButton, &DiagramPushButton::setEnabled);
 
   appendButton(dataAnalysisButton, row, modelDefinitionButton);
 

@@ -89,7 +89,7 @@ void MorrisResultWindow::fillTabWidget()
   if (modelDescriptionWidget_)
     tabWidget_->addTab(modelDescriptionWidget_, tr("Model"));
 
-  connect(tabWidget_, SIGNAL(currentChanged(int)), this, SLOT(updateVariablesListVisibility(int)));
+  connect(tabWidget_, &QTabWidget::currentChanged, this, &MorrisResultWindow::updateVariablesListVisibility);
 }
 
 
@@ -101,7 +101,7 @@ void MorrisResultWindow::addEffectsTab()
     MorrisResultWidget * morrisWidget = new MorrisResultWidget(morrisResult_, i, this);
     stackWidget->addWidget(morrisWidget);
   }
-  connect(variablesListWidget_, SIGNAL(currentRowChanged(int)), stackWidget, SLOT(setCurrentIndex(int)));
+  connect(variablesListWidget_, &QListWidget::currentRowChanged, stackWidget, &ResizableStackedWidget::setCurrentIndex);
 
   tabWidget_->addTab(stackWidget, tr("Elementary effects"));
 }

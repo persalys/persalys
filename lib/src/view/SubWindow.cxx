@@ -78,8 +78,8 @@ SubWindow::SubWindow(Item * item, QWidget * parent)
   // connections: signal for SubWindowsStackedWidget
   if (item)
   {
-    connect(item, SIGNAL(showWindowRequested()), this, SLOT(showRequest()));
-    connect(item, SIGNAL(removeWindowRequested()), this, SLOT(removeRequest()));
+    connect(item, &Item::showWindowRequested, this, &SubWindow::showRequest);
+    connect(item, &Item::removeWindowRequested, this, &SubWindow::removeRequest);
   }
 }
 

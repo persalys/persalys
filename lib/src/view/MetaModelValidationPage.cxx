@@ -64,8 +64,8 @@ void MetaModelValidationPage::buildInterface()
   percentageOfPointsSpinBox_->setMinimum(10);
   percentageOfPointsSpinBox_->setMaximum(50);
   percentageOfPointsSpinBox_->setSingleStep(5);
-  connect(testSampleCheckBox_, SIGNAL(clicked(bool)), percentageOfPointsSpinBox_, SLOT(setEnabled(bool)));
-  connect(percentageOfPointsSpinBox_, SIGNAL(valueChanged(double)), this, SLOT(percentageValueChanged(double)));
+  connect(testSampleCheckBox_, &QCheckBox::clicked, percentageOfPointsSpinBox_, &UIntSpinBox::setEnabled);
+  connect(percentageOfPointsSpinBox_, QOverload<double>::of(&UIntSpinBox::valueChanged), this, &MetaModelValidationPage::percentageValueChanged);
   testSampleLayout->addWidget(percentageOfPointsSpinBox_);
   testSampleLayout->addWidget(new QLabel(tr("of the design of experiments")));
   validationLayout->addLayout(testSampleLayout, ++row, 1);
@@ -76,7 +76,7 @@ void MetaModelValidationPage::buildInterface()
   testSampleLayout = new QHBoxLayout;
   testSampleLayout->addWidget(new QLabel(tr("Seed")));
   seedTestSampleSpinBox_ = new UIntSpinBox;
-  connect(testSampleCheckBox_, SIGNAL(clicked(bool)), seedTestSampleSpinBox_, SLOT(setEnabled(bool)));
+  connect(testSampleCheckBox_, &QCheckBox::clicked, seedTestSampleSpinBox_, &UIntSpinBox::setEnabled);
   testSampleLayout->addWidget(seedTestSampleSpinBox_);
   validationLayout->addLayout(testSampleLayout, ++row, 1, Qt::AlignLeft);
 
@@ -89,14 +89,14 @@ void MetaModelValidationPage::buildInterface()
   kFoldLayout->addWidget(new QLabel(tr("Number of folds")));
   nbFoldsSpinBox_ = new UIntSpinBox;
   nbFoldsSpinBox_->setMinimum(2);
-  connect(kFoldCheckBox_, SIGNAL(clicked(bool)), nbFoldsSpinBox_, SLOT(setEnabled(bool)));
+  connect(kFoldCheckBox_, &QCheckBox::clicked, nbFoldsSpinBox_, &UIntSpinBox::setEnabled);
   kFoldLayout->addWidget(nbFoldsSpinBox_);
   validationLayout->addLayout(kFoldLayout, ++row, 1, Qt::AlignLeft);
 
   kFoldLayout = new QHBoxLayout;
   kFoldLayout->addWidget(new QLabel(tr("Seed")));
   seedKFoldSpinBox_ = new UIntSpinBox;
-  connect(kFoldCheckBox_, SIGNAL(clicked(bool)), seedKFoldSpinBox_, SLOT(setEnabled(bool)));
+  connect(kFoldCheckBox_, &QCheckBox::clicked, seedKFoldSpinBox_, &UIntSpinBox::setEnabled);
   kFoldLayout->addWidget(seedKFoldSpinBox_);
   validationLayout->addLayout(kFoldLayout, ++row, 1, Qt::AlignLeft);
 

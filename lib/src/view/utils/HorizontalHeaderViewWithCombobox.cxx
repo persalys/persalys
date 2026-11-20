@@ -31,8 +31,8 @@ HorizontalHeaderViewWithCombobox::HorizontalHeaderViewWithCombobox(QStringList c
   , comboBoxItems_(comboBoxItems)
   , columnsWithComboBox_(columns)
 {
-  connect(this, SIGNAL(sectionResized(int, int, int)), this, SLOT(handleSectionResized(int)));
-  connect(this, SIGNAL(sectionMoved(int, int, int)), this, SLOT(handleSectionMoved(int, int, int)));
+  connect(this, &HorizontalHeaderViewWithCombobox::sectionResized, this, &HorizontalHeaderViewWithCombobox::handleSectionResized);
+  connect(this, &HorizontalHeaderViewWithCombobox::sectionMoved, this, &HorizontalHeaderViewWithCombobox::handleSectionMoved);
   setSectionsMovable(true);
 }
 
@@ -51,7 +51,7 @@ void HorizontalHeaderViewWithCombobox::showEvent(QShowEvent * e)
       QComboBox * box = new QComboBox(this);
       box->addItems(comboBoxItems_);
       box->setCurrentIndex(box->findText(model()->headerData(j, Qt::Horizontal).toString()));
-      connect(box, SIGNAL(currentIndexChanged(int)), this, SLOT(setHeaderData(int)));
+      connect(box, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &HorizontalHeaderViewWithCombobox::setHeaderData);
       // set text alignment
       box->setEditable(true);
       box->lineEdit()->setReadOnly(true);

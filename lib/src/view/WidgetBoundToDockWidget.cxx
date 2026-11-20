@@ -37,8 +37,8 @@ WidgetBoundToDockWidget::WidgetBoundToDockWidget(QWidget *parent)
     LOGWARN("No main window found ! no graph settings will be displayed");
   else
   {
-    connect(this, SIGNAL(showDockWidgetRequested(QWidget*)), mainWidget, SLOT(showGraphSettingDockWidget(QWidget*)));
-    connect(this, SIGNAL(hideDockWidgetRequested(QWidget*)), mainWidget, SLOT(hideGraphSettingDockWidget(QWidget*)));
+    connect(this, &WidgetBoundToDockWidget::showDockWidgetRequested, mainWidget, &MainWidget::showGraphSettingDockWidget);
+    connect(this, &WidgetBoundToDockWidget::hideDockWidgetRequested, mainWidget, &MainWidget::hideGraphSettingDockWidget);
   }
 }
 

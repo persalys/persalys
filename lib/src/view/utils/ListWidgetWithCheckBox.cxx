@@ -69,7 +69,7 @@ void ListWidgetWithCheckBox::buildInterface()
     addItem(item);
   }
   setCheckedNames(checkedItemNames_);
-  connect(this, SIGNAL(itemPressed(QListWidgetItem *)), this, SLOT(updateCheckState(QListWidgetItem *)), Qt::UniqueConnection);
+  connect(this, &ListWidgetWithCheckBox::itemPressed, this, &ListWidgetWithCheckBox::updateCheckState, Qt::UniqueConnection);
 }
 
 

@@ -146,7 +146,7 @@ AboutDialog::AboutDialog(QWidget* parent)
   QHBoxLayout * closeButtonLayout = new QHBoxLayout;
   closeButtonLayout->addStretch();
   QPushButton * closeButton = new QPushButton(tr("&Close"));
-  connect(closeButton, SIGNAL(clicked()), this, SLOT(accept()));
+  connect(closeButton, &QPushButton::clicked, this, &AboutDialog::accept);
   closeButtonLayout->addWidget(closeButton);
 
   mainLayout->addLayout(closeButtonLayout);

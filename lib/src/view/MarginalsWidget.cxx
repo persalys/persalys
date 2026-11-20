@@ -71,10 +71,10 @@ MarginalsWidget::MarginalsWidget(PhysicalModelItem * item, QWidget * parent)
     parameterValuesLabel_[i] = nullptr;
     parameterValuesEdit_[i] = nullptr;
   }
-  connect(item, SIGNAL(stochasticInputListChanged()), this, SLOT(updateProbabilisticModel()));
-  connect(item, SIGNAL(inputListDefinitionChanged()), this, SLOT(updateCurrentVariableDistributionWidgets()));
-  connect(studyItem_, SIGNAL(statusChanged()), this, SLOT(updateInferenceResultAvailability()));
-  connect(studyItem_, SIGNAL(analysisResultChanged()), this, SLOT(updateInferenceResultAvailability()));
+  connect(item, &PhysicalModelItem::stochasticInputListChanged, this, &MarginalsWidget::updateProbabilisticModel);
+  connect(item, &PhysicalModelItem::inputListDefinitionChanged, this, &MarginalsWidget::updateCurrentVariableDistributionWidgets);
+  connect(studyItem_, &StudyItem::statusChanged, this, &MarginalsWidget::updateInferenceResultAvailability);
+  connect(studyItem_, &StudyItem::analysisResultChanged, this, &MarginalsWidget::updateInferenceResultAvailability);
 
   buildInterface();
 }
@@ -132,12 +132,12 @@ void MarginalsWidget::buildInterface()
   inputTableView_->horizontalHeader()->setStretchLastSection(true);
 
   // - connections
-  connect(inputTableView_->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)), this, SLOT(updateDistributionWidgets(QModelIndex, QModelIndex)));
+  connect(inputTableView_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &MarginalsWidget::updateDistributionWidgets);
 
-  connect(inputTableModel_, SIGNAL(distributionChanged(const QModelIndex&)), this, SLOT(updateDistributionWidgets(const QModelIndex&)));
-  connect(inputTableModel_, SIGNAL(distributionsChanged()), this, SIGNAL(updateDependenciesRequested()));
-  connect(inputTableModel_, SIGNAL(distributionsChanged()), this, SLOT(updateCurrentVariableDistributionWidgets()));
-  connect(inputTableModel_, SIGNAL(inferenceResultRequested(const QModelIndex&)), this, SLOT(openWizardToChooseInferenceResult(const QModelIndex&)));
+  connect(inputTableModel_, &InputTableProbabilisticModel::distributionChanged, this, [this](const QModelIndex & index) { updateDistributionWidgets(index); });
+  connect(inputTableModel_, &InputTableProbabilisticModel::distributionsChanged, this, &MarginalsWidget::updateDependenciesRequested);
+  connect(inputTableModel_, &InputTableProbabilisticModel::distributionsChanged, this, &MarginalsWidget::updateCurrentVariableDistributionWidgets);
+  connect(inputTableModel_, &InputTableProbabilisticModel::inferenceResultRequested, this, &MarginalsWidget::openWizardToChooseInferenceResult);
 
   leftSideLayout->addWidget(inputTableView_);
 
@@ -146,7 +146,7 @@ void MarginalsWidget::buildInterface()
   {
     // import Morris result button
     QPushButton * importButton = new QPushButton(tr("Import Morris result"));
-    connect(importButton, SIGNAL(clicked(bool)), this, SLOT(openWizardToChooseScreeningResult()));
+    connect(importButton, &QPushButton::clicked, this, &MarginalsWidget::openWizardToChooseScreeningResult);
     leftSideLayout->addWidget(importButton);
   }
 #endif
@@ -220,7 +220,7 @@ void MarginalsWidget::buildInterface()
   listPlotWidgets.append(survivalPlot_);
 
   PDFGraphSetting * plotsSettingWidget = new PDFGraphSetting(listPlotWidgets, PDFGraphSetting::Distribution, this);
-  connect(plotsSettingWidget, SIGNAL(currentPlotChanged(int)), plotStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(plotsSettingWidget, &PDFGraphSetting::currentPlotChanged, plotStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   rightFrameLayout->addWidget(new WidgetBoundToDockWidget(plotStackedWidget, plotsSettingWidget, this), 1);
 
@@ -228,7 +228,7 @@ void MarginalsWidget::buildInterface()
   {
     // button to open the OT documentation
     DocumentationToolButton * infoButton = new DocumentationToolButton("", FileTools::docOT);
-    connect(infoButton, SIGNAL(clicked()), this, SLOT(openUrl()));
+    connect(infoButton, &DocumentationToolButton::clicked, this, &MarginalsWidget::openUrl);
     rightFrameLayout->addWidget(infoButton);
   }
 
@@ -242,7 +242,7 @@ void MarginalsWidget::buildInterface()
 
   selectParametersTypeCombo_ = new QComboBox;
   selectParametersTypeCombo_->setObjectName("paramTypeCombo");
-  connect(selectParametersTypeCombo_, SIGNAL(currentIndexChanged(int)), this, SLOT(typeDistributionParametersChanged(int)));
+  connect(selectParametersTypeCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MarginalsWidget::typeDistributionParametersChanged);
   lay->addWidget(selectParametersTypeCombo_, 0, 1, 1, 2);
   typeLabel->setBuddy(selectParametersTypeCombo_);
   if (failSoftMode_)
@@ -257,7 +257,7 @@ void MarginalsWidget::buildInterface()
     parameterValuesLabel_[i] = new QLabel;
     parameterValuesEdit_[i] = new ValueLineEdit;
     parameterValuesEdit_[i]->setObjectName(QString("paramValueEdit_%1").arg(i));
-    connect(parameterValuesEdit_[i], SIGNAL(editingFinished()), this, SLOT(distributionParametersChanged()));
+    connect(parameterValuesEdit_[i], &QLineEdit::editingFinished, this, &MarginalsWidget::distributionParametersChanged);
     parameterValuesLabel_[i]->setBuddy(parameterValuesEdit_[i]);
     lay->addWidget(parameterValuesLabel_[i], i + 1, 0);
     lay->addWidget(parameterValuesEdit_[i], i + 1, 1);
@@ -265,7 +265,7 @@ void MarginalsWidget::buildInterface()
   editButton_ = new QToolButton;
   editButton_->setText("...");
   lay->addWidget(editButton_, 1, 2);
-  connect(editButton_, SIGNAL(pressed()), this, SLOT(openValuesDefinitionWizard()));
+  connect(editButton_, &QToolButton::pressed, this, &MarginalsWidget::openValuesDefinitionWizard);
 
   rightFrameLayout->addWidget(paramEditor);
 
@@ -288,10 +288,18 @@ void MarginalsWidget::buildInterface()
     upperBoundLineEdit_->setObjectName("upperBound");
     truncationParamGroupBoxLayout->addWidget(upperBoundLineEdit_, 1, 1);
 
-    connect(lowerBoundCheckBox_, SIGNAL(stateChanged(int)), this, SLOT(truncationParametersStateChanged()));
-    connect(upperBoundCheckBox_, SIGNAL(stateChanged(int)), this, SLOT(truncationParametersStateChanged()));
-    connect(lowerBoundLineEdit_, SIGNAL(editingFinished()), this, SLOT(truncationParametersChanged()));
-    connect(upperBoundLineEdit_, SIGNAL(editingFinished()), this, SLOT(truncationParametersChanged()));
+#if QT_VERSION < 0x060700
+    connect(lowerBoundCheckBox_, &QCheckBox::stateChanged, this, &MarginalsWidget::truncationParametersStateChanged);
+#else
+    connect(lowerBoundCheckBox_, &QCheckBox::checkStateChanged, this, &MarginalsWidget::truncationParametersStateChanged);
+#endif
+#if QT_VERSION < 0x060700
+    connect(upperBoundCheckBox_, &QCheckBox::stateChanged, this, &MarginalsWidget::truncationParametersStateChanged);
+#else
+    connect(upperBoundCheckBox_, &QCheckBox::checkStateChanged, this, &MarginalsWidget::truncationParametersStateChanged);
+#endif
+    connect(lowerBoundLineEdit_, &ValueLineEdit::editingFinished, this, &MarginalsWidget::truncationParametersChanged);
+    connect(upperBoundLineEdit_, &ValueLineEdit::editingFinished, this, &MarginalsWidget::truncationParametersChanged);
 
     rightFrameLayout->addWidget(truncationParamGroupBox_);
   }

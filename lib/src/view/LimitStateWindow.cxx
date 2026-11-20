@@ -43,10 +43,10 @@ LimitStateWindow::LimitStateWindow(LimitStateItem * item, QWidget * parent)
   buildInterface();
 
   // connections
-  connect(item, SIGNAL(outputListChanged()), this, SLOT(rebuildEventsTable()));
-  connect(item, SIGNAL(operatorChanged()), this, SLOT(rebuildEventsTable()));
-  connect(item, SIGNAL(thresholdChanged()), this, SLOT(rebuildEventsTable()));
-  connect(item, SIGNAL(typeChanged()), this, SLOT(updateTypeWidget()));
+  connect(item, &LimitStateItem::outputListChanged, this, &LimitStateWindow::rebuildEventsTable);
+  connect(item, &LimitStateItem::operatorChanged, this, &LimitStateWindow::rebuildEventsTable);
+  connect(item, &LimitStateItem::thresholdChanged, this, &LimitStateWindow::rebuildEventsTable);
+  connect(item, &LimitStateItem::typeChanged, this, &LimitStateWindow::updateTypeWidget);
 }
 
 
@@ -79,7 +79,7 @@ void LimitStateWindow::buildInterface()
   typeComboBox_ = new QComboBox;
   typeComboBox_->addItem(tr("Union"),        static_cast<int>(LimitStateImplementation::Union));
   typeComboBox_->addItem(tr("Intersection"), static_cast<int>(LimitStateImplementation::Intersection));
-  connect(typeComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateType(int)));
+  connect(typeComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LimitStateWindow::updateType);
   typeLayout->addWidget(typeComboBox_);
   typeLayout->addStretch();
   mainLayout->addWidget(typeWidget_);
@@ -98,7 +98,7 @@ void LimitStateWindow::buildInterface()
 
   // Add event button
   addEventButton_ = new QPushButton(tr("+ Add failure event"));
-  connect(addEventButton_, SIGNAL(clicked()), this, SLOT(addFailureEvent()));
+  connect(addEventButton_, &QPushButton::clicked, this, &LimitStateWindow::addFailureEvent);
   auto * addBtnLayout = new QHBoxLayout;
   addBtnLayout->addWidget(addEventButton_);
   addBtnLayout->addStretch();

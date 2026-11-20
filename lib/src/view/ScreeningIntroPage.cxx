@@ -63,7 +63,7 @@ ScreeningIntroPage::ScreeningIntroPage(QWidget* parent)
 
   // error message
   errorWidget_ = new ErrorWidget;
-  connect(outputsSelectionGroupBox_, SIGNAL(outputsSelectionChanged(QStringList)), errorWidget_, SLOT(reset()));
+  connect(outputsSelectionGroupBox_, &OutputsSelectionGroupBox::outputsSelectionChanged, errorWidget_, &ErrorWidget::reset);
 
   pageLayout->addStretch();
   pageLayout->addWidget(errorWidget_);

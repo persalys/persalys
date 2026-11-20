@@ -45,8 +45,8 @@ void ImportObservationsPage::buildInterface()
 
   QVBoxLayout * mainLayout = new QVBoxLayout(this);
   mainLayout->addWidget(sampleWidget_);
-  connect(sampleWidget_, SIGNAL(updateTableRequested(QString)), this, SLOT(setTable(QString)));
-  connect(sampleWidget_, SIGNAL(checkColumnsRequested()), this, SLOT(checkColumns()));
+  connect(sampleWidget_, &ImportSampleWidget::updateTableRequested, this, &ImportObservationsPage::setTable);
+  connect(sampleWidget_, &ImportSampleWidget::checkColumnsRequested, this, &ImportObservationsPage::checkColumns);
 }
 
 

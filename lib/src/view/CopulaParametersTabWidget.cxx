@@ -127,7 +127,7 @@ void CopulaParametersTabWidget::buildInterface()
   {
     // -- GraphConfigurationWidget
     pdf_cdfPlotSettingWidget = new PDFGraphSetting(listPlot, dim == 1 ? QStringList() : variablesNames, PDFGraphSetting::Copula, this);
-    connect(pdf_cdfPlotSettingWidget, SIGNAL(currentPlotChanged(int)), pdf_StackedWidget, SLOT(setCurrentIndex(int)));
+    connect(pdf_cdfPlotSettingWidget, &PDFGraphSetting::currentPlotChanged, pdf_StackedWidget, &ResizableStackedWidget::setCurrentIndex);
   }
 
   scrollArea->setWidget(new WidgetBoundToDockWidget(pdf_StackedWidget, pdf_cdfPlotSettingWidget, this));
@@ -177,7 +177,7 @@ void CopulaParametersTabWidget::buildInterface()
     // -- GraphConfigurationWidget
     SimpleGraphSetting * kendallPlotSettingWidget = new SimpleGraphSetting(listKendallPlots, variablesPairsNames, this);
     plotWidget->setDockWidget(kendallPlotSettingWidget);
-    connect(kendallPlotSettingWidget, SIGNAL(currentPlotChanged(int)), kendall_StackedWidget, SLOT(setCurrentIndex(int)));
+    connect(kendallPlotSettingWidget, &SimpleGraphSetting::currentPlotChanged, kendall_StackedWidget, &ResizableStackedWidget::setCurrentIndex);
   }
 
   plotWidgetLayout->addWidget(kendall_StackedWidget);
@@ -233,7 +233,7 @@ void CopulaParametersTabWidget::buildInterface()
 
   // button to open the OT documentation
   DocumentationToolButton * infoButton = new DocumentationToolButton("", FileTools::docOT);
-  connect(infoButton, SIGNAL(clicked()), this, SLOT(openUrl()));
+  connect(infoButton, &DocumentationToolButton::clicked, this, &CopulaParametersTabWidget::openUrl);
   paramGroupBoxLayout->addWidget(infoButton);
 
   paramGroupBoxLayout->addStretch();

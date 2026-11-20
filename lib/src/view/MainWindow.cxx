@@ -97,7 +97,7 @@ void MainWindow::buildInterface()
 
   // set manager_
   manager_ = new StudyManager(mainWidget, this);
-  connect(manager_, SIGNAL(commandExecutionRequested(QString)), this, SLOT(executePythonCommand(QString)));
+  connect(manager_, &StudyManager::commandExecutionRequested, this, &MainWindow::executePythonCommand);
 
   // Python Console
   pythonConsole_->getInterp()->decrRef();
@@ -115,18 +115,18 @@ void MainWindow::buildInterface()
 
   // get actions
   Actions * actions = mainWidget->getActions();
-  connect(actions->exitAction(), SIGNAL(triggered()), this, SLOT(close()));
-  connect(actions->installPackageAction(), SIGNAL(triggered()), this, SLOT(installPackage()));
+  connect(actions->exitAction(), &QAction::triggered, this, &MainWindow::close);
+  connect(actions->installPackageAction(), &QAction::triggered, this, &MainWindow::installPackage);
 
   // menu bar
   MenuBar * menuBar = new MenuBar(actions);
 
-  connect(menuBar->pythonConsoleDisplayAction(), SIGNAL(triggered(bool)), pythonConsoleDock, SLOT(setVisible(bool)));
-  connect(pythonConsoleDock, SIGNAL(customVisibilityChanged(bool)), menuBar, SLOT(updateConsoleStatus(bool)));
-  connect(pythonConsoleDock, SIGNAL(customVisibilityChanged(bool)), menuBar->pythonConsoleDisplayAction(), SLOT(setChecked(bool)));
+  connect(menuBar->pythonConsoleDisplayAction(), &QAction::triggered, pythonConsoleDock, &CustomDockWidget::setVisible);
+  connect(pythonConsoleDock, &CustomDockWidget::customVisibilityChanged, menuBar, &MenuBar::updateConsoleStatus);
+  connect(pythonConsoleDock, &CustomDockWidget::customVisibilityChanged, menuBar->pythonConsoleDisplayAction(), &QAction::setChecked);
 
-  connect(menuBar, SIGNAL(openStudy(QString)), manager_, SLOT(open(QString)));
-  connect(manager_, SIGNAL(recentFilesListChanged(QString)), menuBar, SLOT(updateRecentFilesList(QString)));
+  connect(menuBar, &MenuBar::openStudy, manager_, &StudyManager::open);
+  connect(manager_, &StudyManager::recentFilesListChanged, menuBar, &MenuBar::updateRecentFilesList);
   setMenuBar(menuBar);
 
   // tool bar

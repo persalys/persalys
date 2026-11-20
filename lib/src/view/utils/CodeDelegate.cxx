@@ -54,12 +54,12 @@ CodeEditor::CodeEditor(QWidget * parent)
   setWordWrapMode(QTextOption::NoWrap);
   setFont(font);
 
-  connect(verticalScrollBar(), SIGNAL(actionTriggered(int)), this, SLOT(updateVerticalScrollBarValue()));
-  connect(horizontalScrollBar(), SIGNAL(actionTriggered(int)), this, SLOT(updateHorizontalScrollBarValue()));
+  connect(verticalScrollBar(), &QScrollBar::actionTriggered, this, &CodeEditor::updateVerticalScrollBarValue);
+  connect(horizontalScrollBar(), &QScrollBar::actionTriggered, this, &CodeEditor::updateHorizontalScrollBarValue);
 
-  connect(this, SIGNAL(blockCountChanged(int)), this, SLOT(updateLineNumberAreaWidth(int)));
-  connect(this, SIGNAL(updateRequest(QRect, int)), this, SLOT(updateLineNumberArea(QRect, int)));
-  connect(this, SIGNAL(cursorPositionChanged()), this, SLOT(highlightCurrentLine()));
+  connect(this, &QPlainTextEdit::blockCountChanged, this, &CodeEditor::updateLineNumberAreaWidth);
+  connect(this, &QPlainTextEdit::updateRequest, this, &CodeEditor::updateLineNumberArea);
+  connect(this, &QPlainTextEdit::cursorPositionChanged, this, &CodeEditor::highlightCurrentLine);
 
   updateLineNumberAreaWidth(0);
   highlightCurrentLine();
@@ -300,7 +300,7 @@ CodeDelegate::CodeDelegate(QObject * parent)
 QWidget *CodeDelegate::createEditor(QWidget * parent, const QStyleOptionViewItem & /*option*/, const QModelIndex & /*index*/) const
 {
   CodeEditor * textEdit = new CodeEditor(parent);
-  connect(textEdit, SIGNAL(codeEdited(QWidget *)), this, SIGNAL(commitData(QWidget *)));
+  connect(textEdit, &CodeEditor::codeEdited, this, &CodeDelegate::commitData);
   return textEdit;
 }
 

@@ -59,7 +59,7 @@ MorrisPlot::MorrisPlot(const QString &plotTypeName, const QPointF& initialMarker
   picker->setStateMachine(new QwtPickerDragRectMachine);
   picker->setMousePattern(QwtEventPattern::MouseSelect1, Qt::RightButton);
 
-  connect(picker, SIGNAL(selected(QRectF)), this, SLOT(selectPoints(QRectF)));
+  connect(picker, QOverload<const QRectF &>::of(&QwtPlotPicker::selected), this, &MorrisPlot::selectPoints);
 
   // - two fake markers to add items in the legend
   fakeSelectedMarker_ = new FakePlotMarker(this, QPen(QColor("#0072B2")));   // dark blue (Okabe-Ito)

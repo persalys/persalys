@@ -61,7 +61,7 @@ void KrigingPage::buildInterface()
                                      << QString::fromUtf8("Matérn"));
   parametersLayout->addWidget(covarianceModelComboBox_, 0, 1, 1, 2);
 
-  connect(covarianceModelComboBox_, SIGNAL(currentIndexChanged(int)), this, SLOT(updateCovarianceModel(int)));
+  connect(covarianceModelComboBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, QOverload<int>::of(&KrigingPage::updateCovarianceModel));
 
   // Matern parameter nu
   //  -label
@@ -121,7 +121,7 @@ void KrigingPage::buildInterface()
   QToolButton * editButton = new QToolButton;
   editButton->setText("...");
   advancedParamGroupBoxLayout->addWidget(editButton, 1, 2);
-  connect(editButton, SIGNAL(pressed()), this, SLOT(openScaleDefinitionWizard()));
+  connect(editButton, &QToolButton::pressed, this, &KrigingPage::openScaleDefinitionWizard);
 
   // amplitude
   // same amplitude for all the outputs

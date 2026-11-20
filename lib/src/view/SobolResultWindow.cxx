@@ -84,7 +84,7 @@ void SobolResultWindow::buildInterface()
     vbox->addWidget(outputsListWidget);
 
     ResizableStackedWidget * stackedWidget = new ResizableStackedWidget;
-    connect(outputsListWidget, SIGNAL(currentIndexChanged(int)), stackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, QOverload<int>::of(&QComboBox::currentIndexChanged), stackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     for (UnsignedInteger i = 0; i < nbOutputs; ++i)
     {

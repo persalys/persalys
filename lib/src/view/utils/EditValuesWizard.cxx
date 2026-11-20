@@ -113,7 +113,7 @@ void EditValuesWizard::buildInterface()
     proxy_->sort(0);
   valueTable_->horizontalHeader()->setStretchLastSection(true);
   valueTable_->verticalHeader()->hide();
-  connect(valueTable_->selectionModel(), SIGNAL(selectionChanged(QItemSelection, QItemSelection)), this, SLOT(checkButtons()));
+  connect(valueTable_->selectionModel(), &QItemSelectionModel::selectionChanged, this, &EditValuesWizard::checkButtons);
 
   QVBoxLayout * optionLayout = new QVBoxLayout;
 
@@ -133,12 +133,12 @@ void EditValuesWizard::buildInterface()
   // remove button
   removeButton_ = new QPushButton(QIcon(":/images/list-remove.png"), tr("Remove"));
   removeButton_->setToolTip(tr("Remove the selected values"));
-  connect(removeButton_, SIGNAL(clicked()), this, SLOT(removeSelectedValues()));
+  connect(removeButton_, &QPushButton::clicked, this, &EditValuesWizard::removeSelectedValues);
   optionLayout->addWidget(removeButton_);
 
   QPushButton * importButton = new QPushButton(QIcon(":/images/list-add.png"), tr("Import..."), this);
   importButton->setToolTip(tr("Import a sample"));
-  connect(importButton, SIGNAL(clicked()), this, SLOT(importSample()));
+  connect(importButton, &QPushButton::clicked, this, &EditValuesWizard::importSample);
   optionLayout->addWidget(importButton);
 
   optionLayout->addStretch();
@@ -305,8 +305,8 @@ FiniteDiscreteDistributionWizard::FiniteDiscreteDistributionWizard(const Distrib
   description[1] = tr("Weight (>0, optional)").toStdString();
   sample.setDescription(description);
   model_ = new WeightTableModel(sample, this);
-  connect(model_, SIGNAL(dataChanged(QModelIndex, QModelIndex)), errorWidget_, SLOT(reset()));
-  connect(model_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(model_, &SampleTableModel::dataChanged, errorWidget_, &ErrorWidget::reset);
+  connect(model_, &SampleTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
 
   buildInterface();
 }
@@ -370,8 +370,8 @@ HistogramWizard::HistogramWizard(Scalar first, const Point &widths, const Point 
   sample.setDescription(sampleDescription_);
   model_ = new HistogramTableModel(sample, this);
 
-  connect(model_, SIGNAL(dataChanged(QModelIndex, QModelIndex)), errorWidget_, SLOT(reset()));
-  connect(model_, SIGNAL(errorMessageChanged(QString)), errorWidget_, SLOT(setTemporaryFramelessErrorMessage(QString)));
+  connect(model_, &SampleTableModel::dataChanged, errorWidget_, &ErrorWidget::reset);
+  connect(model_, &SampleTableModel::errorMessageChanged, errorWidget_, &ErrorWidget::setTemporaryFramelessErrorMessage);
 
   sortValues_ = false;
 

@@ -134,7 +134,7 @@ void DiagramWindow::updateDiagram()
 
       auto * arrow = new Arrow(parentPos + hOffset, newPos + vOffset);
 
-      connect(button, SIGNAL(enabledChanged(bool)), arrow, SLOT(setValidity(bool)));
+      connect(button, &DiagramPushButton::enabledChanged, arrow, &Arrow::setValidity);
       scene_->addItem(arrow);
     }
   }

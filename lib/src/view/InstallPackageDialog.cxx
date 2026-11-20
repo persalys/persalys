@@ -66,9 +66,9 @@ InstallPackageDialog::InstallPackageDialog(QWidget *parent)
   installButton_->setEnabled(false);
   mainLayout->addWidget(buttonBox);
 
-  connect(packageNameEdit_, SIGNAL(textChanged(QString)), this, SLOT(updateInstallButton()));
-  connect(buttonBox, SIGNAL(accepted()), this, SLOT(accept()));
-  connect(buttonBox, SIGNAL(rejected()), this, SLOT(reject()));
+  connect(packageNameEdit_, &QLineEdit::textChanged, this, &InstallPackageDialog::updateInstallButton);
+  connect(buttonBox, &QDialogButtonBox::accepted, this, &InstallPackageDialog::accept);
+  connect(buttonBox, &QDialogButtonBox::rejected, this, &InstallPackageDialog::reject);
 }
 
 

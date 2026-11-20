@@ -76,7 +76,7 @@ void DistributionsForInferenceWidget::buildInterface()
 
   // - table model
   tableModel_ = new DistributionsTableModel(distributions_, allDistributions_, variables_.getSize() > 1, tableView_);
-  connect(tableModel_, SIGNAL(distributionsListChanged(QStringList)), this, SIGNAL(distributionsListChanged(QStringList)));
+  connect(tableModel_, &DistributionsTableModel::distributionsListChanged, this, QOverload<QStringList>::of(&DistributionsForInferenceWidget::distributionsListChanged));
 
   tableView_->setModel(tableModel_);
   tableView_->selectRow(0);
@@ -92,13 +92,13 @@ void DistributionsForInferenceWidget::buildInterface()
   addComboBox_->setMinimumContentsLength(10);
   buttonsLayout->addWidget(addComboBox_);
 
-  connect(addComboBox_, SIGNAL(textActivated(QString)), tableModel_, SLOT(appendDistribution(QString)));
-  connect(addComboBox_, SIGNAL(activated(int)), this, SLOT(addSelectedDistribution(int)));
+  connect(addComboBox_, &TitledComboBox::textActivated, tableModel_, &DistributionsTableModel::appendDistribution);
+  connect(addComboBox_, QOverload<int>::of(&QComboBox::activated), this, &DistributionsForInferenceWidget::addSelectedDistribution);
 
   // Remove button
   QPushButton * removeButton = new QPushButton(tr("Remove"));
   removeButton->setIcon(QIcon(":/images/list-remove.png"));
-  connect(removeButton, SIGNAL(pressed()), this, SLOT(removeSelectedDistribution()));
+  connect(removeButton, &QPushButton::pressed, this, &DistributionsForInferenceWidget::removeSelectedDistribution);
   buttonsLayout->addWidget(removeButton);
 
   // Add all button

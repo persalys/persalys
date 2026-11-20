@@ -129,7 +129,7 @@ void CopyableTableView::buildActions()
   copyAction_ = new QAction(tr("&Copy"), this);
   copyAction_->setShortcut(tr("Ctrl+C"));
   addAction(copyAction_);
-  connect(copyAction_, SIGNAL(triggered()), this, SLOT(copy()));
+  connect(copyAction_, &QAction::triggered, this, &CopyableTableView::copy);
 
   foreach(QAction* action, actions())
     action->setShortcutContext(Qt::WidgetShortcut);

@@ -100,8 +100,7 @@ namespace PERSALYS
   void QuantileAnalysisResultWindow::addQuantileTab()
   {
     ResizableStackedWidget * tabStackedWidget = new ResizableStackedWidget;
-    connect(variablesListWidget_, SIGNAL(currentRowChanged(int)),
-            tabStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(variablesListWidget_, &VariablesListWidget::currentRowChanged, tabStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     const AnalysisItem * item_ptr = dynamic_cast<const AnalysisItem*>(getItem());
     if (!item_ptr)
@@ -263,8 +262,7 @@ namespace PERSALYS
   void QuantileAnalysisResultWindow::addPlotTab()
   {
     ResizableStackedWidget * tabStackedWidget = new ResizableStackedWidget;
-    connect(variablesListWidget_, SIGNAL(currentRowChanged(int)),
-            tabStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(variablesListWidget_, &VariablesListWidget::currentRowChanged, tabStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     const AnalysisItem * item_ptr = dynamic_cast<const AnalysisItem*>(getItem());
     if (!item_ptr)
@@ -296,8 +294,7 @@ namespace PERSALYS
       QGridLayout * tabLayout = new QGridLayout(tabWidget);
       QComboBox * tailComboBox = new QComboBox;
       ResizableStackedWidget * stackedPlots = new ResizableStackedWidget;
-      connect(tailComboBox, SIGNAL(currentIndexChanged(int)),
-              stackedPlots, SLOT(setCurrentIndex(int)));
+      connect(tailComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), stackedPlots, &ResizableStackedWidget::setCurrentIndex);
 
       Point probaModifier;
       Indices fullTailTypes;

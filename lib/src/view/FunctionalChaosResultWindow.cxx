@@ -141,7 +141,7 @@ void FunctionalChaosResultWindow::addMomentsTab(QTabWidget * tabWidget, const Va
       generalStackedWidget->addWidget(generalTableView);
     }
     summaryWidgetLayout->addWidget(generalStackedWidget);
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), generalStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, generalStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     QGroupBox * basisGroupBox = new QGroupBox(tr("Polynomial basis"));
     QVBoxLayout * basisGroupBoxLayout = new QVBoxLayout(basisGroupBox);
@@ -183,7 +183,7 @@ void FunctionalChaosResultWindow::addMomentsTab(QTabWidget * tabWidget, const Va
       basisStackedWidget->addWidget(basisTableView);
     }
     basisGroupBoxLayout->addWidget(basisStackedWidget);
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), basisStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, basisStackedWidget, &ResizableStackedWidget::setCurrentIndex);
     summaryWidgetLayout->addWidget(basisGroupBox);
 
     // moments estimates
@@ -216,7 +216,7 @@ void FunctionalChaosResultWindow::addMomentsTab(QTabWidget * tabWidget, const Va
     }
     momentsGroupBoxLayout->addWidget(momentsStackedWidget);
 
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), momentsStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, momentsStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     summaryWidgetLayout->addWidget(momentsGroupBox);
 
@@ -293,7 +293,7 @@ void FunctionalChaosResultWindow::addMomentsTab(QTabWidget * tabWidget, const Va
       varStackedWidget->addWidget(tableView);
     }
     varGroupBoxLayout->addWidget(varStackedWidget);
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), varStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, varStackedWidget, &ResizableStackedWidget::setCurrentIndex);
     summaryWidgetLayout->addWidget(varGroupBox);
 
     summaryWidgetLayout->setRowStretch(3, 1);
@@ -322,7 +322,7 @@ void FunctionalChaosResultWindow::addAdequationTab(QTabWidget * tabWidget, const
   QVBoxLayout * tabLayout = new QVBoxLayout(tab);
 
   ResizableStackedWidget * plotsStackedWidget = new ResizableStackedWidget;
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), plotsStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, plotsStackedWidget, &ResizableStackedWidget::setCurrentIndex);
   MetaModelValidationResult fakeResu(result_.getMetaModelOutputSample(),
                                      result_.getMeanSquaredError(),
                                      result_.getR2Score());
@@ -343,7 +343,7 @@ void FunctionalChaosResultWindow::addSobolTab(QTabWidget * tabWidget, const Vari
   QWidget * widget = new QWidget;
   QVBoxLayout * vbox = new QVBoxLayout(widget);
   ResizableStackedWidget * sobolStackedWidget = new ResizableStackedWidget;
-  connect(outputsListWidget, SIGNAL(currentRowChanged(int)), sobolStackedWidget, SLOT(setCurrentIndex(int)));
+  connect(outputsListWidget, &VariablesListWidget::currentRowChanged, sobolStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
   for (UnsignedInteger i = 0; i < nbOutputs; ++i)
   {
@@ -382,7 +382,7 @@ void FunctionalChaosResultWindow::addValidationTab(QTabWidget * tabWidget, const
     QVBoxLayout * tabLayout = new QVBoxLayout(tab);
 
     ResizableStackedWidget * plotStackedWidget = new ResizableStackedWidget;
-    connect(outputsListWidget, SIGNAL(currentRowChanged(int)), plotStackedWidget, SLOT(setCurrentIndex(int)));
+    connect(outputsListWidget, &VariablesListWidget::currentRowChanged, plotStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
     // retrieve the output sample
     Sample outputSample(result_.getOutputSample());

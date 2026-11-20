@@ -56,7 +56,7 @@ MeshWindow::MeshWindow(PhysicalModelItem * item, QWidget * parent)
   , isDataField_(false)
   , meshItem_(item)
 {
-  connect(item, SIGNAL(meshChanged()), this, SLOT(updateTable()));
+  connect(item, &PhysicalModelItem::meshChanged, this, &MeshWindow::updateTable);
 
   buildInterface();
 }
@@ -67,8 +67,8 @@ MeshWindow::MeshWindow(DataFieldModelItem * item, QWidget * parent)
   , isDataField_(true)
   , dataMeshItem_(item)
 {
-  connect(item, SIGNAL(meshChanged()), this, SLOT(updateTable()));
-  connect(item, SIGNAL(meshOverwritten()), this, SIGNAL(meshOverwritten()));
+  connect(item, &DataFieldModelItem::meshChanged, this, &MeshWindow::updateTable);
+  connect(item, &DataFieldModelItem::meshOverwritten, this, &MeshWindow::meshOverwritten);
   buildInterface();
 }
 
@@ -107,7 +107,7 @@ void MeshWindow::buildInterface()
   tableModel_->item(0, 2)->setEnabled(false);
   tableModel_->item(0, 3)->setEnabled(false);
   tableModel_->item(0, 4)->setEnabled(false);
-  connect(tableModel_, SIGNAL(itemChanged(QStandardItem *)), this, SLOT(updateModel(QStandardItem *)));
+  connect(tableModel_, &CustomStandardItemModel::itemChanged, this, &MeshWindow::updateModel);
 
   // resize table
   tableView_->resizeWithOptimalHeight();
@@ -117,7 +117,7 @@ void MeshWindow::buildInterface()
   // edit button
   QToolButton * editButton = new QToolButton;
   editButton->setText("...");
-  connect(editButton, SIGNAL(clicked()), this, SLOT(editMesh()));
+  connect(editButton, &QToolButton::clicked, this, &MeshWindow::editMesh);
   groupBoxLayout->addWidget(editButton, 0, 1, Qt::AlignBottom);
 
   // isRegular mesh label
