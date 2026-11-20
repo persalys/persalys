@@ -30,6 +30,7 @@
 #include "persalys/ExportableTableView.hxx"
 #include "persalys/ErrorWidget.hxx"
 
+#include <openturns/Interval.hxx>
 #include <openturns/OptimizationAlgorithm.hxx>
 
 #include <QComboBox>
@@ -38,6 +39,7 @@
 #include <QLabel>
 #include <QButtonGroup>
 #include <QStandardItemModel>
+#include <QTableView>
 
 namespace PERSALYS
 {
@@ -141,6 +143,82 @@ private:
 };
 
 
+class PERSALYS_VIEW_API CalibrationBoundsTableModel : public QAbstractTableModel
+{
+  Q_OBJECT
+
+public:
+  explicit CalibrationBoundsTableModel(QObject *parent = nullptr);
+
+  void updateData(const OT::PointWithDescription & calibratedInputs, const OT::Interval & bounds);
+  OT::Interval getBounds() const;
+
+  int columnCount(const QModelIndex & parent = QModelIndex()) const override;
+  int rowCount(const QModelIndex & parent = QModelIndex()) const override;
+  QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
+  QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const override;
+  bool setData(const QModelIndex & index, const QVariant & value, int role) override;
+  Qt::ItemFlags flags(const QModelIndex & index) const override;
+
+signals:
+  void boundsChanged(const OT::Interval & bounds);
+
+private:
+  OT::Description names_;
+  OT::Point startingPoint_;
+  OT::Interval bounds_;
+};
+
+
+class PERSALYS_VIEW_API CalibrationBoundsPage : public QWizardPage
+{
+  Q_OBJECT
+
+  friend class TestCalibrationAnalysisWizard;
+
+public:
+  explicit CalibrationBoundsPage(QWidget* parent = nullptr);
+
+  void updateData(const OT::PointWithDescription & calibratedInputs, const OT::Interval & bounds);
+  OT::Interval getBounds() const;
+  bool validatePage() override;
+
+signals:
+  void boundsChanged(const OT::Interval & bounds);
+
+private:
+  ExportableTableView         * tableView_   = nullptr;
+  CalibrationBoundsTableModel * tableModel_  = nullptr;
+  ErrorWidget                 * errorWidget_ = nullptr;
+};
+
+
+class PERSALYS_VIEW_API CalibrationAlgoPage : public QWizardPage
+{
+  Q_OBJECT
+
+  friend class TestCalibrationAnalysisWizard;
+
+public:
+  explicit CalibrationAlgoPage(QWidget* parent = nullptr);
+
+  void buildInterface();
+  void initialize(const OT::UnsignedInteger dim, const OT::Interval & bounds, const OT::OptimizationAlgorithm & currentAlgo);
+  OT::String getSolverName() const;
+  bool validatePage() override;
+
+protected slots:
+  void updateRadioButtonsAlgoTable(QModelIndex);
+  void openDoc(QModelIndex);
+
+private:
+  OT::Description solverNames_;
+  QTableView * algoTableView_ = nullptr;
+  CustomStandardItemModel * algoTableModel_ = nullptr;
+  ErrorWidget * errorWidget_ = nullptr;
+};
+
+
 class PERSALYS_VIEW_API CalibrationAnalysisWizard : public AnalysisWizard
 {
   Q_OBJECT
@@ -148,7 +226,7 @@ class PERSALYS_VIEW_API CalibrationAnalysisWizard : public AnalysisWizard
   friend class TestCalibrationAnalysisWizard;
 
 public:
-  enum {Page_Intro, Page_RefPoint, Page_PriorDist, Page_ObsErrorDist, Page_Param};
+  enum {Page_Intro, Page_RefPoint, Page_PriorDist, Page_ObsErrorDist, Page_Bounds, Page_Algo, Page_Param};
 
   explicit CalibrationAnalysisWizard(const Analysis& analysis, const bool isGeneralWizard = false, QWidget* parent = nullptr);
 
@@ -157,10 +235,13 @@ public:
 
 protected:
   void buildInterface();
+  bool isNonLinear() const;
 
 public slots:
   void updatePages(const DesignOfExperiment&);
   void initializePages();
+  void updateBoundsPage();
+  void updateAlgoPage();
   void fitContent(int);
 
 private:
@@ -169,6 +250,8 @@ private:
   CalibrationReferencePointPage * refPointPage_     = nullptr;
   CalibrationDistributionPage   * priorDistPage_    = nullptr;
   CalibrationDistributionPage   * obsErrorDistPage_ = nullptr;
+  CalibrationBoundsPage         * boundsPage_       = nullptr;
+  CalibrationAlgoPage           * algoPage_         = nullptr;
   CalibrationParametersPage     * paramPage_        = nullptr;
   QSize defaultSize_;
 };

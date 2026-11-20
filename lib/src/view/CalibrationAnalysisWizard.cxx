@@ -20,22 +20,34 @@
  */
 #include "persalys/CalibrationAnalysisWizard.hxx"
 
+#include "persalys/CalibrationAnalysis.hxx"
 #include "persalys/DistributionDictionary.hxx"
 #include "persalys/MarginalsWidget.hxx"
 #include "persalys/DependenciesWidget.hxx"
 #include "persalys/SymbolicPhysicalModel.hxx"
 #include "persalys/SpinBoxDelegate.hxx"
 #include "persalys/CheckableHeaderView.hxx"
+#include "persalys/OptimizationAnalysis.hxx"
+#include "persalys/RadioButtonDelegate.hxx"
+#include "persalys/LinkableItemDelegate.hxx"
+#include "persalys/DocumentationToolButton.hxx"
+#include "persalys/StudyTreeViewModel.hxx"
 #include "persalys/QtTools.hxx"
+#include "persalys/FileTools.hxx"
 
 #include <openturns/Normal.hxx>
 #include <openturns/Dirac.hxx>
 #include <openturns/NormalCopula.hxx>
 #include <openturns/JointDistribution.hxx>
+#include <openturns/SymbolicFunction.hxx>
+#include <openturns/LeastSquaresProblem.hxx>
+#include <openturns/Ceres.hxx>
+#include <openturns/PlatformInfo.hxx>
 
 #include <QVBoxLayout>
 #include <QRadioButton>
 #include <QGroupBox>
+#include <QHeaderView>
 
 using namespace OT;
 
@@ -420,6 +432,451 @@ void CalibrationParametersPage::updateLabel()
 
 // -----------------------------------------------------
 
+CalibrationBoundsTableModel::CalibrationBoundsTableModel(QObject *parent)
+  : QAbstractTableModel(parent)
+{
+}
+
+
+void CalibrationBoundsTableModel::updateData(const PointWithDescription & calibratedInputs, const Interval & bounds)
+{
+  beginResetModel();
+  names_ = calibratedInputs.getDescription();
+  startingPoint_ = Point(calibratedInputs);
+  if (bounds.getDimension() == names_.getSize())
+  {
+    bounds_ = bounds;
+  }
+  else
+  {
+    // no bounds by default: unbounded interval around the starting point
+    bounds_ = Interval(startingPoint_, startingPoint_);
+    bounds_.setFiniteLowerBound(Interval::BoolCollection(names_.getSize(), false));
+    bounds_.setFiniteUpperBound(Interval::BoolCollection(names_.getSize(), false));
+  }
+  endResetModel();
+  emit boundsChanged(bounds_);
+}
+
+
+Interval CalibrationBoundsTableModel::getBounds() const
+{
+  return bounds_;
+}
+
+
+int CalibrationBoundsTableModel::columnCount(const QModelIndex & /*parent*/) const
+{
+  return 4;
+}
+
+
+int CalibrationBoundsTableModel::rowCount(const QModelIndex & /*parent*/) const
+{
+  return names_.getSize();
+}
+
+
+QVariant CalibrationBoundsTableModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+  if (role == Qt::DisplayRole && orientation == Qt::Horizontal)
+  {
+    switch (section)
+    {
+      case 0:
+        return tr("Name");
+      case 1:
+        return tr("Starting point");
+      case 2:
+        return tr("Lower bound");
+      case 3:
+        return tr("Upper bound");
+    }
+  }
+  return QAbstractTableModel::headerData(section, orientation, role);
+}
+
+
+QVariant CalibrationBoundsTableModel::data(const QModelIndex & index, int role) const
+{
+  if (!index.isValid() || index.row() >= (int)names_.getSize())
+    return QVariant();
+
+  const UnsignedInteger row = index.row();
+  if (role == Qt::DisplayRole || role == Qt::EditRole)
+  {
+    switch (index.column())
+    {
+      case 0:
+        return QString::fromUtf8(names_[row].c_str());
+      case 1:
+        return QString::number(startingPoint_[row], 'g', StudyTreeViewModel::DefaultSignificantDigits);
+      case 2:
+      {
+        if (bounds_.getFiniteLowerBound()[row] || role == Qt::EditRole)
+          return QString::number(bounds_.getLowerBound()[row], 'g', StudyTreeViewModel::DefaultSignificantDigits);
+        return "-∞";
+      }
+      case 3:
+      {
+        if (bounds_.getFiniteUpperBound()[row] || role == Qt::EditRole)
+          return QString::number(bounds_.getUpperBound()[row], 'g', StudyTreeViewModel::DefaultSignificantDigits);
+        return "+∞";
+      }
+      default:
+        return QVariant();
+    }
+  }
+  else if (role == Qt::CheckStateRole && (index.column() == 2 || index.column() == 3))
+  {
+    const bool finite = index.column() == 2 ? (bool)bounds_.getFiniteLowerBound()[row] : (bool)bounds_.getFiniteUpperBound()[row];
+    return finite ? Qt::Checked : Qt::Unchecked;
+  }
+  else if ((role == Qt::ForegroundRole || role == Qt::ToolTipRole) && (index.column() == 2 || index.column() == 3))
+  {
+    const bool finiteLower = bounds_.getFiniteLowerBound()[row];
+    const bool finiteUpper = bounds_.getFiniteUpperBound()[row];
+    if (finiteLower && finiteUpper && bounds_.getLowerBound()[row] > bounds_.getUpperBound()[row])
+    {
+      if (role == Qt::ForegroundRole)
+        return QColor(Qt::red);
+      return tr("The lower bound must be less than the upper bound");
+    }
+    const Point point(1, startingPoint_[row]);
+    if (!bounds_.getMarginal(row).contains(point))
+    {
+      if (role == Qt::ForegroundRole)
+        return QColor(Qt::red);
+      return tr("The interval must contain the starting point");
+    }
+  }
+  return QVariant();
+}
+
+
+Qt::ItemFlags CalibrationBoundsTableModel::flags(const QModelIndex & index) const
+{
+  Qt::ItemFlags result = QAbstractTableModel::flags(index);
+  if (!index.isValid() || index.row() >= (int)names_.getSize())
+    return result;
+  if (index.column() == 2 || index.column() == 3)
+  {
+    result |= Qt::ItemIsUserCheckable;
+    const bool finite = index.column() == 2 ? (bool)bounds_.getFiniteLowerBound()[index.row()] : (bool)bounds_.getFiniteUpperBound()[index.row()];
+    if (finite)
+      result |= Qt::ItemIsEditable;
+    else
+      result &= ~Qt::ItemIsEditable;
+  }
+  else
+  {
+    result &= ~Qt::ItemIsEditable;
+  }
+  return result;
+}
+
+
+bool CalibrationBoundsTableModel::setData(const QModelIndex & index, const QVariant & value, int role)
+{
+  if (!index.isValid() || index.row() >= (int)names_.getSize())
+    return false;
+  if (index.column() != 2 && index.column() != 3)
+    return false;
+
+  const UnsignedInteger row = index.row();
+  if (role == Qt::EditRole)
+  {
+    if (index.column() == 2)
+    {
+      Point lowerBound(bounds_.getLowerBound());
+      if (lowerBound[row] == value.toDouble())
+        return false;
+      lowerBound[row] = value.toDouble();
+      Interval newInterval(bounds_);
+      newInterval.setLowerBound(lowerBound);
+      bounds_ = newInterval;
+    }
+    else
+    {
+      Point upperBound(bounds_.getUpperBound());
+      if (upperBound[row] == value.toDouble())
+        return false;
+      upperBound[row] = value.toDouble();
+      Interval newInterval(bounds_);
+      newInterval.setUpperBound(upperBound);
+      bounds_ = newInterval;
+    }
+  }
+  else if (role == Qt::CheckStateRole)
+  {
+    Interval::BoolCollection finiteBounds(index.column() == 2 ? bounds_.getFiniteLowerBound() : bounds_.getFiniteUpperBound());
+    if ((bool)finiteBounds[row] == value.toBool())
+      return false;
+    finiteBounds[row] = value.toBool();
+    Interval newInterval(bounds_);
+    if (index.column() == 2)
+      newInterval.setFiniteLowerBound(finiteBounds);
+    else
+      newInterval.setFiniteUpperBound(finiteBounds);
+    bounds_ = newInterval;
+    emit dataChanged(this->index(row, 0), this->index(row, 3));
+  }
+  else
+  {
+    return false;
+  }
+  emit boundsChanged(bounds_);
+  emit dataChanged(index, index);
+  return true;
+}
+
+// -----------------------------------------------------
+
+CalibrationBoundsPage::CalibrationBoundsPage(QWidget *parent)
+  : QWizardPage(parent)
+{
+  setTitle(tr("Parameter bounds"));
+  setSubTitle(tr("Define the bounds of the parameters to calibrate. Uncheck a bound to leave the parameter unbounded."));
+
+  QVBoxLayout * pageLayout = new QVBoxLayout(this);
+
+  tableView_ = new ExportableTableView;
+  tableView_->setEditTriggers(QTableView::AllEditTriggers);
+  // spinbox delegate columns 2-3
+  SpinBoxDelegate * spinBoxDelegate = new SpinBoxDelegate(true, tableView_);
+  spinBoxDelegate->setSpinBoxType(SpinBoxDelegate::doubleValue);
+  tableView_->setItemDelegateForColumn(2, spinBoxDelegate);
+  tableView_->setItemDelegateForColumn(3, spinBoxDelegate);
+  tableView_->setSelectionMode(QAbstractItemView::NoSelection);
+  tableModel_ = new CalibrationBoundsTableModel(tableView_);
+  connect(tableModel_, &CalibrationBoundsTableModel::boundsChanged, this, &CalibrationBoundsPage::boundsChanged);
+  tableView_->setModel(tableModel_);
+  pageLayout->addWidget(tableView_, 0, Qt::AlignTop);
+
+  errorWidget_ = new ErrorWidget;
+  pageLayout->addWidget(errorWidget_, 0, Qt::AlignBottom);
+}
+
+
+void CalibrationBoundsPage::updateData(const PointWithDescription & calibratedInputs, const Interval & bounds)
+{
+  errorWidget_->reset();
+  tableModel_->updateData(calibratedInputs, bounds);
+  tableView_->resizeColumnsToContents();
+  if (tableModel_->rowCount() < RowNumberToScrollTable)
+    tableView_->resizeWithOptimalHeight();
+}
+
+
+Interval CalibrationBoundsPage::getBounds() const
+{
+  return tableModel_->getBounds();
+}
+
+
+bool CalibrationBoundsPage::validatePage()
+{
+  const Interval bounds(getBounds());
+  for (UnsignedInteger i = 0; i < bounds.getDimension(); ++ i)
+  {
+    if (bounds.getMarginal(i).isEmpty())
+    {
+      errorWidget_->setFramelessErrorMessage(tr("The lower bounds must be less than the upper bounds"));
+      return false;
+    }
+    if (!bounds.getMarginal(i).contains(Point(1, tableModel_->data(tableModel_->index(i, 1), Qt::EditRole).toDouble())))
+    {
+      errorWidget_->setFramelessErrorMessage(tr("The interval must contain the starting point"));
+      return false;
+    }
+  }
+  return QWizardPage::validatePage();
+}
+
+// -----------------------------------------------------
+
+static LeastSquaresProblem BuildCalibrationProblem(const UnsignedInteger dim, const Interval & bounds)
+{
+  // dummy residual function with the right input dimension and as many
+  // outputs as inputs as least-squares solvers require an overdetermined residual
+  const Description inputNames(Description::BuildDefault(dim, "x"));
+  LeastSquaresProblem problem(SymbolicFunction(inputNames, inputNames));
+  if (bounds.getDimension())
+    problem.setBounds(bounds);
+  return problem;
+}
+
+
+CalibrationAlgoPage::CalibrationAlgoPage(QWidget* parent)
+  : QWizardPage(parent)
+{
+}
+
+
+void CalibrationAlgoPage::buildInterface()
+{
+  setTitle(tr("Optimization methods"));
+  setSubTitle(tr("Choose the optimization algorithm used by the non linear calibration. Only the least-squares algorithms compatible with the parameter bounds are listed."));
+  QVBoxLayout * pageLayout = new QVBoxLayout(this);
+
+  QGroupBox * groupBox = new QGroupBox(tr("Available algorithms"));
+  QGridLayout * groupBoxLayout = new QGridLayout(groupBox);
+
+  algoTableView_ = new QTableView;
+  RadioButtonDelegate * delegate = new RadioButtonDelegate(0, algoTableView_);
+  LinkableItemDelegate * delegate2 = new LinkableItemDelegate(0, algoTableView_);
+  algoTableView_->setItemDelegateForColumn(0, delegate);
+  algoTableView_->setItemDelegateForColumn(1, delegate2);
+  algoTableView_->setSelectionMode(QAbstractItemView::NoSelection);
+  algoTableView_->verticalHeader()->hide();
+  groupBoxLayout->addWidget(algoTableView_, 0, 0);
+  groupBoxLayout->setRowStretch(0, 1);
+
+  algoTableModel_ = new CustomStandardItemModel(0, 2, algoTableView_);
+  algoTableView_->setModel(algoTableModel_);
+  pageLayout->addWidget(groupBox);
+
+  errorWidget_ = new ErrorWidget;
+  pageLayout->addWidget(errorWidget_);
+}
+
+
+void CalibrationAlgoPage::initialize(const UnsignedInteger dim, const Interval & bounds, const OptimizationAlgorithm & currentAlgo)
+{
+  algoTableModel_->clear();
+  algoTableModel_->setHorizontalHeaderItem(0, new QStandardItem(tr("Name")));
+  algoTableModel_->setHorizontalHeaderItem(1, new QStandardItem(tr("Doc")));
+
+  errorWidget_->reset();
+  solverNames_.clear();
+  if (dim)
+  {
+    // only least-squares solvers are offered for now
+    const Description compatibleNames(CalibrationAnalysis::GetSolverNames(bounds, dim));
+    const Bool withCeres(PlatformInfo::HasFeature("ceres"));
+    const Bool withCMinpack(PlatformInfo::HasFeature("cminpack"));
+    const Description ceresNames(withCeres ? Ceres::GetAlgorithmNames() : Description());
+    for (UnsignedInteger i = 0; i < compatibleNames.getSize(); ++ i)
+    {
+      if ((withCeres && ceresNames.contains(compatibleNames[i]))
+          || (withCMinpack && compatibleNames[i] == "CMinpack"))
+        solverNames_.add(compatibleNames[i]);
+    }
+  }
+
+  for (UnsignedInteger i = 0; i < solverNames_.getSize(); ++i)
+  {
+    algoTableModel_->setNotEditableItem(i, 0, solverNames_[i].c_str());
+    algoTableModel_->setData(algoTableModel_->index(i, 0), (int)i, Qt::UserRole);
+    const String docString = "<a href=\"" + OptimizationAnalysis::AlgorithmDictionary[solverNames_[i]].getDoc() + "\">doc</a>";
+    algoTableModel_->setNotEditableItem(i, 1, QString::fromStdString(docString));
+    algoTableModel_->setData(algoTableModel_->index(i, 1), (QString)OptimizationAnalysis::AlgorithmDictionary[solverNames_[i]].getDoc().c_str(), Qt::UserRole);
+  }
+  algoTableView_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+  algoTableView_->horizontalHeader()->setStretchLastSection(true);
+
+  // preselect the current solver if compatible, otherwise use the default
+  // least-squares solver returned by OptimizationAlgorithm::Build
+  UnsignedInteger index = 0;
+  if (solverNames_.getSize())
+  {
+    const String currentClass(currentAlgo.getImplementation()->getClassName());
+    Description::const_iterator it = solverNames_.end();
+    for (Description::const_iterator it_i = solverNames_.begin(); it_i != solverNames_.end(); ++ it_i)
+    {
+      if (OptimizationAlgorithm::GetByName(*it_i).getImplementation()->getClassName() == currentClass)
+      {
+        it = it_i;
+        break;
+      }
+    }
+    if (it == solverNames_.end())
+    {
+      try
+      {
+        const String defaultClass(OptimizationAlgorithm::Build(BuildCalibrationProblem(dim, bounds)).getImplementation()->getClassName());
+        for (Description::const_iterator it_i = solverNames_.begin(); it_i != solverNames_.end(); ++ it_i)
+        {
+          if (OptimizationAlgorithm::GetByName(*it_i).getImplementation()->getClassName() == defaultClass)
+          {
+            it = it_i;
+            break;
+          }
+        }
+        LOGWARN(OSS() << "Calibration problem has changed and the optimization algorithm is no longer available... Using " << solverNames_[it - solverNames_.begin()] << " as default.");
+      }
+      catch (const std::exception &)
+      {
+        it = solverNames_.begin();
+      }
+    }
+    index = it - solverNames_.begin();
+    algoTableView_->selectRow(index);
+    algoTableModel_->setData(algoTableModel_->index(index, 0), true, Qt::CheckStateRole);
+  }
+
+  connect(algoTableView_, &QTableView::clicked, this, &CalibrationAlgoPage::updateRadioButtonsAlgoTable, Qt::UniqueConnection);
+  connect(algoTableView_, &QTableView::clicked, this, &CalibrationAlgoPage::openDoc, Qt::UniqueConnection);
+}
+
+
+String CalibrationAlgoPage::getSolverName() const
+{
+  if (!(algoTableModel_ && algoTableView_))
+    throw InternalException(HERE) << "Error in CalibrationAlgoPage::getSolverName";
+
+  QModelIndex selectedAlgoIndex;
+  for (int i = 0; i < algoTableModel_->rowCount(); ++i)
+    if (algoTableModel_->data(algoTableModel_->index(i, 0), Qt::CheckStateRole).toBool())
+      selectedAlgoIndex = algoTableModel_->index(i, 0);
+
+  if (selectedAlgoIndex.isValid())
+    return solverNames_[algoTableModel_->data(selectedAlgoIndex, Qt::UserRole).toInt()];
+  else if (solverNames_.getSize())
+    return solverNames_[0];
+  throw InternalException(HERE) << "Error in CalibrationAlgoPage::getSolverName: no compatible algorithm";
+}
+
+
+bool CalibrationAlgoPage::validatePage()
+{
+  if (!solverNames_.getSize())
+  {
+    errorWidget_->setFramelessErrorMessage(tr("Cannot find a compatible algorithm"));
+    return false;
+  }
+  if (!errorWidget_->toPlainText().isEmpty())
+    return false;
+  return QWizardPage::validatePage();
+}
+
+
+void CalibrationAlgoPage::updateRadioButtonsAlgoTable(QModelIndex current)
+{
+  if (!algoTableModel_ || current.row() < 0 || current.column() > 0)
+    return;
+
+  for (int i = 0; i < algoTableModel_->rowCount(); ++i)
+  {
+    if (algoTableModel_->index(i, 0).row() == current.row())
+      algoTableModel_->setData(algoTableModel_->index(i, 0), true, Qt::CheckStateRole);
+    else
+      algoTableModel_->setData(algoTableModel_->index(i, 0), false, Qt::CheckStateRole);
+  }
+}
+
+
+void CalibrationAlgoPage::openDoc(QModelIndex current)
+{
+  if (!algoTableModel_ || current.row() < 0 || current.column() != 1)
+    return;
+
+  QString urlLink = algoTableModel_->data(algoTableModel_->index(current.row(), 1), Qt::UserRole).toString();
+  FileTools::OpenUrl(urlLink);
+}
+
+// -----------------------------------------------------
+
 CalibrationAnalysisWizard::CalibrationAnalysisWizard(const Analysis &analysis, const bool isGeneralWizard, QWidget *parent)
   : AnalysisWizard(analysis, parent)
 {
@@ -487,9 +944,21 @@ void CalibrationAnalysisWizard::buildInterface()
       this);
   setPage(Page_ObsErrorDist, obsErrorDistPage_);
 
+  // bounds page
+  boundsPage_ = new CalibrationBoundsPage(this);
+  setPage(Page_Bounds, boundsPage_);
+
+  // algo page : only used by the non linear methods
+  algoPage_ = new CalibrationAlgoPage(this);
+  algoPage_->buildInterface();
+  setPage(Page_Algo, algoPage_);
+
+  connect(refPointPage_, &CalibrationReferencePointPage::modelChanged, this, &CalibrationAnalysisWizard::updateBoundsPage);
+  connect(boundsPage_, &CalibrationBoundsPage::boundsChanged, this, &CalibrationAnalysisWizard::updateAlgoPage);
+
   initializePages();
 
-  // fifth page : parameters
+  // parameters page
   paramPage_ = new CalibrationParametersPage(this);
   paramPage_->initialize(analysis_);
   setPage(Page_Param, paramPage_);
@@ -594,6 +1063,58 @@ void CalibrationAnalysisWizard::initializePages()
   for (UnsignedInteger i = 0; i < observedOutput.getSize(); ++i)
     outputModel.addInput(Input(observedOutput[i], Normal(0, std::sqrt(analysis_ptr->getErrorCovariance()(i, i)))));
   obsErrorDistPage_->updateData(outputModel);
+
+  updateBoundsPage();
+  updateAlgoPage();
+}
+
+
+bool CalibrationAnalysisWizard::isNonLinear() const
+{
+  return field("nonLinearGaussianButton").toBool() || field("nonLinearLeastSquaresButton").toBool();
+}
+
+
+void CalibrationAnalysisWizard::updateBoundsPage()
+{
+  const CalibrationAnalysis * analysis_ptr = dynamic_cast<const CalibrationAnalysis*>(analysis_.getImplementation().get());
+  const PointWithDescription calibratedInputs(refPointPage_->getCalibratedInputs());
+  Interval bounds;
+  // keep the current bounds when they still match the calibrated inputs
+  const Interval currentBounds(boundsPage_->getBounds());
+  if (currentBounds.getDimension() == calibratedInputs.getSize())
+    bounds = currentBounds;
+  else
+  {
+    const Interval analysisBounds(analysis_ptr->getBounds());
+    if (analysisBounds.getDimension() == calibratedInputs.getSize())
+      bounds = analysisBounds;
+  }
+  boundsPage_->updateData(calibratedInputs, bounds);
+}
+
+
+void CalibrationAnalysisWizard::updateAlgoPage()
+{
+  const CalibrationAnalysis * analysis_ptr = dynamic_cast<const CalibrationAnalysis*>(analysis_.getImplementation().get());
+  const UnsignedInteger dim = refPointPage_->getCalibratedInputs().getSize();
+  Interval bounds;
+  if (dim)
+  {
+    const Interval pageBounds(boundsPage_->getBounds());
+    if (pageBounds.getDimension() == dim)
+      bounds = pageBounds;
+  }
+  // preserve the session selection when possible, else use the analysis algorithm
+  OptimizationAlgorithm currentAlgo(analysis_ptr->getOptimizationAlgorithm());
+  try
+  {
+    currentAlgo = OptimizationAlgorithm::GetByName(algoPage_->getSolverName());
+  }
+  catch (const std::exception &)
+  {
+  }
+  algoPage_->initialize(dim, bounds, currentAlgo);
 }
 
 
@@ -625,11 +1146,19 @@ void CalibrationAnalysisWizard::updatePages(const DesignOfExperiment &DOE)
   priorDistPage_->updateData(model);
 
   // define a fake model to build a probabilistic model window
-  const Description observedOutput(DOE.getOutputSample().getDescription());
+  // query the analysis for the default observation error (from the observations range)
+  const Sample outputSample(DOE.getOutputSample());
+  const Description observedOutput(outputSample.getDescription());
+  const CovarianceMatrix defaultCovariance(CalibrationAnalysis::BuildDefaultErrorCovariance(outputSample));
   SymbolicPhysicalModel outputModel;
   for (UnsignedInteger i = 0; i < observedOutput.getSize(); ++i)
-    outputModel.addInput(Input(observedOutput[i], Normal(0, 0.1)));
+  {
+    const Scalar sigma = std::sqrt(defaultCovariance(i, i));
+    outputModel.addInput(Input(observedOutput[i], Normal(0, sigma)));
+  }
   obsErrorDistPage_->updateData(outputModel);
+
+  updateBoundsPage();
 }
 
 
@@ -643,10 +1172,17 @@ int CalibrationAnalysisWizard::nextId() const
       if (field("nonLinearGaussianButton").toBool() || field("linearGaussianButton").toBool())
         return Page_PriorDist;
       else
-        return Page_Param;
+        return Page_Bounds;
     case Page_PriorDist:
       return Page_ObsErrorDist;
     case Page_ObsErrorDist:
+      return Page_Bounds;
+    case Page_Bounds:
+      if (isNonLinear())
+        return Page_Algo;
+      else
+        return Page_Param;
+    case Page_Algo:
       return Page_Param;
     default:
       return -1;
@@ -679,6 +1215,37 @@ Analysis CalibrationAnalysisWizard::getAnalysis() const
                                     refPointPage_->getFixedValues()
                                    );
   }
+  if (isNonLinear())
+  {
+    const UnsignedInteger nbCalibrated = calibration.getCalibratedInputs().getSize();
+    if (nbCalibrated)
+    {
+      calibration.setOptimizationAlgorithm(OptimizationAlgorithm::GetByName(algoPage_->getSolverName()));
+    }
+  }
+  {
+    const UnsignedInteger nbCalibrated = calibration.getCalibratedInputs().getSize();
+    if (nbCalibrated)
+    {
+      const Interval bounds(boundsPage_->getBounds());
+      // an interval without any finite bound is equivalent to no bounds
+      bool hasFiniteBounds = bounds.getDimension() == nbCalibrated;
+      if (hasFiniteBounds)
+      {
+        hasFiniteBounds = false;
+        for (UnsignedInteger i = 0; i < bounds.getDimension(); ++ i)
+        {
+          if (bounds.getFiniteLowerBound()[i] || bounds.getFiniteUpperBound()[i])
+          {
+            hasFiniteBounds = true;
+            break;
+          }
+        }
+      }
+      if (hasFiniteBounds)
+        calibration.setBounds(bounds);
+    }
+  }
   paramPage_->updateAnalysis(&calibration);
 
   return calibration;
@@ -686,7 +1253,7 @@ Analysis CalibrationAnalysisWizard::getAnalysis() const
 
 void CalibrationAnalysisWizard::fitContent(int /*id*/)
 {
-  // adjust size for pages w. MarginalsWidget, reset size for others
+  // adjust size for pages w. MarginalsWidget (the algo table has its own scrollbars), reset size for others
   switch (currentId())
   {
   case Page_PriorDist:

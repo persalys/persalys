@@ -39,11 +39,13 @@ namespace PERSALYS
 
 CopulaInferenceResultWidget::CopulaInferenceResultWidget(const CopulaInferenceSetResult& currentSetResult,
     const Sample& sample,
+    const double level,
     const bool displaySetting,
     QWidget* parent)
   : QScrollArea(parent)
   , currentSetResult_(currentSetResult)
   , sample_(sample)
+  , level_(level)
   , displaySetting_(displaySetting)
   , distTableView_(0)
   , distTableModel_(0)
@@ -73,12 +75,14 @@ void CopulaInferenceResultWidget::buildInterface()
   distTableView_->horizontalHeader()->hide();
 
   // --- table model
-  distTableModel_ = new CustomStandardItemModel(currentSetResult_.getTestedDistributions().getSize() + 1, 2, distTableView_);
+  distTableModel_ = new CustomStandardItemModel(currentSetResult_.getTestedDistributions().getSize() + 1, 4, distTableView_);
   // --- fill table
   // BIC values
   Point bicValues(currentSetResult_.getBICResults());
   // number of tests
   const UnsignedInteger nbTests = bicValues.getSize();
+  // check if the Kolmogorov-Smirnov test results are available (not the case for studies saved before the test was added)
+  const bool hasTestResults = currentSetResult_.getTestResults().getSize() == nbTests;
 
   // -- sort indices list
   Indices indices(nbTests);
@@ -97,6 +101,8 @@ void CopulaInferenceResultWidget::buildInterface()
   distTableModel_->setNotEditableHeaderItem(0, 0, tr("Copulas"));
   distTableModel_->setNotEditableHeaderItem(0, 1, tr("Bayesian\nInformation\nCriterion"));
   distTableModel_->setData(distTableModel_->index(0, 1), tr("Lower BIC value is better"), Qt::ToolTipRole);
+  distTableModel_->setNotEditableHeaderItem(0, 2, tr("Kolmogorov-Smirnov\np-value"));
+  distTableModel_->setNotEditableHeaderItem(0, 3, tr("Acceptation") + "\n(" + QString::number(level_) + ")");
 
   // distributions list
   for (UnsignedInteger i = 0; i < nbTests; ++i)
@@ -109,9 +115,38 @@ void CopulaInferenceResultWidget::buildInterface()
     distTableModel_->setData(distTableModel_->index(i + 1, 0), aVariant, Qt::UserRole);
 
     if (currentSetResult_.getErrorMessages()[indices[i]].empty())
+    {
       distTableModel_->setNotEditableItem(i + 1, 1, bicValues[indices[i]], 6);
+
+      if (hasTestResults)
+      {
+        const Scalar pValue = currentSetResult_.getTestResults()[indices[i]].getPValue();
+        distTableModel_->setNotEditableItem(i + 1, 2, pValue, 3);
+
+        // if accepted
+        if (currentSetResult_.getTestResults()[indices[i]].getBinaryQualityMeasure())
+        {
+          // Use as background (not foreground): black text on teal gives 6.1:1 contrast (WCAG AA)
+          distTableModel_->setNotEditableItem(i + 1, 3, tr("yes"), QColor(), QColor("#009E73"));
+        }
+        else
+        {
+          distTableModel_->setNotEditableItem(i + 1, 3, tr("no"), QColor());
+        }
+      }
+      else
+      {
+        distTableModel_->setNotEditableItem(i + 1, 2, "-");
+        distTableModel_->setNotEditableItem(i + 1, 3, "-");
+      }
+    }
     else
+    {
       distTableModel_->setNotEditableItem(i + 1, 1, "-");
+      distTableModel_->setNotEditableItem(i + 1, 2, "-");
+      // Use as background (not foreground): black text on vermillion gives 5.4:1 contrast (WCAG AA)
+      distTableModel_->setNotEditableItem(i + 1, 3, tr("failed"), QColor(), QColor("#D55E00"));
+    }
   }
   distTableView_->setModel(distTableModel_);
   distTableModel_->setData(distTableModel_->index(0 + 1, 0), true, Qt::CheckStateRole);

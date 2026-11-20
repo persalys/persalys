@@ -25,6 +25,16 @@ distributions : sequence of :py:class:`openturns.Distribution`
 
 // ---------------------------------------------------------------------
 
+%feature("docstring") PERSALYS::CopulaInferenceSetResult::getTestResults
+"Get the result of the goodness-of-fit test.
+
+Returns
+-------
+results : sequence of :py:class:`openturns.TestResult`
+    Results of the Kolmogorov-Smirnov goodness-of-fit test for all the distributions"
+
+// ---------------------------------------------------------------------
+
 %feature("docstring") PERSALYS::CopulaInferenceSetResult::getErrorMessages
 "Get the sequence of error messages.
 

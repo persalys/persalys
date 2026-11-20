@@ -38,6 +38,7 @@ protected:
 
 private:
   CopulaInferenceResult result_;
+  double level_;
 };
 }
 #endif

@@ -26,6 +26,7 @@
 #include "persalys/VariablesSelectionTableModel.hxx"
 #include "persalys/ResizableStackedWidget.hxx"
 #include "persalys/ErrorWidget.hxx"
+#include "persalys/DoubleSpinBox.hxx"
 
 #include <QTableView>
 
@@ -58,6 +59,7 @@ private:
   QTableView * tableView_ = nullptr;
   QStandardItemModel * tableModel_ = nullptr;
   ResizableStackedWidget * stackedWidget_ = nullptr;
+  DoubleSpinBox * levelSpinbox_ = nullptr;
   ErrorWidget * errorWidget_ = nullptr;
 };
 }

@@ -35,9 +35,10 @@ class PERSALYS_VIEW_API CopulaInferenceResultWidget : public QScrollArea
 
 public:
   CopulaInferenceResultWidget(const CopulaInferenceSetResult& currentSetResult,
-                              const OT::Sample& sample,
-                              const bool displaySetting = true,
-                              QWidget* parent = 0);
+                               const OT::Sample& sample,
+                               const double level,
+                               const bool displaySetting = true,
+                               QWidget* parent = 0);
 
   OT::Distribution getCopula() const;
   bool isSelectedCopulaValid() const;
@@ -55,6 +56,7 @@ signals:
 private:
   CopulaInferenceSetResult currentSetResult_;
   OT::Sample sample_;
+  double level_;
   bool displaySetting_;
   ExportableTableView * distTableView_;
   CustomStandardItemModel * distTableModel_;

@@ -50,6 +50,9 @@ public:
   void setDistributionsFactories(const OT::Description& variablesNames, const DistributionFactoryCollection& distributionsFactories);
   OT::Collection<OT::Description> getVariablesGroups();
 
+  double getLevel() const;
+  void setLevel(const double level);
+
   CopulaInferenceResult getResult() const;
 
   OT::String getPythonScript() const override;
@@ -79,6 +82,7 @@ private:
 
 private:
   std::map<OT::Description, DistributionFactoryCollection> distFactoriesForSetVar_;
+  double level_ = 0.05;
   CopulaInferenceResult result_;
 };
 }

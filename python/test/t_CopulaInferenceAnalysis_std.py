@@ -31,6 +31,11 @@ factories = [ot.ClaytonCopulaFactory(),
              ot.NormalCopulaFactory(),
              ot.StudentCopulaFactory()]
 analysis.setDistributionsFactories(variables, factories)
+analysis.setLevel(0.1)
+# Reduce the bootstrap cost of the Kolmogorov-Smirnov test
+ot.ResourceMap.SetAsUnsignedInteger("FittingTest-CopulaMinimumSamplingSize", 10)
+ot.ResourceMap.SetAsUnsignedInteger("FittingTest-CopulaMaximumSamplingSize", 100)
+ot.ResourceMap.SetAsScalar("FittingTest-CopulaPrecision", 0.05)
 myStudy.add(analysis)
 print(analysis)
 
@@ -39,6 +44,7 @@ analysis.run()
 result = analysis.getResult()
 inferenceSet = result.getCopulaInferenceSetResult(variables)
 print(inferenceSet.getBICResults())
+print(inferenceSet.getTestResults())
 
 # script
 script = myStudy.getPythonScript()

@@ -146,6 +146,7 @@ void CopulaInferenceResultWizard::updateVariablesComboBox(int currentAnalysis)
 
   const int analysisIndex = inferenceResultsComboBox_->itemData(currentAnalysis).toInt();
   CopulaInferenceResult result(dynamic_cast<CopulaInferenceAnalysis*>(study_.getAnalyses()[analysisIndex].getImplementation().get())->getResult());
+  const double level = dynamic_cast<CopulaInferenceAnalysis*>(study_.getAnalyses()[analysisIndex].getImplementation().get())->getLevel();
 
   const Description variablesDOE = result.getDesignOfExperiment().getSample().getDescription();
 
@@ -165,6 +166,7 @@ void CopulaInferenceResultWizard::updateVariablesComboBox(int currentAnalysis)
       // - create a CopulaInferenceResultWidget
       CopulaInferenceResultWidget * inferenceResultWidget_i =  new CopulaInferenceResultWidget(result.getCopulaInferenceSetResultCollection()[i],
           result.getDesignOfExperiment().getSample().getMarginal(indices),
+          level,
           false,
           this);
 
