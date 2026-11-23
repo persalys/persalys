@@ -32,9 +32,6 @@ PythonEnvironment::PythonEnvironment()
 {
   // Py_Initialize should be done by PyInterp_Interp
   Py_Initialize();
-#if PY_VERSION_HEX < 0x03070000
-  PyEval_InitThreads(); // Create (and acquire) the Python global interpreter lock (GIL)
-#endif
   // avoid error: "Exception ignored in: <module 'threading' from '/usr/lib/python3.6/threading.py'>" when closing the interface if the user used parallelisation
   Py_DECREF(PyImport_ImportModule("threading"));
   PyEval_SaveThread(); /* Release the thread state */
@@ -47,7 +44,7 @@ void PythonEnvironment::runString(const std::string & cmd)
   InterpreterUnlocker iul;
   PyObject * module = PyImport_AddModule("__main__");// Borrowed reference.
   PyObject * dict = PyModule_GetDict(module);// Borrowed reference.
-  PyRun_String(cmd.c_str(), Py_file_input, dict, dict);
+  ScopedPyObjectPointer retValue(RunString(cmd.c_str(), Py_file_input, dict, dict));
   handleException();
 }
 

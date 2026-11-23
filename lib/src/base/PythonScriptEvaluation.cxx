@@ -227,7 +227,7 @@ Point PythonScriptEvaluation::operator() (const Point & inP) const
   // define the script on the first run only to allow one to save a state
   if (LastCodeHash_ != codeHash_)
   {
-    ScopedPyObjectPointer retValue(PyRun_String(code_.c_str(), Py_file_input, dict, dict));
+    ScopedPyObjectPointer retValue(RunString(code_.c_str(), Py_file_input, dict, dict));
     handleException();
     LastCodeHash_ = codeHash_;
   }

@@ -80,7 +80,7 @@ PythonScriptFieldFunction::PythonScriptFieldFunction(const Description& inputVar
   PyObject * meshVerticesTuple(convert< Sample, _PySequence_ >(mesh.getVertices()));
   PyModule_AddObject(module, "mesh_vertices_sample_converted_in_Python_Object", meshVerticesTuple);
   const String meshCode("import openturns as ot\ndef getMesh():\n    return ot.Mesh(mesh_vertices_sample_converted_in_Python_Object)\n");
-  ScopedPyObjectPointer retValue(PyRun_String(meshCode.c_str(), Py_file_input, dict, dict));
+  ScopedPyObjectPointer retValue(RunString(meshCode.c_str(), Py_file_input, dict, dict));
   handleException();
 }
 
@@ -116,7 +116,7 @@ Sample PythonScriptFieldFunction::operator() (const Point & inP) const
   // define the script on the first run only to allow one to save a state
   if (!scriptHasBeenEvaluated_)
   {
-    ScopedPyObjectPointer retValue(PyRun_String(code_.c_str(), Py_file_input, dict, dict));
+    ScopedPyObjectPointer retValue(RunString(code_.c_str(), Py_file_input, dict, dict));
     handleException();
     scriptHasBeenEvaluated_ = true;
   }
@@ -210,7 +210,7 @@ ProcessSample PythonScriptFieldFunction::operator() (const Sample & inS) const
     oss << "        Y = [task.result() for task in resu]\n";
   oss << "    return Y\n";
 
-  ScopedPyObjectPointer retValue(PyRun_String(oss.str().c_str(), Py_file_input, dict, dict));
+  ScopedPyObjectPointer retValue(RunString(oss.str().c_str(), Py_file_input, dict, dict));
   handleException();
 
   PyObject * script = PyDict_GetItemString(dict, "_exec_sample");

@@ -42,6 +42,17 @@ private:
   PyGILState_STATE gstate_;
 };
 
+// Limited API compatible replacement for PyRun_String
+static inline PyObject * RunString(const char * str, int start, PyObject * globals, PyObject * locals)
+{
+  PyObject * code = Py_CompileString(str, "<string>", start);
+  if (!code)
+    return NULL;
+  PyObject * result = PyEval_EvalCode(code, globals, locals);
+  Py_DECREF(code);
+  return result;
+}
+
 }
 
 #endif

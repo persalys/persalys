@@ -109,11 +109,11 @@ void FMUInfo::initialize(const String & fmuType)
   startValues_.resize(startKeys_.getSize());
   for (UnsignedInteger i = 0; i < startKeys_.getSize(); ++ i)
   {
-    PyObject * elt = PySequence_Fast_GET_ITEM(startValues.get(), i);
-    if (isAPython<_PyFloat_>(elt))
-      startValues_[i] = convert< _PyFloat_, Scalar >(elt);
-    else if (isAPython<_PyInt_>(elt))
-      startValues_[i] = convert< _PyInt_, UnsignedInteger >(elt);
+    ScopedPyObjectPointer elt(PySequence_GetItem(startValues.get(), i)); // new reference
+    if (isAPython<_PyFloat_>(elt.get()))
+      startValues_[i] = convert< _PyFloat_, Scalar >(elt.get());
+    else if (isAPython<_PyInt_>(elt.get()))
+      startValues_[i] = convert< _PyInt_, UnsignedInteger >(elt.get());
     else
       throw InternalException(HERE) << "Invalid start value type (must be float/int)";
   }
