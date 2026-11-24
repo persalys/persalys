@@ -157,6 +157,51 @@ PyObject * GetEvaluationModule()
 }
 
 
+/** @brief Describe a Python object (type and value) for error messages.
+ *
+ * Never throws and never leaves a Python error set, so it can be used while
+ * building the message of an exception raised for an invalid _exec output.
+ */
+String DescribePythonObject(PyObject * pyObj)
+{
+  if (!pyObj)
+    return "null";
+  String typeName("?");
+  String valueRepr("?");
+  try
+  {
+    ScopedPyObjectPointer typeObj(PyObject_Type(pyObj));
+    if (typeObj.get())
+    {
+      ScopedPyObjectPointer nameObj(PyObject_GetAttrString(typeObj.get(), "__name__"));
+      if (nameObj.get())
+        typeName = checkAndConvert<_PyString_, String>(nameObj.get());
+    }
+  }
+  catch (const std::exception &)
+  {
+    // keep the placeholders
+  }
+  PyErr_Clear();
+  try
+  {
+    ScopedPyObjectPointer reprObj(PyObject_Repr(pyObj));
+    if (reprObj.get())
+      valueRepr = checkAndConvert<_PyString_, String>(reprObj.get());
+  }
+  catch (const std::exception &)
+  {
+    // keep the placeholders
+  }
+  PyErr_Clear();
+  if (valueRepr.size() > 200)
+    valueRepr = valueRepr.substr(0, 200) + "...";
+  OSS oss;
+  oss << typeName << ": " << valueRepr;
+  return oss.str();
+}
+
+
 /** @brief Get an item of the tuple returned by the evaluation. */
 PyObject * GetTupleItem(PyObject * tuple, UnsignedInteger index, const String & what)
 {
@@ -197,12 +242,31 @@ Point PythonScriptEvaluation::operator() (const Point & inP) const
 
   if (getOutputDimension() > 1)
   {
-    outP = checkAndConvert<_PySequence_, Point>(outputList.get());
+    try
+    {
+      outP = checkAndConvert<_PySequence_, Point>(outputList.get());
+    }
+    catch (const Exception &)
+    {
+      throw InvalidArgumentException(HERE) << "The Python function _exec returned an invalid value.\n"
+                                            << "Expected a sequence of " << getOutputDimension() << " floats "
+                                            << "for outputs " << getOutputDescription().__str__() << ", got "
+                                            << DescribePythonObject(outputList.get());
+    }
   }
   else
   {
-    Scalar value = checkAndConvert<_PyFloat_, Scalar>(outputList.get());
-    outP = Point(1, value);
+    try
+    {
+      const Scalar value = checkAndConvert<_PyFloat_, Scalar>(outputList.get());
+      outP = Point(1, value);
+    }
+    catch (const Exception &)
+    {
+      throw InvalidArgumentException(HERE) << "The Python function _exec returned an invalid value.\n"
+                                            << "Expected a float for output '" << getOutputDescription()[0] << "', got "
+                                            << DescribePythonObject(outputList.get());
+    }
   }
 
   return outP;

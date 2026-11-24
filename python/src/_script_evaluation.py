@@ -28,6 +28,7 @@
 import multiprocessing
 import os
 import sys
+import traceback
 from concurrent.futures import ProcessPoolExecutor
 from math import ceil
 
@@ -214,11 +215,12 @@ def _evaluate(points, process_number):
     for chunk, future in zip(chunks, futures):
         try:
             chunk_results, chunk_failures = future.result()
-        except Exception as exception:
+        except Exception:
             # the whole chunk is lost: the worker died, or it returned
-            # something that cannot be sent back
+            # something that cannot be sent back; keep the full traceback
+            # so the error message is as informative as a local evaluation
             chunk_results = [None] * len(chunk)
-            chunk_failures = [(index, "%s" % (exception,))
+            chunk_failures = [(index, traceback.format_exc())
                               for index in range(len(chunk))]
         for index, result in enumerate(chunk_results):
             results[offset + index] = result
@@ -253,7 +255,9 @@ def _evaluate_chunk(chunk):
             if not isinstance(result, (tuple, list)):
                 result = (result,)
             results.append(result)
-        except Exception as exception:
+        except Exception:
             results.append(None)
-            failures.append((index, "%s" % (exception,)))
+            # keep the full traceback, not just the exception message,
+            # so the error is as informative as a local evaluation
+            failures.append((index, traceback.format_exc()))
     return results, failures
