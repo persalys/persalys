@@ -45,7 +45,7 @@ namespace PERSALYS
     // define data model action
     defineAction_ = new QAction(tr("Define the model"), this);
     defineAction_->setStatusTip(tr("Define the data model"));
-    connect(defineAction_, SIGNAL(triggered(bool)), this, SLOT(appendDataFieldModelItem()));
+    connect(defineAction_, &QAction::triggered, this, &DataFieldModelDiagramItem::appendDataFieldModelItem);
 
     // new analyses
     newDataAnalysis_ = createAction("FieldKarhunenLoeveAnalysis", getDataFieldModel());
@@ -53,7 +53,7 @@ namespace PERSALYS
     // remove data model
     removeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Remove"), this);
     removeAction_->setStatusTip(tr("Remove the data model"));
-    connect(removeAction_, SIGNAL(triggered()), this, SLOT(removeDataFieldModel()));
+    connect(removeAction_, &QAction::triggered, this, &DataFieldModelDiagramItem::removeDataFieldModel);
 
     // add actions
     appendAction(defineAction_);

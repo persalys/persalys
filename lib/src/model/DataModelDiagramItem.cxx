@@ -47,12 +47,12 @@ void DataModelDiagramItem::buildActions()
   // define data model action
   defineAction_ = new QAction(tr("Define the model"), this);
   defineAction_->setStatusTip(tr("Define the data model"));
-  connect(defineAction_, SIGNAL(triggered(bool)), this, SLOT(appendDataModelItem()));
+  connect(defineAction_, &QAction::triggered, this, &DataModelDiagramItem::appendDataModelItem);
 
   // duplicate data model action
   duplicateAction_ = new QAction(tr("Duplicate"), this);
   duplicateAction_->setStatusTip(tr("Duplicate the data set"));
-  connect(duplicateAction_, SIGNAL(triggered(bool)), this, SLOT(duplicateDataModel()));
+  connect(duplicateAction_, &QAction::triggered, this, &DataModelDiagramItem::duplicateDataModel);
 
   // new analyses
   newDataAnalysis_ = createAction("DataAnalysis", getDesignOfExperiment());
@@ -65,7 +65,7 @@ void DataModelDiagramItem::buildActions()
   // remove data model
   removeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Remove"), this);
   removeAction_->setStatusTip(tr("Remove the data model"));
-  connect(removeAction_, SIGNAL(triggered()), this, SLOT(removeDesignOfExperiment()));
+  connect(removeAction_, &QAction::triggered, this, &DataModelDiagramItem::removeDesignOfExperiment);
 
   // add actions
   appendAction(defineAction_);

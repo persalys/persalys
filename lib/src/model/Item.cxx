@@ -111,8 +111,8 @@ QVariant Item::data(int role) const
 void Item::appendRow(Item* item)
 {
   item->parentStudyItem_ = this->parentStudyItem_;
-  connect(item, SIGNAL(removeRequested(int)), item, SIGNAL(removeWindowRequested()));
-  connect(item, SIGNAL(removeRequested(int)), this, SLOT(requestRemoveChild(int)));
+  connect(item, &Item::removeRequested, item, &Item::removeWindowRequested);
+  connect(item, &Item::removeRequested, this, &Item::requestRemoveChild);
   QStandardItem::appendRow(item);
 }
 
@@ -120,8 +120,8 @@ void Item::appendRow(Item* item)
 void Item::insertRow(int row, Item* item)
 {
   item->parentStudyItem_ = this->parentStudyItem_;
-  connect(item, SIGNAL(removeRequested(int)), item, SIGNAL(removeWindowRequested()));
-  connect(item, SIGNAL(removeRequested(int)), this, SLOT(requestRemoveChild(int)));
+  connect(item, &Item::removeRequested, item, &Item::removeWindowRequested);
+  connect(item, &Item::removeRequested, this, &Item::requestRemoveChild);
   QStandardItem::insertRow(row, item);
 }
 

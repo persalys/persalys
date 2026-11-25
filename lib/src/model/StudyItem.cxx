@@ -60,7 +60,7 @@ StudyItem::StudyItem(const Study& study)
   study_.addObserver(this);
 
   buildActions();
-  connect(this, SIGNAL(statusChanged()), this, SLOT(updateIcon()));
+  connect(this, &StudyItem::statusChanged, this, &StudyItem::updateIcon);
 }
 
 
@@ -128,19 +128,19 @@ void StudyItem::buildActions()
 
   // export action
   exportAction_ = new QAction(QIcon(":/images/document-export.png"), tr("Export Python"), this);
-  connect(exportAction_, SIGNAL(triggered()), this, SIGNAL(exportRequested()));
+  connect(exportAction_, &QAction::triggered, this, &StudyItem::exportRequested);
 
   // save  action
   saveAction_ = new QAction(QIcon(":/images/document-save.png"), tr("Save"), this);
-  connect(saveAction_, SIGNAL(triggered()), this, SLOT(emitSave()));
+  connect(saveAction_, &QAction::triggered, this, &StudyItem::emitSave);
 
   // save as  action
   saveAsAction_ = new QAction(QIcon(":/images/document-save-as.png"), tr("Save As..."), this);
-  connect(saveAsAction_, SIGNAL(triggered()), this, SLOT(emitSaveAs()));
+  connect(saveAsAction_, &QAction::triggered, this, &StudyItem::emitSaveAs);
 
   // close action
   closeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Close"), this);
-  connect(closeAction_, SIGNAL(triggered()), this, SLOT(emitClose()));
+  connect(closeAction_, &QAction::triggered, this, &StudyItem::emitClose);
 
   // add actions
   appendSeparator(tr("Model"));

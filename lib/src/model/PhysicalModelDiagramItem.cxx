@@ -60,17 +60,17 @@ void PhysicalModelDiagramItem::buildActions()
   // define physical model action
   defineAction_ = new QAction(tr("Define the model"), this);
   defineAction_->setStatusTip(tr("Define the physical model"));
-  connect(defineAction_, SIGNAL(triggered()), this, SLOT(appendPhysicalModelItem()));
+  connect(defineAction_, &QAction::triggered, this, &PhysicalModelDiagramItem::appendPhysicalModelItem);
 
   // duplicate physical model action
   duplicateAction_ = new QAction(tr("Duplicate the model"), this);
   duplicateAction_->setStatusTip(tr("Duplicate the physical model"));
-  connect(duplicateAction_, SIGNAL(triggered()), this, SLOT(duplicatePhysicalModel()));
+  connect(duplicateAction_, &QAction::triggered, this, &PhysicalModelDiagramItem::duplicatePhysicalModel);
 
   // new probabilistic model action
   newProbabilisticModel_ = new QAction(tr("Probabilistic model"), this);
   newProbabilisticModel_->setStatusTip(tr("Create a new probabilistic model"));
-  connect(newProbabilisticModel_, SIGNAL(triggered()), this, SLOT(appendProbabilisticModelItem()));
+  connect(newProbabilisticModel_, &QAction::triggered, this, &PhysicalModelDiagramItem::appendProbabilisticModelItem);
 
   // new analysis actions
   newModelEvaluation_ = createAction("ModelEvaluation", getPhysicalModel());
@@ -88,18 +88,18 @@ void PhysicalModelDiagramItem::buildActions()
     // new limit state action
     newLimitState_ = new QAction(QIcon(":/images/limitstate.png"), tr("Limit state"), this);
     newLimitState_->setStatusTip(tr("Create a new limit state"));
-    connect(newLimitState_, SIGNAL(triggered()), this, SLOT(newLimitState()));
+    connect(newLimitState_, &QAction::triggered, this, &PhysicalModelDiagramItem::newLimitState);
 
     // new observations action
     newObservations_ = new QAction(tr("Observations"), this);
     newObservations_->setStatusTip(tr("Define observations of the model"));
-    connect(newObservations_, SIGNAL(triggered()), this, SLOT(newObservations()));
+    connect(newObservations_, &QAction::triggered, this, &PhysicalModelDiagramItem::newObservations);
   }
 
   // remove physical model action
   removeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Remove"), this);
   removeAction_->setStatusTip(tr("Remove the physical model"));
-  connect(removeAction_, SIGNAL(triggered()), this, SLOT(removePhysicalModel()));
+  connect(removeAction_, &QAction::triggered, this, &PhysicalModelDiagramItem::removePhysicalModel);
 
   // add actions
   appendAction(defineAction_);
@@ -113,7 +113,7 @@ void PhysicalModelDiagramItem::buildActions()
   {
     propertiesAction_ = new QAction(QIcon(":/images/run-build.png"), tr("Properties"), this);
     propertiesAction_->setStatusTip(tr("Physical model properties"));
-    connect(propertiesAction_, SIGNAL(triggered()), this, SLOT(requestOpenProperties()));
+    connect(propertiesAction_, &QAction::triggered, this, &PhysicalModelDiagramItem::requestOpenProperties);
     appendAction(propertiesAction_);
   }
 }
@@ -397,8 +397,8 @@ void PhysicalModelDiagramItem::appendItem(const Analysis& analysis)
     DesignOfExperimentDefinitionItem * newItem = new DesignOfExperimentDefinitionItem(analysis);
 
     // connections
-    connect(newItem, SIGNAL(numberDesignEvaluationChanged(bool)), this, SLOT(requestDesignOfExperimentRemoval(bool)));
-    connect(newItem, SIGNAL(designEvaluationUpdated(bool)), this, SLOT(updateDesignEvaluationCounter(bool)));
+    connect(newItem, &DesignOfExperimentDefinitionItem::numberDesignEvaluationChanged, this, &PhysicalModelDiagramItem::requestDesignOfExperimentRemoval);
+    connect(newItem, &DesignOfExperimentDefinitionItem::designEvaluationUpdated, this, &PhysicalModelDiagramItem::updateDesignEvaluationCounter);
 
     // append item
     // search title, parent item of the new item
@@ -443,7 +443,7 @@ void PhysicalModelDiagramItem::appendItem(const LimitState& limitState)
   LimitStateItem * newItem = new LimitStateItem(limitState);
 
   // connections
-  connect(newItem, SIGNAL(removeRequested(int)), this, SLOT(requestLimitStateRemoval()));
+  connect(newItem, &LimitStateItem::removeRequested, this, &PhysicalModelDiagramItem::requestLimitStateRemoval);
 
   // append item
   Item * titleItem = getTitleItemNamed("Reliability");
@@ -463,7 +463,7 @@ void PhysicalModelDiagramItem::appendItem(const DesignOfExperiment &designOfExp)
   ObservationsItem * newItem = new ObservationsItem(designOfExp);
 
   // connections
-  connect(newItem, SIGNAL(removeRequested(int)), this, SLOT(requestObservationsRemoval()));
+  connect(newItem, &ObservationsItem::removeRequested, this, &PhysicalModelDiagramItem::requestObservationsRemoval);
 
   Item * titleItem = getTitleItemNamed("Calibration");
   titleItem->appendRow(newItem);

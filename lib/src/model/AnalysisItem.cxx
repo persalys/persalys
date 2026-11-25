@@ -78,7 +78,7 @@ void AnalysisItem::buildActions()
   {
     modifyAction_ = new QAction(QIcon(":/images/run-build.png"), tr("Modify"), this);
     modifyAction_->setStatusTip(tr("Modify the analysis"));
-    connect(modifyAction_, SIGNAL(triggered()), this, SLOT(modifyAnalysis()));
+    connect(modifyAction_, &QAction::triggered, this, &AnalysisItem::modifyAnalysis);
 
     appendAction(modifyAction_);
   }
@@ -113,7 +113,7 @@ void AnalysisItem::buildActions()
   else if (analysisType == "FieldMonteCarloAnalysis")
   {
     extractDataAction_ = new QAction(tr("Extract data at nodes"), this);
-    connect(extractDataAction_, SIGNAL(triggered()), this, SLOT(extractData()));
+    connect(extractDataAction_, &QAction::triggered, this, &AnalysisItem::extractData);
     appendAction(extractDataAction_);
     if (!analysis_.hasValidResult())
       extractDataAction_->setEnabled(false);
@@ -130,7 +130,7 @@ void AnalysisItem::buildActions()
   {
     convertAction_ = new QAction(tr("Convert into data model"), this);
     convertAction_->setStatusTip(tr("Add a data model in the study tree"));
-    connect(convertAction_, SIGNAL(triggered()), this, SLOT(appendDataModelItem()));
+    connect(convertAction_, &QAction::triggered, this, &AnalysisItem::appendDataModelItem);
     convertAction_->setEnabled(analysis_.getImplementation()->hasValidResult());
     appendAction(convertAction_);
 
@@ -144,7 +144,7 @@ void AnalysisItem::buildActions()
   removeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Remove"), this);
   removeAction_->setStatusTip(tr("Remove the analysis"));
 
-  connect(removeAction_, SIGNAL(triggered()), this, SLOT(removeAnalysis()));
+  connect(removeAction_, &QAction::triggered, this, &AnalysisItem::removeAnalysis);
 
   appendAction(removeAction_);
 }

@@ -47,7 +47,7 @@ void LimitStateItem::buildActions()
   // remove limit state action
   removeAction_ = new QAction(QIcon(":/images/window-close.png"), tr("Remove"), this);
   removeAction_->setStatusTip(tr("Remove the limit state"));
-  connect(removeAction_, SIGNAL(triggered()), this, SLOT(removeLimitState()));
+  connect(removeAction_, &QAction::triggered, this, &LimitStateItem::removeLimitState);
 
   // add actions
   appendSeparator(tr("Analysis"));
