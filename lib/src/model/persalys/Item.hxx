@@ -70,6 +70,7 @@ signals:
   void saveRequested(QObject* item);
   void saveAsRequested(QObject* item);
   void closeRequested(QObject* item);
+  void autoSaveRequested(QObject* item);
 
 
 protected:

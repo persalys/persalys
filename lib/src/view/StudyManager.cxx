@@ -45,6 +45,7 @@
 #include <QMessageBox>
 #include <QDebug>
 #include <QPointer>
+#include <QSettings>
 
 #include <openturns/OTtestcode.hxx>
 
@@ -339,6 +340,7 @@ void StudyManager::createWindow(Item *item)
   connect(item, &AnalysisItem::exportRequested, this, &StudyManager::exportPythonScript);
   connect(item, &AnalysisItem::saveRequested, this, &StudyManager::save);
   connect(item, &AnalysisItem::saveAsRequested, this, &StudyManager::saveAs);
+  connect(item, &AnalysisItem::autoSaveRequested, this, &StudyManager::autoSave);
   connect(item, &AnalysisItem::closeRequested, this, &StudyManager::close);
 
   // window
@@ -570,6 +572,30 @@ bool StudyManager::save(QObject* obj)
   {
     return saveAs(studyItem);
   }
+}
+
+
+void StudyManager::autoSave(QObject* obj) const
+{
+  // the auto save can be deactivated from the Tools menu
+  if (!QSettings().value("autoSave", true).toBool())
+    return;
+
+  auto * studyItem = qobject_cast<StudyItem*>(obj);
+  if (!studyItem)
+  {
+    qDebug() << "StudyManager::autoSave : item NULL\n";
+    return;
+  }
+
+  // the study must have been saved once: if it has never been saved,
+  // do not open a 'Save as' dialog, skip silently
+  const QFileInfo file(QString::fromUtf8(studyItem->getStudy().getFileName().c_str()));
+  if (!file.exists())
+    return;
+
+  // save the study in its existing file
+  studyItem->save(QDir::toNativeSeparators(file.absoluteFilePath()).toUtf8().data());
 }
 
 

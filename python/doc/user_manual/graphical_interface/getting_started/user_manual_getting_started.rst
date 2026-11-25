@@ -128,6 +128,10 @@ The **Tools** menu allows the user to :
 
 - display/hide the Python console
 - set the default number of processes for Python/Coupling/FMI physical models
+- enable/disable the automatic save with the **Auto save** entry: when enabled
+  (default), the study is automatically saved in its file each time an analysis
+  terminates, provided that the study has already been saved at least once.
+  A study which has never been saved is not automatically saved.
 
 Help Menu
 ~~~~~~~~~

@@ -178,6 +178,10 @@ void StudyItem::update(Observable * /*source*/, const String & message)
   {
     analysisInProgress_ = false;
     emit analysisResultChanged();
+    // request the auto save of the study: the save is actually performed in the
+    // interface thread (StudyManager) after checking that the auto save is enabled
+    // and that the study has already been saved once
+    emit autoSaveRequested(this);
   }
   else if (message == "statusChanged")
   {

@@ -86,6 +86,15 @@ void MenuBar::buildActions(const Actions* actions)
   pythonConsoleDisplayAction_ = new QAction(tr("Python Console"), this);
   pythonConsoleDisplayAction_->setCheckable(true);
   toolsMenu->addAction(pythonConsoleDisplayAction_);
+
+  // auto save action
+  autoSaveAction_ = new QAction(tr("Auto save"), this);
+  autoSaveAction_->setStatusTip(tr("Save the study each time an analysis has terminated. The study must have been saved once."));
+  autoSaveAction_->setCheckable(true);
+  autoSaveAction_->setChecked(QSettings().value("autoSave", true).toBool());
+  connect(autoSaveAction_, SIGNAL(toggled(bool)), this, SLOT(updateAutoSaveStatus(bool)));
+  toolsMenu->addAction(autoSaveAction_);
+
   #if defined(PERSALYS_APPIMAGE) || defined(PERSALYS_NSIS)
   toolsMenu->addSeparator();
   toolsMenu->addAction(actions->installPackageAction());
@@ -113,6 +122,12 @@ void MenuBar::buildActions(const Actions* actions)
 QAction * MenuBar::pythonConsoleDisplayAction() const
 {
   return pythonConsoleDisplayAction_;
+}
+
+
+QAction * MenuBar::autoSaveAction() const
+{
+  return autoSaveAction_;
 }
 
 
@@ -198,6 +213,13 @@ void MenuBar::updateConsoleStatus(const bool visibility)
 {
   QSettings settings;
   settings.setValue("pythonConsoleVisibility", visibility);
+}
+
+
+void MenuBar::updateAutoSaveStatus(const bool checked) const
+{
+  QSettings settings;
+  settings.setValue("autoSave", checked);
 }
 
 }

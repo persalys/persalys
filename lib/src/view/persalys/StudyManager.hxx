@@ -69,6 +69,7 @@ public slots:
   void saveAsCurrent();
   bool save(QObject* item);
   bool saveAs(QObject* item);
+  void autoSave(QObject* item) const;
   void open(const QString& fileName = "");
   bool close(QObject* item);
   bool closeCurrent();
