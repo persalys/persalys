@@ -21,7 +21,9 @@ cmake \
 cd build
 make install
 make tests
-xvfb-run -s "-screen 0 1024x768x24" ctest --output-on-failure --timeout 30 -j8
+# native offscreen tests need the ParaView bag plot plugin, as the launcher provides it at runtime
+PV_PLUGIN_PATH=$(echo /usr/local/lib64/paraview*/plugins/BagPlotViewsAndFilters)
+PV_PLUGIN_PATH="${PV_PLUGIN_PATH}" xvfb-run -s "-screen 0 1024x768x24" ctest --output-on-failure --timeout 30 -j8
 
 cd /tmp
 tar -czf persalys-doc.tar.gz -C /tmp/persalys.AppDir/usr/share/doc/persalys/ html/
