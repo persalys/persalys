@@ -41,7 +41,7 @@ namespace PERSALYS
 class CustomHorizontalScaleDraw: public QwtScaleDraw
 {
 public:
-  CustomHorizontalScaleDraw(const QStringList& labels)
+  explicit CustomHorizontalScaleDraw(const QStringList& labels)
     : labels_(labels)
   {
   }
@@ -67,21 +67,38 @@ public:
   enum HistoType {PDF, CDF, Survival, Other};
 
   /// constructor
-  PlotWidget(const QString &plotTypeName = "", const bool disableZoom = false, QWidget *parent = nullptr);
+  explicit PlotWidget(const QString &plotTypeName = "", const bool disableZoom = false, QWidget *parent = nullptr);
 
   /// plot a curve
-  void plotCurve(QVector<QPointF> points, const QPen pen = QPen(Qt::black, 2),
-                 QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines, QwtSymbol* symbol = 0, QString title = "", bool isStatic = false);
-  void plotCurve(double * x, double * y, int size, const QPen pen = QPen(Qt::black, 2),
-                 QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines, QwtSymbol* symbol = 0, QString title = "");
-  void plotCurve(const OT::Sample & data, const QPen pen = QPen(Qt::black, 2),
-                 QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines, QwtSymbol* symbol = 0, QString title = "");
+  void plotCurve(QVector<QPointF> points,
+                  const QPen pen = QPen(Qt::black, 2),
+                  QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines,
+                  QwtSymbol* symbol = nullptr, QString title = "",
+                  bool isStatic = false
+                );
+  void plotCurve(const double * x,
+                  const double * y,
+                  int size,
+                  const QPen pen = QPen(Qt::black, 2),
+                  QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines,
+                  QwtSymbol* symbol = nullptr,
+                  QString title = ""
+                );
+  void plotCurve(const OT::Sample & data,
+                  const QPen pen = QPen(Qt::black, 2),
+                  QwtPlotCurve::CurveStyle style = QwtPlotCurve::Lines,
+                  QwtSymbol* symbol = nullptr, QString title = ""
+                );
 
   void plotPDFCurve(const OT::Distribution & distribution, const QPen pen = QPen(Qt::black, 2));
   void plotCDFCurve(const OT::Distribution & distribution, const QPen pen = QPen(Qt::black, 2));
   void plotQuantileCurve(const OT::Distribution & distribution, const QPen pen = QPen(Qt::black, 2));
   void plotSurvivalCurve(const OT::Distribution & distribution, const QPen pen = QPen(Qt::black, 2));
-  void plotHistogram(const OT::Sample & sample, const PlotWidget::HistoType graphType = PlotWidget::PDF, int barNumber = 0, const QString &title = "");
+  void plotHistogram(const OT::Sample & sample,
+                      const PlotWidget::HistoType graphType = PlotWidget::PDF,
+                      int barNumber = 0,
+                      const QString &title = ""
+                    );
   void plotScatter(const OT::Sample & input, const OT::Sample & output,
                    QPen pen = QPen(Qt::blue, 4), QString Xtitle = "", QString Ytitle = "");
 
@@ -123,7 +140,6 @@ private:
   void changeXLabelOrientation();
 
 private:
-// TODO  QwtPlotGrid * grid_;
   QString plotTypeName_;
   bool enableContourColorBar_ = true;
   int xLabelOrientation_ = 0; // 0: horizontal, 1: slanting, 2: vertical

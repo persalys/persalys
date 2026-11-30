@@ -65,7 +65,7 @@ namespace PERSALYS
 class PERSALYS_PLOT_API StaticPlotCurveItem : public QwtPlotCurve
 {
 public:
-  StaticPlotCurveItem() {};
+  StaticPlotCurveItem() = default;
   int rtti() const override
   {
     return 1001;
@@ -199,7 +199,12 @@ void PlotWidget::exportPlot()
 }
 
 
-void PlotWidget::plotCurve(QVector<QPointF> points, const QPen pen, QwtPlotCurve::CurveStyle style, QwtSymbol* symbol, QString title, bool isStatic)
+void PlotWidget::plotCurve(QVector<QPointF> points,
+  const QPen pen,
+  QwtPlotCurve::CurveStyle style,
+  QwtSymbol* symbol,
+  QString title,
+  bool isStatic)
 {
   QwtPlotCurve * curve;
   if (isStatic)
@@ -226,9 +231,15 @@ void PlotWidget::plotCurve(QVector<QPointF> points, const QPen pen, QwtPlotCurve
 }
 
 
-void PlotWidget::plotCurve(double * x, double * y, int size, const QPen pen, QwtPlotCurve::CurveStyle style, QwtSymbol* symbol, QString title)
+void PlotWidget::plotCurve(const double * x,
+  const double * y,
+  int size,
+  const QPen pen,
+  QwtPlotCurve::CurveStyle style,
+  QwtSymbol* symbol,
+  QString title)
 {
-  QwtPlotCurve * curve = new QwtPlotCurve;
+  auto * curve = new QwtPlotCurve;
   curve->setSamples(x, y, size);
   curve->setPen(pen);
   curve->setStyle(style);
@@ -248,9 +259,13 @@ void PlotWidget::plotCurve(double * x, double * y, int size, const QPen pen, Qwt
 }
 
 
-void PlotWidget::plotCurve(const Sample & sample, const QPen pen, QwtPlotCurve::CurveStyle style, QwtSymbol* symbol, QString title)
+void PlotWidget::plotCurve(const Sample & sample,
+  const QPen pen,
+  QwtPlotCurve::CurveStyle style,
+  QwtSymbol* symbol,
+  QString title)
 {
-  const int size = sample.getSize();
+  const int size = (int) sample.getSize();
   double * x = new double[size];
   double * y = new double[size];
 
@@ -284,10 +299,10 @@ void PlotWidget::plotScatter(const Sample & input, const Sample & output,
     return;
   }
 
-  double *xData = const_cast<double*>(&(input[0][0]));
-  double *yData = const_cast<double*>(&(output[0][0]));
+  const double *xData = &input[0][0];
+  const double *yData = &output[0][0];
 
-  plotCurve(xData, yData, input.getSize(), pen, QwtPlotCurve::Dots);
+  plotCurve(xData, yData, static_cast<int>(input.getSize()), pen, QwtPlotCurve::Dots);
 
   setAxisTitle(QwtPlot::xBottom, Xtitle);
   setAxisTitle(QwtPlot::yLeft, Ytitle);
@@ -508,7 +523,7 @@ void PlotWidget::plotFronts(const OT::Collection<OT::Sample> & allFronts,
                             const UnsignedInteger idx1, const UnsignedInteger idx2)
 {
 
-  const Description colors(Drawable().BuildRainbowPalette(allFronts.getSize()));
+  const Description colors(Drawable::BuildRainbowPalette(allFronts.getSize()));
   Sample sample;
   Indices indices;
   indices.add(idx1);
@@ -581,8 +596,6 @@ void PlotWidget::clear()
   detachItems();
   enableAxis(QwtPlot::xBottom);
   enableAxis(QwtPlot::yLeft);
-  // TODO initialize grid
-//   grid_ = new QwtPlotGrid;
   resetAxisRanges();
 }
 
@@ -725,17 +738,17 @@ QVector<PlotWidget*> PlotWidget::GetListScatterPlots(const Sample& inS,
 class RasterData : public QwtMatrixRasterData
 {
 public:
-  RasterData(Contour *contour)
+  explicit RasterData(const Contour *contour)
     : QwtMatrixRasterData()
     , dx_(contour->getX()(1, 0) - contour->getX()(0, 0))
     , dy_(contour->getY()(1, 0) - contour->getY()(0, 0))
   {
     setResampleMode(QwtMatrixRasterData::BilinearInterpolation);
 
-    QVector<double> zValues(contour->getData().getSize());
+    QVector<double> zValues(static_cast<int>(contour->getData().getSize()));
     Sample sample(contour->getData());
     std::copy(&sample(0, 0), &sample(contour->getData().getSize() - 1, 0) + 1, zValues.begin());
-    setValueMatrix(zValues, contour->getX().getSize());
+    setValueMatrix(zValues, static_cast<int>(contour->getX().getSize()));
   };
 
 
@@ -759,7 +772,7 @@ private:
 class ColorMap : public QwtLinearColorMap
 {
 public:
-  ColorMap(const QList<double> &levels)
+  explicit ColorMap(const QList<double> &levels)
     : QwtLinearColorMap(Qt::darkBlue, Qt::darkRed)
   {
     const double maxLevel = levels[levels.size() - 1];
