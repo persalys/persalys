@@ -3,16 +3,15 @@
 
 When this function is evaluated, it calls the
 :py:class:`openturns.Function` passed as argument, and caches
-values with CSV files.
+input and output values in a single CSV file.
 
 Parameters
 ----------
 function : :class:`~openturns.Function`
     Delegate function
-input_file : str
-    Input CSV file name
-output_file : str
-    Output CSV file name
+cache_file : str
+    CSV cache file name. Input and output values are stored side by side
+    in this file. An empty name disables the cache.
 
 See also
 --------
@@ -24,7 +23,7 @@ Examples
 >>> import persalys as psl
 >>> f = ot.SymbolicFunction('x', 'x^2')
 >>> inputSample = ot.Sample([[1], [2], [3], [4]])
->>> f = psl.FileMemoizeFunction(f, 'input.csv', 'output.csv')
+>>> f = psl.FileMemoizeFunction(f, 'cache.csv')
 >>> outputSample = f(inputSample)"
 
 // ---------------------------------------------------------------------
@@ -99,32 +98,20 @@ output_sample : 2-d sequence of float
 
 // ---------------------------------------------------------------------
 
-%feature("docstring") PERSALYS::FileMemoizeFunction::getCacheInputFile
-"Cache input file accessor.
+%feature("docstring") PERSALYS::FileMemoizeFunction::getCacheFile
+"Cache file accessor.
 
 Returns
 -------
-input_file : str
-    Cache input file name."
+cache_file : str
+    CSV cache file name."
 
 // ---------------------------------------------------------------------
 
-%feature("docstring") PERSALYS::FileMemoizeFunction::getCacheOutputFile
-"Cache output file accessor.
-
-Returns
--------
-output_file : str
-    Cache output file name."
-
-// ---------------------------------------------------------------------
-
-%feature("docstring") PERSALYS::FileMemoizeFunction::setCacheFiles
-"Cache files accessor.
+%feature("docstring") PERSALYS::FileMemoizeFunction::setCacheFile
+"Cache file accessor.
 
 Parameters
 ----------
-input_file : str
-    Cache input file name.
-output_file : str
-    Cache output file name."
+cache_file : str
+    CSV cache file name. An empty name disables the cache."

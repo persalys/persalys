@@ -43,8 +43,8 @@ FileMemoizeFunction::FileMemoizeFunction ()
 
 
 /* Parameter constructor */
-FileMemoizeFunction::FileMemoizeFunction (const Function & function, const FileName & inputFile, const FileName & outputFile)
-  : FunctionImplementation(new FileMemoizeEvaluation(function.getEvaluation(), inputFile, outputFile),
+FileMemoizeFunction::FileMemoizeFunction (const Function & function, const FileName & cacheFile)
+  : FunctionImplementation(new FileMemoizeEvaluation(function.getEvaluation(), cacheFile),
                            function.getGradient(),
                            function.getHessian())
 {
@@ -130,22 +130,16 @@ Bool FileMemoizeFunction::operator ==(const FileMemoizeFunction & other) const
   return getEvaluation() == other.getEvaluation();
 }
 
-void FileMemoizeFunction::setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile)
+void FileMemoizeFunction::setCacheFile(const OT::FileName & cacheFile)
 {
-  FileMemoizeEvaluation* p_evaluation = dynamic_cast<FileMemoizeEvaluation*>(getEvaluation().getImplementation().get());
-  p_evaluation->setCacheFiles(inputFile, outputFile);
+  auto * p_evaluation = dynamic_cast<FileMemoizeEvaluation*>(getEvaluation().getImplementation().get());
+  p_evaluation->setCacheFile(cacheFile);
 }
 
-OT::FileName FileMemoizeFunction::getCacheInputFile() const
+OT::FileName FileMemoizeFunction::getCacheFile() const
 {
-  FileMemoizeEvaluation* p_evaluation = dynamic_cast<FileMemoizeEvaluation*>(getEvaluation().getImplementation().get());
-  return p_evaluation->getCacheInputFile();
-}
-
-OT::FileName FileMemoizeFunction::getCacheOutputFile() const
-{
-  FileMemoizeEvaluation* p_evaluation = dynamic_cast<FileMemoizeEvaluation*>(getEvaluation().getImplementation().get());
-  return p_evaluation->getCacheOutputFile();
+  const auto * p_evaluation = dynamic_cast<FileMemoizeEvaluation*>(getEvaluation().getImplementation().get());
+  return p_evaluation->getCacheFile();
 }
 
 }

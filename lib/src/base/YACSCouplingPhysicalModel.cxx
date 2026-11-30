@@ -133,7 +133,7 @@ Function YACSCouplingPhysicalModel::generateFunction(const Description & outputN
 {
   YACSEvaluation evaluation(evaluation_);
   evaluation.setOutputVariablesNames(outputNames);
-  return FileMemoizeFunction(evaluation, getCacheInputFile(), getCacheOutputFile());
+  return FileMemoizeFunction(evaluation, cacheFile_);
 }
 
 

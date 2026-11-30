@@ -42,7 +42,7 @@ public:
   FileMemoizeEvaluation();
 
   /** Parameter constructor */
-  FileMemoizeEvaluation(const OT::Evaluation & evaluation, const OT::FileName & inputFile, const OT::FileName & outputFile);
+  FileMemoizeEvaluation(const OT::Evaluation & evaluation, const OT::FileName & cacheFile);
 
   /** Virtual constructor */
   FileMemoizeEvaluation * clone() const override;
@@ -95,10 +95,9 @@ public:
    */
   void clearCache() const;
 
-  /** Cache files accessors */
-  void setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile);
-  OT::FileName getCacheInputFile() const;
-  OT::FileName getCacheOutputFile() const;
+  /** Cache file accessors */
+  void setCacheFile(const OT::FileName & cacheFile);
+  OT::FileName getCacheFile() const;
 
   /** Method save() stores the object through the StorageManager */
   void save(OT::Advocate & adv) const override;
@@ -108,10 +107,14 @@ public:
 
 private:
 
-  OT::FileName inputFile_;
-  OT::FileName outputFile_;
+  OT::Sample importCache() const;
+  void appendCache(const OT::Sample & sample) const;
+  OT::Sample getCacheInput(const OT::Sample & cache) const;
+  OT::Sample getCacheOutput(const OT::Sample & cache) const;
+
+  OT::FileName cacheFile_;
   OT::Bool isCacheEnabled_;
-  mutable OT::UnsignedInteger hits_;
+  mutable OT::UnsignedInteger hits_ = 0;
 
 }; /* class FileMemoizeEvaluation */
 

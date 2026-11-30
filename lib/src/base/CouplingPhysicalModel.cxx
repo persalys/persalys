@@ -24,6 +24,8 @@
 
 #include <openturns/PersistentObjectFactory.hxx>
 
+#include <filesystem>
+
 using namespace OT;
 
 namespace PERSALYS
@@ -33,6 +35,65 @@ CLASSNAMEINIT(CouplingPhysicalModel)
 
 const static Factory<CouplingPhysicalModel> Factory_CouplingPhysicalModel;
 const static Factory<PersistentCollection<CouplingStep> > Factory_PersistentCollectionCouplingStep;
+
+namespace
+{
+
+FileName getAvailableMergedCacheFile(const FileName & inputFile)
+{
+  const std::filesystem::path inputPath(inputFile);
+  const std::filesystem::path parentPath(inputPath.parent_path());
+  const String stem(inputPath.stem().string());
+  const String extension(inputPath.extension().string());
+
+  std::filesystem::path mergedPath(parentPath / (stem + "_merged" + extension));
+  UnsignedInteger index = 1;
+  while (std::filesystem::exists(mergedPath))
+    mergedPath = parentPath / (stem + "_merged_" + std::to_string(index++) + extension);
+  return mergedPath.string();
+}
+
+
+FileName mergeLegacyCacheFiles(const FileName & inputFile,
+                               const FileName & outputFile,
+                               const Description & inputNames,
+                               const Description & outputNames)
+{
+  const FileName mergedFile = getAvailableMergedCacheFile(inputFile);
+  Sample cache;
+  try
+  {
+    Sample inputSample(Sample::ImportFromTextFile(inputFile, ";"));
+    const Sample outputSample(Sample::ImportFromTextFile(outputFile, ";"));
+    if (inputSample.getDimension() != inputNames.getSize())
+      throw InvalidDimensionException(HERE) << "The legacy input cache file " << inputFile
+                                             << " has dimension " << inputSample.getDimension()
+                                             << ", expected " << inputNames.getSize() << ".";
+    if (outputSample.getDimension() != outputNames.getSize())
+      throw InvalidDimensionException(HERE) << "The legacy output cache file " << outputFile
+                                             << " has dimension " << outputSample.getDimension()
+                                             << ", expected " << outputNames.getSize() << ".";
+    if (inputSample.getSize() != outputSample.getSize())
+      throw InvalidDimensionException(HERE) << "The legacy cache files " << inputFile
+                                             << " and " << outputFile
+                                             << " do not contain the same number of points.";
+    inputSample.stack(outputSample);
+    cache = inputSample;
+  }
+  catch (const FileNotFoundException &)
+  {
+    // Recreate an empty cache, as the former implementation did
+    cache = Sample(0, inputNames.getSize() + outputNames.getSize());
+  }
+
+  Description description(inputNames);
+  description.add(outputNames);
+  cache.setDescription(description);
+  cache.exportToCSVFile(mergedFile);
+  return mergedFile;
+}
+
+}
 
 /* Default constructor */
 CouplingPhysicalModel::CouplingPhysicalModel(const OT::String & name,
@@ -544,7 +605,7 @@ void CouplingPhysicalModel::updateCode()
 
 Function CouplingPhysicalModel::generateFunction(const Description & outputNames) const
 {
-  return FileMemoizeFunction(PythonPhysicalModel::generateFunction(outputNames), getCacheInputFile(), getCacheOutputFile());
+  return FileMemoizeFunction(PythonPhysicalModel::generateFunction(outputNames), cacheFile_);
 }
 
 
@@ -614,8 +675,7 @@ String CouplingPhysicalModel::getPythonScript() const
   oss << getStepsMacro();
   oss << getName() + " = persalys." << getClassName() << "('" << getName() << "', inputs, outputs, steps)\n";
   oss << getName() + ".setCleanupWorkDirectory(" << (getCleanupWorkDirectory() ? "True" : "False") << ")\n";
-  oss << getName() + ".setCacheFiles(r'" << getCacheInputFile()
-      << "', r'" << getCacheOutputFile() << "')\n";
+  oss << getName() + ".setCacheFile(r'" << cacheFile_ << "')\n";
   oss << getName() + ".setSSHHostname('" << getSSHHostname() << "')\n";
   oss << PhysicalModelImplementation::getCopulaPythonScript();
 
@@ -645,10 +705,14 @@ Bool CouplingPhysicalModel::getCleanupWorkDirectory() const
   return cleanupWorkDirectory_;
 }
 
-void CouplingPhysicalModel::setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile)
+void CouplingPhysicalModel::setCacheFile(const OT::FileName & cacheFile)
 {
-  cacheInputFile_   = inputFile;
-  cacheOutputFile_  = outputFile;
+  cacheFile_ = cacheFile;
+}
+
+OT::FileName CouplingPhysicalModel::getCacheFile() const
+{
+  return cacheFile_;
 }
 
 void CouplingPhysicalModel::setWorkDir(const OT::FileName & workDir)
@@ -663,24 +727,13 @@ OT::FileName CouplingPhysicalModel::getWorkDir() const
   return workDir_;
 }
 
-OT::FileName CouplingPhysicalModel::getCacheInputFile() const
-{
-  return cacheInputFile_;
-}
-
-OT::FileName CouplingPhysicalModel::getCacheOutputFile() const
-{
-  return cacheOutputFile_;
-}
-
 /* Method save() stores the object through the StorageManager */
 void CouplingPhysicalModel::save(Advocate & adv) const
 {
   PythonPhysicalModel::save(adv);
   adv.saveAttribute("steps_", steps_);
   adv.saveAttribute("cleanupWorkDirectory_", cleanupWorkDirectory_);
-  adv.saveAttribute("cacheInputFile_", cacheInputFile_);
-  adv.saveAttribute("cacheOutputFile_", cacheOutputFile_);
+  adv.saveAttribute("cacheFile_", cacheFile_);
   adv.saveAttribute("workDir_", workDir_);
   adv.saveAttribute("SSHHostname_", SSHHostname_);
   adv.saveAttribute("resourcesCopiedToWorkdir_", resourcesCopiedToWorkdir_);
@@ -693,8 +746,21 @@ void CouplingPhysicalModel::load(Advocate & adv)
   PythonPhysicalModel::load(adv);
   adv.loadAttribute("steps_", steps_);
   adv.loadAttribute("cleanupWorkDirectory_", cleanupWorkDirectory_);
-  adv.loadAttribute("cacheInputFile_", cacheInputFile_);
-  adv.loadAttribute("cacheOutputFile_", cacheOutputFile_);
+  if (adv.hasAttribute("cacheFile_"))
+    adv.loadAttribute("cacheFile_", cacheFile_);
+
+  // Studies saved with separate input and output cache files are converted
+  // once to the single-file format.
+  FileName legacyInputFile;
+  FileName legacyOutputFile;
+  if (adv.hasAttribute("cacheInputFile_"))
+    adv.loadAttribute("cacheInputFile_", legacyInputFile);
+  if (adv.hasAttribute("cacheOutputFile_"))
+    adv.loadAttribute("cacheOutputFile_", legacyOutputFile);
+  if (cacheFile_.empty() && !legacyInputFile.empty() && !legacyOutputFile.empty())
+    cacheFile_ = mergeLegacyCacheFiles(legacyInputFile, legacyOutputFile,
+                                       getInputNames(), getOutputNames());
+
   adv.loadAttribute("workDir_", workDir_);
   if (adv.hasAttribute("SSHHostname_"))
     adv.loadAttribute("SSHHostname_", SSHHostname_);

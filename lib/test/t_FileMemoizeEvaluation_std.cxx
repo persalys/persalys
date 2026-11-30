@@ -91,14 +91,22 @@ int main(int, char *[])
 
   try
   {
-    FileMemoizeEvaluation g2(new SymbolicEvaluation(Description({"x"}), Description({"y"}), Description(1, "x^3")), "input2.csv", "output2.csv");
+    remove("cache2.csv");
+    FileMemoizeEvaluation g2(new SymbolicEvaluation(Description({"x"}), Description({"y"}), Description(1, "x^3")), "cache2.csv");
     Function f2(g2);
     fullprint << "default gradient=" << f2.getUseDefaultGradientImplementation() << std::endl;
-    remove("input3.csv");
-    remove("output3.csv");
+    assert_almost_equal(f2(Point({2.0})), Point({8.0}), 1.0e-12);
+    assert_almost_equal(f2(Point({2.0})), Point({8.0}), 1.0e-12);
+    assert_equal(f2.getEvaluationCallsNumber(), UnsignedInteger(1));
+    assert_equal(g2.getCacheInput().getDimension(), UnsignedInteger(1));
+    assert_equal(g2.getCacheOutput().getDimension(), UnsignedInteger(1));
+    const Sample cache2(Sample::ImportFromTextFile("cache2.csv", ";"));
+    assert_equal(cache2.getDimension(), UnsignedInteger(2));
+    assert_equal(cache2.getSize(), UnsignedInteger(1));
+    remove("cache2.csv");
 
     // test Batch exception
-    const FileMemoizeEvaluation g3(new FooEvaluation, "input3.csv", "output3.csv");
+    const FileMemoizeEvaluation g3(new FooEvaluation, "cache3.csv");
     const Function f3(g3);
     Sample X(Normal(2).getSample(8) + Point({0.0, 10.0}));
     X.add(Normal(2).getSample(2) + Point({0.0, -10.0}));
@@ -122,8 +130,7 @@ int main(int, char *[])
       std::cout << "f(X_ok)=" << f3(X.select(exc.getSucceededIndices())) << std::endl;
       std::cout << "what=" << exc.what() << std::endl;
     }
-    remove("input3.csv");
-    remove("output3.csv");
+    remove("cache3.csv");
   }
   catch (const TestFailed & ex)
   {

@@ -38,18 +38,15 @@ static const Factory<FileMemoizeEvaluation> Factory_FileMemoizeEvaluation;
 FileMemoizeEvaluation::FileMemoizeEvaluation()
   : EvaluationProxy()
   , isCacheEnabled_(true)
-  , hits_(0)
 {
 
 }
 
 /* Parameter constructor */
-FileMemoizeEvaluation::FileMemoizeEvaluation(const Evaluation & evaluation, const FileName & inputFile, const FileName & outputFile)
+FileMemoizeEvaluation::FileMemoizeEvaluation(const Evaluation & evaluation, const FileName & cacheFile)
   : EvaluationProxy(evaluation)
-  , inputFile_(inputFile)
-  , outputFile_(outputFile)
-  , isCacheEnabled_(!inputFile_.empty() && !outputFile_.empty())
-  , hits_(0)
+  , cacheFile_(cacheFile)
+  , isCacheEnabled_(!cacheFile_.empty())
 {
   setEvaluation(evaluation);
 }
@@ -63,24 +60,21 @@ FileMemoizeEvaluation * FileMemoizeEvaluation::clone() const
 /** Function implementation accessors */
 void FileMemoizeEvaluation::setEvaluation(const Evaluation & evaluation)
 {
-  if (!inputFile_.empty() && !outputFile_.empty())
+  evaluation_ = evaluation;
+  if (!cacheFile_.empty())
   {
     try
     {
-      Sample inSample(Sample::ImportFromTextFile(inputFile_, ";"));
-      if (inSample.getDimension() != evaluation.getInputDimension())
-        throw InvalidDimensionException(HERE) << "Input dimension has changed. Try clearing cache.";
-      Sample outSample(Sample::ImportFromTextFile(outputFile_, ";"));
-      if (outSample.getDimension() != evaluation.getOutputDimension())
-        throw InvalidDimensionException(HERE) << "Output dimension has changed. Try clearing cache.";
+      const Sample cache(Sample::ImportFromTextFile(cacheFile_, ";"));
+      if (cache.getDimension() != evaluation.getInputDimension() + evaluation.getOutputDimension())
+        throw InvalidDimensionException(HERE) << "Cache dimension has changed. Try clearing cache.";
     }
     catch (const FileNotFoundException &)
     {
-      // one of the files do not exist: write empty files
+      // the file does not exist: write an empty file
       clearCache();
     }
   }
-  evaluation_ = evaluation;
 
   // disable when the inner evaluation is a FileMemoizeEvaluation too
   FileMemoizeEvaluation * p_FileMemoizeEvaluation = dynamic_cast<FileMemoizeEvaluation*>(evaluation.getImplementation().get());
@@ -91,32 +85,23 @@ void FileMemoizeEvaluation::setEvaluation(const Evaluation & evaluation)
 }
 
 
-void FileMemoizeEvaluation::setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile)
+void FileMemoizeEvaluation::setCacheFile(const OT::FileName & cacheFile)
 {
-  if (inputFile.empty() || outputFile.empty())
+  cacheFile_ = cacheFile;
+  isCacheEnabled_ = !cacheFile_.empty();
+  if (!isCacheEnabled_)
+    return;
+
+  try
   {
-    isCacheEnabled_ = false;
-    inputFile_ = "";
-    outputFile_ = "";
+    const Sample cache(Sample::ImportFromTextFile(cacheFile_, ";"));
+    if (cache.getDimension() != evaluation_.getInputDimension() + evaluation_.getOutputDimension())
+      throw InvalidDimensionException(HERE) << "Cache dimension has changed. Try clearing cache.";
   }
-  else
+  catch (const FileNotFoundException &)
   {
-    try
-    {
-      Sample inSample(Sample::ImportFromTextFile(inputFile, ";"));
-      if (inSample.getDimension() != evaluation_.getInputDimension())
-        throw InvalidDimensionException(HERE) << "Input dimension has changed. Try clearing cache.";
-      Sample outSample(Sample::ImportFromTextFile(outputFile, ";"));
-      if (outSample.getDimension() != evaluation_.getOutputDimension())
-        throw InvalidDimensionException(HERE) << "Output dimension has changed. Try clearing cache.";
-    }
-    catch (const FileNotFoundException &)
-    {
-      // one of the files do not exist: write empty files
-      clearCache();
-    }
-    inputFile_ = inputFile;
-    outputFile_ = outputFile;
+    // the file does not exist: write an empty file
+    clearCache();
   }
 }
 
@@ -136,8 +121,9 @@ Sample FileMemoizeEvaluation::operator() (const Sample & inSample) const
   if (isCacheEnabled_)
   {
     // read content of cache
-    Sample inputCache(Sample::ImportFromTextFile(inputFile_, ";"));
-    Sample outputCache(Sample::ImportFromTextFile(outputFile_, ";"));
+    const Sample cache(importCache());
+    const Sample inputCache(getCacheInput(cache));
+    const Sample outputCache(getCacheOutput(cache));
     typedef PersistentCollection<Scalar>               CacheKeyType;
     typedef PersistentCollection<Scalar>               CacheValueType;
     typedef Cache<CacheKeyType, CacheValueType>        CacheType;
@@ -255,71 +241,96 @@ UnsignedInteger FileMemoizeEvaluation::getCacheHits() const
   return hits_;
 }
 
+Sample FileMemoizeEvaluation::importCache() const
+{
+  return Sample::ImportFromTextFile(cacheFile_, ";");
+}
+
+
+Sample FileMemoizeEvaluation::getCacheInput(const Sample & cache) const
+{
+  const UnsignedInteger inputDimension = getInputDimension();
+  if (cache.getDimension() != inputDimension + getOutputDimension())
+    throw InvalidDimensionException(HERE) << "Cache dimension has changed. Try clearing cache.";
+
+  Indices indices(inputDimension);
+  indices.fill();
+  return cache.getMarginal(indices);
+}
+
+
+Sample FileMemoizeEvaluation::getCacheOutput(const Sample & cache) const
+{
+  const UnsignedInteger inputDimension = getInputDimension();
+  const UnsignedInteger outputDimension = getOutputDimension();
+  if (cache.getDimension() != inputDimension + outputDimension)
+    throw InvalidDimensionException(HERE) << "Cache dimension has changed. Try clearing cache.";
+
+  Indices indices(outputDimension);
+  for (UnsignedInteger i = 0; i < outputDimension; ++ i)
+    indices[i] = inputDimension + i;
+  return cache.getMarginal(indices);
+}
+
+
+void FileMemoizeEvaluation::appendCache(const Sample & sample) const
+{
+  const UnsignedInteger dimension = sample.getDimension();
+  const String csvSeparator(";");
+  std::ofstream csvFile(cacheFile_.c_str(), std::ios_base::app);
+  if (csvFile.fail())
+    throw FileOpenException(HERE) << "Could not open file " << cacheFile_;
+  csvFile.imbue(std::locale("C"));
+  csvFile.precision(16);
+  csvFile << std::scientific;
+  for (UnsignedInteger i = 0; i < sample.getSize(); ++ i)
+  {
+    if (dimension > 0)
+      csvFile << sample(i, 0);
+    for (UnsignedInteger j = 1; j < dimension; ++ j)
+      csvFile << csvSeparator << sample(i, j);
+    csvFile << "\n";
+  }
+  csvFile.close();
+}
+
+
 void FileMemoizeEvaluation::addCacheContent(const Sample& inSample, const Sample& outSample) const
 {
-  const UnsignedInteger inDim = inSample.getDimension();
-  const UnsignedInteger outDim = getOutputDimension();
-  const UnsignedInteger size = inSample.getSize();
+  const UnsignedInteger inputDimension = getInputDimension();
+  const UnsignedInteger outputDimension = getOutputDimension();
+  if (inSample.getSize() != outSample.getSize())
+    throw InvalidDimensionException(HERE) << "The input and output samples do not contain the same number of points.";
+  if (inSample.getDimension() != inputDimension)
+    throw InvalidDimensionException(HERE) << "The input sample dimension is different from the evaluation input dimension.";
+  if (outSample.getDimension() != outputDimension)
+    throw InvalidDimensionException(HERE) << "The output sample dimension is different from the evaluation output dimension.";
 
-  // append input points
-  const String csvSeparator(";");
-  std::ofstream csvFile(inputFile_.c_str(), std::ios_base::app);
-  if (csvFile.fail())
-    throw FileOpenException(HERE) << "Could not open file " << inputFile_;
-  csvFile.imbue(std::locale("C"));
-  csvFile.precision(16);
-  csvFile << std::scientific;
-  for (UnsignedInteger i = 0; i < size; ++ i)
-  {
-    csvFile << inSample(i, 0);
-    for(UnsignedInteger j = 1; j < inDim; ++ j)
-    {
-      csvFile << csvSeparator << inSample(i, j);
-    } // j
-    csvFile << "\n";
-  }
-  csvFile.close();
-
-  // append output point
-  csvFile.open(outputFile_.c_str(), std::ios_base::app);
-  if (csvFile.fail())
-    throw FileOpenException(HERE) << "Could not open file " << outputFile_;
-  csvFile.imbue(std::locale("C"));
-  csvFile.precision(16);
-  csvFile << std::scientific;
-  for (UnsignedInteger i = 0; i < size; ++ i)
-  {
-    csvFile << outSample(i, 0);
-    for(UnsignedInteger j = 1; j < outDim; ++ j)
-    {
-      csvFile << csvSeparator << outSample(i, j);
-    } // j
-    csvFile << "\n";
-  }
-  csvFile.close();
+  Sample cache(inSample);
+  cache.stack(outSample);
+  appendCache(cache);
 }
 
 Sample FileMemoizeEvaluation::getCacheInput() const
 {
-  return Sample::ImportFromTextFile(inputFile_, ";");
+  return getCacheInput(importCache());
 }
 
 Sample FileMemoizeEvaluation::getCacheOutput() const
 {
-  return Sample::ImportFromTextFile(outputFile_, ";");
+  return getCacheOutput(importCache());
 }
 
 void FileMemoizeEvaluation::clearCache() const
 {
   if (isCacheEnabled_)
   {
-    Sample input(0, evaluation_.getInputDimension());
-    input.setDescription(getInputDescription());
-    input.exportToCSVFile(inputFile_);
-
-    Sample output(0, evaluation_.getOutputDimension());
-    output.setDescription(getOutputDescription());
-    output.exportToCSVFile(outputFile_);
+    Sample cache(0, evaluation_.getInputDimension() + evaluation_.getOutputDimension());
+    Description description(getInputDescription());
+    for (const String & name : getOutputDescription())
+      description.add(name);
+    cache.setDescription(description);
+    cache.exportToCSVFile(cacheFile_);
   }
   hits_ = 0;
 }
@@ -346,14 +357,9 @@ String FileMemoizeEvaluation::__str__(const String & offset) const
   return OSS(false) << evaluation_.getImplementation()->__str__(offset);
 }
 
-OT::FileName FileMemoizeEvaluation::getCacheInputFile() const
+OT::FileName FileMemoizeEvaluation::getCacheFile() const
 {
-  return inputFile_;
-}
-
-OT::FileName FileMemoizeEvaluation::getCacheOutputFile() const
-{
-  return outputFile_;
+  return cacheFile_;
 }
 
 
@@ -361,8 +367,7 @@ OT::FileName FileMemoizeEvaluation::getCacheOutputFile() const
 void FileMemoizeEvaluation::save(Advocate & adv) const
 {
   EvaluationProxy::save(adv);
-  adv.saveAttribute("inputFile_", inputFile_);
-  adv.saveAttribute("outputFile_", outputFile_);
+  adv.saveAttribute("cacheFile_", cacheFile_);
   adv.saveAttribute("isCacheEnabled_", isCacheEnabled_);
 }
 
@@ -370,8 +375,7 @@ void FileMemoizeEvaluation::save(Advocate & adv) const
 void FileMemoizeEvaluation::load(Advocate & adv)
 {
   EvaluationProxy::load(adv);
-  adv.loadAttribute("inputFile_", inputFile_);
-  adv.loadAttribute("outputFile_", outputFile_);
+  adv.loadAttribute("cacheFile_", cacheFile_);
   adv.loadAttribute("isCacheEnabled_", isCacheEnabled_);
 }
 
