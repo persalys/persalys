@@ -332,7 +332,10 @@ A coupling model can be executed on a UNIX remote host using the ``Run via SSH``
 Then the name of the remote host must be specified in the corresponding text field.
 You must be able to connect to the host without password prompt (using ssh keys for example).
 
-In the advanced parameters, you can set cache input and output files and specify a path for the working directory.
+In the advanced parameters, you can set a single cache file and specify a path for the working directory.
+The cache file stores each input point next to its corresponding output values.
+When a study created with a previous version using separate input and output cache files is opened,
+the two files are merged into a new file named after the input cache file with a ``_merged`` suffix.
 You can also choose to keep the working directory, meaning it wont be deleted after each evaluation.
 If the model is set to run on a remote host, the working directory refers to the remote working directory.
 

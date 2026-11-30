@@ -72,7 +72,7 @@ steps.append(step0)
 couplingModel = persalys.CouplingPhysicalModel("couplingModel", inputs, outputs, steps)
 couplingModel.setParallel(False)
 couplingModel.setCleanupWorkDirectory(True)
-couplingModel.setCacheFiles("", "")
+couplingModel.setCacheFile("")
 myStudy.add(couplingModel)
 filename = "data_da.csv"
 cDist = ot.JointDistribution(

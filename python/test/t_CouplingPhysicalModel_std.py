@@ -288,7 +288,8 @@ step = persalys.CouplingStep(
 model = persalys.CouplingPhysicalModel("csvcache", [step])
 model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
-model.setCacheFiles("in.csv", "out.csv")
+model.setCacheFile("cache.csv")
+assert model.getCacheFile() == "cache.csv"
 
 # single evaluation
 x = [1.0, 2.0, 3.0]
@@ -299,12 +300,13 @@ print(y)
 print("n calls=", f.getEvaluationCallsNumber())
 
 ott.assert_almost_equal(y, [6.0, 7.0])
+cacheSample = ot.Sample.ImportFromTextFile("cache.csv", ";")
+assert cacheSample.getDimension() == model.getInputDimension() + model.getOutputDimension()
 
 # cleanup
 os.remove("input.txt.in")
 os.remove("program.py")
-os.remove("in.csv")
-os.remove("out.csv")
+os.remove("cache.csv")
 
 # testcase with several steps
 

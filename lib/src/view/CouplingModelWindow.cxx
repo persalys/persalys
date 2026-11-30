@@ -164,58 +164,49 @@ CouplingModelWindow::CouplingModelWindow(PhysicalModelItem *item, QWidget *paren
   QGridLayout * advancedGroupBoxLayout = new QGridLayout(advancedGroupBox);
   tabLayout->addWidget(advancedGroupBox, 2, 0, 1, 2);
 
-  advancedGroupBoxLayout->addWidget(new QLabel(tr("Cache input file")), 0, 0);
-  advancedGroupBoxLayout->addWidget(new QLabel(tr("Cache output file")), 1, 0);
-
-  FilePathWidget * filePath = new FilePathWidget(QString::fromUtf8(model_->getCacheInputFile().c_str()));
-  advancedGroupBoxLayout->addWidget(filePath, 0, 1);
+  int row = 0;
+  advancedGroupBoxLayout->addWidget(new QLabel(tr("Cache file")), row, 0);
+  FilePathWidget * filePath = new FilePathWidget(QString::fromUtf8(model_->getCacheFile().c_str()));
+  filePath->setObjectName("cacheFileWidget");
+  advancedGroupBoxLayout->addWidget(filePath, row, 1);
   connect(filePath, &FilePathWidget::pathChanged, [ = ](const QString & text)
   {
     model_->blockNotification("PhysicalModelDefinitionItem");
-    model_->setCacheFiles(text.toUtf8().constData(), model_->getCacheOutputFile());
+    model_->setCacheFile(text.toUtf8().constData());
     model_->blockNotification();
   });
-
-  filePath = new FilePathWidget(QString::fromUtf8(model_->getCacheOutputFile().c_str()));
-  advancedGroupBoxLayout->addWidget(filePath, 1, 1);
-  connect(filePath, &FilePathWidget::pathChanged, [ = ](const QString & text)
-  {
-    model_->blockNotification("PhysicalModelDefinitionItem");
-    model_->setCacheFiles(model_->getCacheInputFile(), text.toUtf8().constData());
-    model_->blockNotification();
-  });
+  ++row;
 
   QPushButton * clearButton = new QPushButton(tr("Clear cache"));
-  advancedGroupBoxLayout->addWidget(clearButton, 2, 1, Qt::AlignRight);
+  advancedGroupBoxLayout->addWidget(clearButton, row, 1, Qt::AlignRight);
+  ++row;
   connect(clearButton, &QPushButton::clicked, [ = ]()
   {
-    if (!model_->getCacheInputFile().empty())
+    if (!model_->getCacheFile().empty())
     {
-      Sample input(0, model_->getInputDimension());
-      input.setDescription(model_->getInputNames());
-      input.exportToCSVFile(model_->getCacheInputFile());
-    }
-    if (!model_->getCacheOutputFile().empty())
-    {
-      Sample output(0, model_->getOutputDimension());
-      output.setDescription(model_->getOutputNames());
-      output.exportToCSVFile(model_->getCacheOutputFile());
+      Sample cache(0, model_->getInputDimension() + model_->getOutputDimension());
+      Description description(model_->getInputNames());
+      description.add(model_->getOutputNames());
+      cache.setDescription(description);
+      cache.exportToCSVFile(model_->getCacheFile());
     }
   });
 
-  advancedGroupBoxLayout->addWidget(new QLabel(tr("Working directory")), 3, 0);
+  advancedGroupBoxLayout->addWidget(new QLabel(tr("Working directory")), row, 0);
   filePath = new FilePathWidget(QString::fromUtf8(model_->getWorkDir().c_str()), QFileDialog::Directory);
-  advancedGroupBoxLayout->addWidget(filePath, 3, 1);
+  filePath->setObjectName("workDirWidget");
+  advancedGroupBoxLayout->addWidget(filePath, row, 1);
   connect(filePath, &FilePathWidget::pathChanged, [ = ](const QString & text)
   {
     model_->blockNotification("PhysicalModelDefinitionItem");
     model_->setWorkDir(text.toUtf8().constData());
     model_->blockNotification();
   });
+  ++row;
 
   QCheckBox * keepCheckBox = new QCheckBox(tr("Keep working directory"));
   keepCheckBox->setChecked(!model_->getCleanupWorkDirectory());
-  advancedGroupBoxLayout->addWidget(keepCheckBox, 4, 0);
+  advancedGroupBoxLayout->addWidget(keepCheckBox, row, 0);
   connect(keepCheckBox, &QCheckBox::toggled, [ = ](bool toggled)
   {
     model_->blockNotification("PhysicalModelDefinitionItem");

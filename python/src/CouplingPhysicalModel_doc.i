@@ -91,35 +91,27 @@ cleanup_work_dir : bool
 
 // ---------------------------------------------------------------------
 
-%feature("docstring") PERSALYS::CouplingPhysicalModel::getCacheInputFile
-"Cache input file accessor.
+%feature("docstring") PERSALYS::CouplingPhysicalModel::getCacheFile
+"Cache file accessor.
+
+The cache stores both input and output values in a single CSV file.
 
 Returns
 -------
-input_file : str
-    Cache input file name."
+cache_file : str
+    Cache file name."
 
 // ---------------------------------------------------------------------
 
-%feature("docstring") PERSALYS::CouplingPhysicalModel::getCacheOutputFile
-"Cache output file accessor.
+%feature("docstring") PERSALYS::CouplingPhysicalModel::setCacheFile
+"Cache file accessor.
 
-Returns
--------
-output_file : str
-    Cache output file name."
-
-// ---------------------------------------------------------------------
-
-%feature("docstring") PERSALYS::CouplingPhysicalModel::setCacheFiles
-"Cache files accessor.
+The cache stores both input and output values in a single CSV file.
 
 Parameters
 ----------
-input_file : str
-    Cache input file name.
-output_file : str
-    Cache output file name."
+cache_file : str
+    Cache file name. An empty name disables the cache."
 
 // ---------------------------------------------------------------------
 

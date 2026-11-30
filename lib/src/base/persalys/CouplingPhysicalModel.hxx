@@ -64,10 +64,9 @@ public:
   void setWorkDir(const OT::FileName & workDir);
   OT::FileName getWorkDir() const;
 
-  /** Cache files accessors */
-  void setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile);
-  OT::FileName getCacheInputFile() const;
-  OT::FileName getCacheOutputFile() const;
+  /** Cache file accessors */
+  void setCacheFile(const OT::FileName & cacheFile);
+  OT::FileName getCacheFile() const;
 
   OT::String __repr__() const override;
 
@@ -97,8 +96,7 @@ protected:
   OT::String SSHHostname_;
   OT::PersistentCollection<CouplingStep> steps_;
   OT::Bool cleanupWorkDirectory_ = true;
-  OT::FileName cacheInputFile_;
-  OT::FileName cacheOutputFile_;
+  OT::FileName cacheFile_;
   OT::FileName workDir_;
 
   // when resources are copied to a distant work dir and cannot be resolved in the local FS

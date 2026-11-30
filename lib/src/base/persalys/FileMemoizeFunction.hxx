@@ -43,8 +43,8 @@ public:
   /** Default constructor */
   FileMemoizeFunction();
 
-  /** Constructor with parameters */
-  FileMemoizeFunction(const OT::Function & function, const OT::FileName & inputFile, const OT::FileName & outputFile);
+  /** Constructor with a cache file */
+  FileMemoizeFunction(const OT::Function & function, const OT::FileName & cacheFile);
 
   /** Virtual copy constructor */
   FileMemoizeFunction * clone() const override;
@@ -99,9 +99,9 @@ public:
    */
   void clearCache() const;
 
-  void setCacheFiles(const OT::FileName & inputFile, const OT::FileName & outputFile);
-  OT::FileName getCacheInputFile() const;
-  OT::FileName getCacheOutputFile() const;
+  /** Cache file accessors */
+  void setCacheFile(const OT::FileName & cacheFile);
+  OT::FileName getCacheFile() const;
 }; /* class FileMemoizeFunction */
 
 
