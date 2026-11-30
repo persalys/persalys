@@ -260,8 +260,8 @@ void SobolAnalysis::launch()
   // in the cache but not already present in the history.
   Sample recoveredInputSample(0, function.getInputDimension());
   Sample recoveredOutputSample(0, function.getOutputDimension());
-  const Sample cacheInput(function.getCacheInput());
-  const Sample cacheOutput(function.getCacheOutput());
+  const Sample cacheInput(function.getInputCache());
+  const Sample cacheOutput(function.getOutputCache());
   const Sample historyInput(function.getInputHistory());
   if (cacheInput.getSize() > historyInput.getSize())
   {
