@@ -24,6 +24,7 @@
 #include "persalys/Actions.hxx"
 
 #include <QMenuBar>
+#include <array>
 
 namespace PERSALYS
 {
@@ -33,8 +34,9 @@ class PERSALYS_VIEW_API MenuBar : public QMenuBar
 
 public:
   enum { NbMaxRecentFiles = 5 };
-  MenuBar(const Actions* actions);
+  explicit MenuBar(const Actions* actions);
   QAction * pythonConsoleDisplayAction() const;
+  QAction * autoSaveAction() const;
   QAction * settingsDisplayAction() const;
 
 protected:
@@ -48,16 +50,18 @@ public slots:
   void openUserManual();
   void openAboutDialog();
   void updateConsoleStatus(const bool visibility);
+  void updateAutoSaveStatus(const bool checked) const;
 signals:
   void openStudy(QString);
   void showHidePythonConsole(bool);
   void pythonConsoleVisibilityChanged(bool);
 
 private:
-  QMenu * recentFilesMenu_ = nullptr;
-  QAction * recentFileActions_[NbMaxRecentFiles] = {};
+  QMenu   * recentFilesMenu_            = nullptr;
   QAction * pythonConsoleDisplayAction_ = nullptr;
-  QAction * settingsDisplayAction_ = nullptr;
+  QAction * autoSaveAction_             = nullptr;
+  QAction * settingsDisplayAction_      = nullptr;
+  std::array<QAction *, NbMaxRecentFiles> recentFileActions_;
 };
 }
 #endif
