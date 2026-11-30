@@ -231,7 +231,7 @@ Sample YACSEvaluation::operator() (const Sample & inS) const
     if (nokIdx.getSize())
     {
       throw BatchFailedException(HERE, nokIdx, errorDesc,
-                                 nokIdx.complement(sampleSize), result.select(nokIdx.complement(sampleSize)))
+                                 nokIdx.complement(sampleSize), inS, result.select(nokIdx.complement(sampleSize)))
         << (nokIdx.getSize() == 1 ? errorDesc[0] : "operator(Sample) partial fail");
     }
   }

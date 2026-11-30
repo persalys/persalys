@@ -6,6 +6,8 @@ from persalys import _script_evaluation
 
 CODE = r'''
 def _exec(x, y):
+    import time
+    time.sleep(0.05)
     return x * y, x + y
 '''
 SINGLE_OUTPUT_CODE = r'''
