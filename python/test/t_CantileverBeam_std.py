@@ -58,6 +58,7 @@ myStudy.add(aDesign)
 aDesign.run()
 
 # Taylor Expansion ##
+ot.ResourceMap.SetAsBool("Distribution-UseCovarianceAdaptiveAlgorithm", False)
 taylorExpansionsMoments = persalys.TaylorExpansionMomentsAnalysis(
     "myTaylorExpansionMoments", model
 )
