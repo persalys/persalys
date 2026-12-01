@@ -50,6 +50,10 @@ To run it::
 
     ./build/persalys.sh
 
+Run tests::
+
+    cmake --build build --target tests
+    ctest --test-dir build
 
 Translation
 -----------
