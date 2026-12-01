@@ -23,6 +23,8 @@
 #include "persalys/ModelEvaluation.hxx"
 #include "persalys/StudyTreeViewModel.hxx"
 
+#include <QApplication>
+
 using namespace OT;
 
 namespace PERSALYS
@@ -129,6 +131,8 @@ void GradientTableModel::evaluateGradient()
     return;
   }
 
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+
   ModelEvaluation eval("anEval", physicalModel_);
   try
   {
@@ -143,6 +147,7 @@ void GradientTableModel::evaluateGradient()
   {
     errorMessage_ = QString(eval.getErrorMessage().c_str());
     evalTime_ = 0.;
+    QApplication::restoreOverrideCursor();
     emit errorMessageChanged(errorMessage_);
     return;
   }
@@ -158,10 +163,12 @@ void GradientTableModel::evaluateGradient()
   {
     errorMessage_ = tr("Not possible to evaluate the gradient: %1").arg(ex.what());
     evalTime_ = 0.;
+    QApplication::restoreOverrideCursor();
     emit errorMessageChanged(errorMessage_);
     gradient_ = Matrix();
     return;
   }
+  QApplication::restoreOverrideCursor();
 }
 
 }
