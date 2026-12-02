@@ -295,6 +295,8 @@ void FMIPhysicalModelWindow::evaluateOutputs()
     return;
   }
 
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+
   // evaluate
   ModelEvaluation eval("anEval", physicalModel_);
   try
@@ -314,12 +316,14 @@ void FMIPhysicalModelWindow::evaluateOutputs()
   {
     errorWidget_->setFramelessErrorMessage(eval.getErrorMessage().c_str());
     physicalModel_.setEvalTime(0);
+    QApplication::restoreOverrideCursor();
     return;
   }
   if (!outputSample.getSize())
   {
     errorWidget_->setFramelessErrorMessage(tr("Not possible to evaluate the outputs"));
     physicalModel_.setEvalTime(0);
+    QApplication::restoreOverrideCursor();
     return;
   }
 
@@ -328,6 +332,7 @@ void FMIPhysicalModelWindow::evaluateOutputs()
   {
     physicalModel_.setOutputValue(outputSample.getDescription()[i], outputSample(0, i));
   }
+  QApplication::restoreOverrideCursor();
   errorWidget_->reset();
 }
 

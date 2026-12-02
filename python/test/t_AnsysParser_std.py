@@ -16,7 +16,7 @@ pathHere = os.path.dirname(os.path.abspath(__file__))
 pathResources = os.path.join(pathHere, "ansysConnector")
 modelFile = os.path.join(pathResources, "BEAM.wbpj")
 ansysExec = dict_exe[key_platform][0]
-templateFile = "input.txt.in"
+templateFile = "ansys_input.txt.in"
 
 step = persalys.CouplingStep()
 model = persalys.CouplingPhysicalModel("A", [step])
