@@ -39,14 +39,11 @@ analysis = persalys.FunctionalChaosAnalysis("chaos_0", aDoe)
 analysis.setChaosDegree(4)
 analysis.setSparseChaos(True)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
 chaosResult = analysis.getResult()
 sobolResult = chaosResult.getSobolResult()
-# print("result=", chaosResult)
-# print("functionalChaosResult", chaosResult.getFunctionalChaosResult())
 
 # Comparaison
 mean_ref = [-0.0114672, 0.488533]
@@ -80,14 +77,11 @@ analysis2.setKFoldValidationNumberOfFolds(4)
 analysis2.setKFoldValidationSeed(2)
 analysis2.setInterestVariables(["y1"])
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
 chaosResult2 = analysis2.getResult()
 sobolResult2 = chaosResult2.getSobolResult()
-print("result=", chaosResult2)
-print("functionalChaosResult", chaosResult2.getFunctionalChaosResult())
 
 ott.assert_almost_equal(chaosResult2.getAnalyticalValidation().getQ2(), [0.609145])
 ott.assert_almost_equal(chaosResult2.getTestSampleValidation().getQ2(), [0.595006])
@@ -103,5 +97,4 @@ assert model.getCopula() == ot.BlockIndependentCopula([ot.NormalCopula(ot.Correl
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

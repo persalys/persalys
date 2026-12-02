@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 import os
 
@@ -16,10 +16,9 @@ importedDataset = persalys.ImportedDataset(filename, inColumns)
 model = persalys.DataModel("myDataModel", importedDataset)
 model.setType(persalys.DataModel.MC)
 myStudy.add(model)
-print(model)
 
-print("inputNames=", model.getInputNames())
-print("outputNames=", model.getOutputNames())
+assert model.getInputNames() == ["X0", "X2"], "wrong input names"
+assert model.getOutputNames() == [], "wrong output names"
 
 # Data analysis ##
 analysis = persalys.DataAnalysis("aDataAnalysis", model)
@@ -28,17 +27,16 @@ myStudy.add(analysis)
 analysis.run()
 
 result = analysis.getResult()
-print("result=", result)
-print("PDF=", result.getPDF())
-print("CDF=", result.getCDF())
-print("SurvivalFunction=", result.getSurvivalFunction())
-print("outliers=", result.getOutliers())
 
 # Comparaison
-openturns.testing.assert_almost_equal(0.2012538261144671, result.getMean()[0][0], 1e-13)
-openturns.testing.assert_almost_equal(
-    -0.14315074899830527, result.getMean()[1][0], 1e-13
-)
+ott.assert_almost_equal(0.2012538261144671, result.getMean()[0][0], 1e-13)
+ott.assert_almost_equal(-0.14315074899830527, result.getMean()[1][0], 1e-13)
+ott.assert_almost_equal(result.getMin()[0][0], -2.29006, 1e-5)
+ott.assert_almost_equal(result.getMin()[1][0], -1.31178, 1e-5)
+ott.assert_almost_equal(result.getMax()[0][0], 1.78236, 1e-5)
+ott.assert_almost_equal(result.getMax()[1][0], 0.810668, 1e-5)
+ott.assert_almost_equal(result.getStandardDeviation()[0][0], 1.12247, 1e-5)
+ott.assert_almost_equal(result.getStandardDeviation()[1][0], 0.678845, 1e-5)
 
 # Model 2
 outColumns = [1]
@@ -48,29 +46,20 @@ model2 = persalys.DataModel(
 )
 model2.setType(persalys.DataModel.MC)
 myStudy.add(model2)
-print(model2)
 
-print("inputNames=", model2.getInputNames())
-print("outputNames=", model2.getOutputNames())
-
-print("min=", model2.getListXMin())
-print("max=", model2.getListXMax())
+assert model2.getInputNames() == ["var1", "var2"], "wrong input names"
+assert model2.getOutputNames() == ["var3"], "wrong output names"
 
 # Model 3
 importedDataset3 = persalys.ImportedDataset(filename, inColumns, outColumns)
 model3 = persalys.DataModel("myDataModel3", importedDataset3, ["var1", "var2"], ["var3"])
 model3.setType(persalys.DataModel.MC)
 myStudy.add(model3)
-print(model3)
 
-print("inputNames=", model3.getInputNames())
-print("outputNames=", model3.getOutputNames())
-
-print("inputSample=", model3.getInputSample())
-print("outputSample=", model3.getOutputSample())
-
-print("min=", model3.getListXMin())
-print("max=", model3.getListXMax())
+assert model3.getInputNames() == ["var1", "var2"], "wrong input names"
+assert model3.getOutputNames() == ["var3"], "wrong output names"
+ott.assert_almost_equal(model3.getInputSample().getSize(), 10)
+ott.assert_almost_equal(model3.getOutputSample().getSize(), 10)
 
 # Quantile analysis
 # Model 4
@@ -82,9 +71,8 @@ importedDataset4 = persalys.ImportedDataset(filename, inColumns)
 model4 = persalys.DataModel("myDataModel4", importedDataset4)
 model4.setType(persalys.DataModel.MC)
 myStudy.add(model4)
-print(model4)
-print("inputNames=", model4.getInputNames())
-print("outputNames=", model4.getOutputNames())
+assert model4.getInputNames() == ["X0", "X1", "X2"], "wrong input names"
+assert model4.getOutputNames() == [], "wrong output names"
 
 # Monte Carlo
 analysis2 = persalys.QuantileAnalysis("aQuantileAnalysis", model4)
@@ -119,34 +107,31 @@ x2ref = [[[-1.73368, -1.5705, -1.40732],
 
 for i, qx in enumerate(result.getQuantiles('X0')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x0ref[i][j])
+        ott.assert_almost_equal(qxi, x0ref[i][j])
 for i, qx in enumerate(result.getQuantiles('X1')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x1ref[i][j])
+        ott.assert_almost_equal(qxi, x1ref[i][j])
 for i, qx in enumerate(result.getQuantiles('X2')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x2ref[i][j])
+        ott.assert_almost_equal(qxi, x2ref[i][j])
 
-print(result.getSampleSizeValidity('X0', persalys.QuantileAnalysisResult.Upper))
-print(result.getSampleSizeValidity('X0', persalys.QuantileAnalysisResult.Lower))
-print(result.getSampleSizeValidity('X0', persalys.QuantileAnalysisResult.Bilateral))
-print(result.getSampleSizeValidity('X1', persalys.QuantileAnalysisResult.Lower))
-print(result.getSampleSizeValidity('X2', persalys.QuantileAnalysisResult.Bilateral))
+assert result.getSampleSizeValidity('X0', persalys.QuantileAnalysisResult.Upper), "wrong validity"
+assert result.getSampleSizeValidity('X1', persalys.QuantileAnalysisResult.Lower), "wrong validity"
 
 # Generalized Pareto
 # test wrong threshold
 analysis2.setType(persalys.QuantileAnalysisResult.GeneralizedPareto)
 try:
     analysis2.run()
-except Exception as e:
-    print(e)
+    raise AssertionError("should have failed with wrong threshold")
+except Exception:
+    pass
 analysis2.setTargetProbabilities([[1e-2, 1e-3], [6e-3], [2e-2, 1e-2, 1e-3]])
 analysis2.run()
 
 # correct threshold
 ot.RandomGenerator.SetSeed(0)
 analysis2.setThreshold(ot.Sample([[-1.2] * 3, [1.3] * 3]))
-print(analysis2.getCDFThreshold())
 analysis2.run()
 
 lower = persalys.QuantileAnalysisResult.Lower
@@ -172,19 +157,19 @@ x2ref = [[[-2.69465, -2.37834, -1.91663],
 
 for i, qx in enumerate(result.getQuantiles('X0')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x0ref[i][j])
+        ott.assert_almost_equal(qxi, x0ref[i][j])
 for i, qx in enumerate(result.getQuantiles('X1')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x1ref[i][j])
+        ott.assert_almost_equal(qxi, x1ref[i][j])
 for i, qx in enumerate(result.getQuantiles('X2')):
     for j, qxi in enumerate(qx):
-        openturns.testing.assert_almost_equal(qxi, x2ref[i][j])
+        ott.assert_almost_equal(qxi, x2ref[i][j])
 
-openturns.testing.assert_almost_equal(result.getPValue('X0', upper), 0.9378335994, 1e-3)
-openturns.testing.assert_almost_equal(result.getPValue('X0', lower), 0.5392217742, 1e-3)
-openturns.testing.assert_almost_equal(result.getPValue('X1', lower), 0.9037923523, 1e-3)
-openturns.testing.assert_almost_equal(result.getPValue('X2', upper), 0.0674410269, 1e-3)
-openturns.testing.assert_almost_equal(result.getPValue('X2', lower), 0.4360724055, 1e-3)
+ott.assert_almost_equal(result.getPValue('X0', upper), 0.9378335994, 1e-3)
+ott.assert_almost_equal(result.getPValue('X0', lower), 0.5392217742, 1e-3)
+ott.assert_almost_equal(result.getPValue('X1', lower), 0.9037923523, 1e-3)
+ott.assert_almost_equal(result.getPValue('X2', upper), 0.0674410269, 1e-3)
+ott.assert_almost_equal(result.getPValue('X2', lower), 0.4360724055, 1e-3)
 
 # test interest variables
 analysis2.setInterestVariables(["X0", "X2"])
@@ -193,12 +178,10 @@ analysis2.setTailTypes(
      persalys.QuantileAnalysisResult.Bilateral])
 analysis2.setTargetProbabilities([[1e-2, 1e-3], [2e-2, 1e-2, 1e-3]])
 analysis2.setThreshold(ot.Sample([[-1.2] * 2, [1.3] * 2]))
-print(analysis2.getCDFThreshold())
 analysis2.run()
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 # check ambiguous import

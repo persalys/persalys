@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 
 ot.RandomGenerator.SetSeed(0)
@@ -39,11 +39,10 @@ analysis = persalys.KrigingAnalysis("kriging_0", aDoe)
 analysis.setBasis(ot.LinearBasisFactory(2).build())
 analysis.setCovarianceModel(ot.MaternModel(2))
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 metaModel = analysis.getResult().getResultForVariable("y0").getMetaModel()
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     aDesign.getResult().getDesignOfExperiment().getOutputSample(),
     metaModel(validationInputSample),
     3.0e-5,
@@ -63,19 +62,18 @@ analysis2 = persalys.KrigingAnalysis("kriging_1", aDoe2)
 analysis2.setAnalyticalValidation(True)
 analysis2.setInterestVariables(["y1", "y0"])
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
 result2 = analysis2.getResult()
 metaModel2 = result2.getResultForVariable("y1").getMetaModel()
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     aDesign.getResult().getDesignOfExperiment().getOutputSample().getMarginal(1),
     metaModel2(validationInputSample),
     3.0e-5,
     3.0e-5,
 )
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     result2.getAnalyticalValidation().getQ2(), [0.685791] * 2, 1e-3, 1e-3
 )
 
@@ -84,15 +82,13 @@ analysis3 = persalys.KrigingAnalysis("kriging_2", aDoe2)
 analysis3.setOptimizeParameters(False)
 analysis3.setInterestVariables(["y0"])
 myStudy.add(analysis3)
-print(analysis3)
 
 analysis3.run()
 
 result3 = analysis3.getResult()
-# print("result=", result3)
 
 metaModel3 = result3.getResultForVariable("y0").getMetaModel()
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     aDesign.getResult().getDesignOfExperiment().getOutputSample().getMarginal(0),
     metaModel3(validationInputSample),
     3.0e-5,
@@ -101,5 +97,4 @@ openturns.testing.assert_almost_equal(
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

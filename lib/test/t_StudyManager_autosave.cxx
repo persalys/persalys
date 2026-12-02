@@ -281,4 +281,4 @@ int main(int argc, char **argv)
   }
 }
 
-#include "t_AutoSave_std.moc"
+#include "t_StudyManager_autosave.moc"
