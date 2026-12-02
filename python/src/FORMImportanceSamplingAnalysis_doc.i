@@ -27,7 +27,7 @@ Create the limit state:
 Process the reliability analysis:
 
 >>> analysis = persalys.FORMImportanceSamplingAnalysis('myAnalysis', limitState)
->>> analysis.setMaximumCalls(1000)
+>>> analysis.setMaximumCalls(100)
 >>> analysis.run()
 
 Get the result:

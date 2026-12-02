@@ -29,7 +29,7 @@ Create the model:
 
 Create the design of experiments:
 
->>> aDesign = persalys.ProbabilisticDesignOfExperiment('aDesign', myPhysicalModel, 100, 'LHS')
+>>> aDesign = persalys.ProbabilisticDesignOfExperiment('aDesign', myPhysicalModel, 20, 'LHS')
 >>> aDesign.run()
 >>> aDoE = persalys.DesignOfExperiment(aDesign)
 
@@ -38,6 +38,7 @@ Create the Kriging Analysis:
 >>> kriging = persalys.KrigingAnalysis('kriging', aDoE)
 >>> kriging.setBasis(ot.LinearBasisFactory(3).build())
 >>> kriging.setCovarianceModel(ot.GeneralizedExponential(3))
+>>> kriging.setOptimizeParameters(False)
 >>> kriging.setLeaveOneOutValidation(False)
 >>> kriging.run()
 

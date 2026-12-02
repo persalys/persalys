@@ -27,7 +27,7 @@ Create the limit state:
 Process a reliability analysis using the Monte Carlo method:
 
 >>> analysis = persalys.MonteCarloReliabilityAnalysis('myAnalysis', limitState)
->>> analysis.setMaximumCalls(1000)
+>>> analysis.setMaximumCalls(100)
 >>> analysis.run()
 
 Get the result:

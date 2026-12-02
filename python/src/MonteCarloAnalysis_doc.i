@@ -23,8 +23,8 @@ Create the model:
 Create the Monte Carlo analysis:
 
 >>> analysis = persalys.MonteCarloAnalysis('anAnalysis', myPhysicalModel)
->>> analysis.setMaximumCalls(500)
->>> analysis.setBlockSize(500)
+>>> analysis.setMaximumCalls(50)
+>>> analysis.setBlockSize(50)
 >>> analysis.run()
 
 Get the result:

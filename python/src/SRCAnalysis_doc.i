@@ -26,7 +26,7 @@ Create the model:
 
 Create the SRC analysis:
 
->>> analysis = persalys.SRCAnalysis('anAnalysis', myPhysicalModel, 1000)
+>>> analysis = persalys.SRCAnalysis('anAnalysis', myPhysicalModel, 100)
 >>> analysis.run()
 
 Get the result:

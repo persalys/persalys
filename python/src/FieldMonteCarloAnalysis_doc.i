@@ -29,7 +29,7 @@ Create the model:
 Create the analysis:
 
 >>> analysis = persalys.FieldMonteCarloAnalysis('analysis', model)
->>> analysis.setMaximumCalls(30)
+>>> analysis.setMaximumCalls(10)
 >>> analysis.run()
 
 Get the result:

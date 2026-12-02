@@ -34,7 +34,7 @@ Create the model:
 
 Create the design of experiments:
 
->>> aDesign = persalys.ProbabilisticDesignOfExperiment('aDesign', myPhysicalModel, 100, 'LHS')
+>>> aDesign = persalys.ProbabilisticDesignOfExperiment('aDesign', myPhysicalModel, 20, 'LHS')
 >>> aDesign.run()
 >>> aDoE = persalys.DesignOfExperiment(aDesign)
 

@@ -28,7 +28,7 @@ Create the model:
 Create the design of experiments:
 
 >>> aDesign = persalys.FixedDesignOfExperiment('aDesign', myPhysicalModel)
->>> inputSample = ot.LHSExperiment(myPhysicalModel.getDistribution(), 250).generate()
+>>> inputSample = ot.LHSExperiment(myPhysicalModel.getDistribution(), 30).generate()
 >>> aDesign.setOriginalInputSample(inputSample)
 >>> aDesign.run()
 >>> aDoE = persalys.DesignOfExperiment(aDesign)
@@ -36,7 +36,7 @@ Create the design of experiments:
 Create the Functional Chaos Analysis:
 
 >>> chaos = persalys.FunctionalChaosAnalysis('chaos', aDoE)
->>> chaos.setChaosDegree(6)
+>>> chaos.setChaosDegree(2)
 >>> chaos.setSparseChaos(False)
 >>> chaos.setLeaveOneOutValidation(False)
 >>> chaos.run()

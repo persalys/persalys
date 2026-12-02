@@ -26,7 +26,7 @@ Create the Chaboche model:
 
 Generate observations:
 
->>> nbObs = 100
+>>> nbObs = 20
 >>> strainObs = dist_strain.getSample(nbObs)
 >>> strainObs.setDescription(['strain'])
 >>> stressSampleNoise = ot.Normal(0., 40.e6).getSample(nbObs)

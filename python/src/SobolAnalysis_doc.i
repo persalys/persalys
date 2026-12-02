@@ -23,8 +23,8 @@ Create the model:
 Create the Sobol analysis:
 
 >>> analysis = persalys.SobolAnalysis('anAnalysis', myPhysicalModel)
->>> analysis.setMaximumCalls(500)
->>> analysis.setReplicationSize(125)
+>>> analysis.setMaximumCalls(100)
+>>> analysis.setReplicationSize(25)
 >>> analysis.run()
 
 Get the result:
