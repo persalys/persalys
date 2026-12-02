@@ -99,6 +99,14 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
 
   appendButton(calibrationButton, row, observationButton);
 
+  DiagramPushButton * calibratedModelExportButton = new DiagramPushButton;
+  calibratedModelExportButton->setText(tr("Export\ncalibrated\nmodel"));
+  calibratedModelExportButton->setWhatsThis(tr("Export the calibrated model as a physical model"));
+  connect(calibratedModelExportButton, &QPushButton::clicked, physicalModelDiagramItem, &PhysicalModelDiagramItem::requestCalibratedModelExport);
+  connect(physicalModelDiagramItem, &PhysicalModelDiagramItem::calibratedModelNumberValidityChanged, calibratedModelExportButton, &DiagramPushButton::setEnabled);
+
+  appendButton(calibratedModelExportButton, row, calibrationButton);
+
   DiagramPushButton * doeCreationButton = new DiagramPushButton;
   doeCreationButton->setText(tr("Design of\nexperiments\ncreation"));
   doeCreationButton->setWhatsThis(tr("Create a design of experiments manually or import an existing one"));
@@ -172,5 +180,8 @@ PhysicalModelDiagramWindow::PhysicalModelDiagramWindow(PhysicalModelDiagramItem 
   appendButton(reliabilityButton, row, limitStateButton);
 
   updateDiagram();
+
+  // refresh the initial state now that all buttons and arrows exist
+  physicalModelDiagramItem->updateDiagramBoxesValidity();
 }
 }

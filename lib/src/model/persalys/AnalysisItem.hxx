@@ -58,6 +58,7 @@ public slots:
   void exportMetaModel();
   void addPythonMetaModel();
   void appendDataModelItem();
+  void appendCalibratedModelItem();
   virtual void removeAnalysis();
   void extractData();
 
@@ -73,9 +74,13 @@ signals:
   void numberDesignEvaluationChanged(bool);
   void designEvaluationUpdated(bool);
   void numberMetamodelChanged(int);
+  void calibratedModelAvailabilityChanged(bool);
+
+private:
+  void setCalibratedModelAvailable(bool available);
 
 protected:
-  Analysis analysis_;
+  Analysis  analysis_;
   QAction * modifyAction_ = nullptr;
   QAction * convertAction_ = nullptr;
   QAction * exportAction_ = nullptr;
@@ -85,6 +90,8 @@ protected:
 private:
   QAction * extractDataAction_ = nullptr;
   QAction * convertPythonAction_ = nullptr;
+  QAction * calibratedModelExportAction_ = nullptr;
+  bool      hasCalibratedModel_ = false;
 };
 }
 #endif

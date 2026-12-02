@@ -39,6 +39,8 @@
 #include "persalys/PythonPhysicalModelPropertiesDialog.hxx"
 #include "persalys/ImportEvaluationsWizard.hxx"
 #include "persalys/DesignOfExperimentExportWizard.hxx"
+#include "persalys/CalibratedModelExportWizard.hxx"
+#include "persalys/CalibrationAnalysis.hxx"
 
 #include <QFileDialog>
 #include <QApplication>
@@ -305,6 +307,31 @@ void StudyManager::openDesignOfExperimentExportWizard(const QObject *obj)
   wizard->open();
 }
 
+void StudyManager::openCalibratedModelExportWizard(const QObject *obj, const PhysicalModel & physicalModel)
+{
+  auto * item = qobject_cast<StudyItem*>(const_cast<QObject*>(obj));
+  Q_ASSERT(item);
+
+  QPointer<CalibratedModelExportWizard> wizard{new CalibratedModelExportWizard(item, physicalModel, mainWidget_)};
+  wizard->setAttribute(Qt::WA_DeleteOnClose);
+  connect(wizard, &QDialog::accepted, this, [this, item, wizard](){
+    const auto * calibration = dynamic_cast<const CalibrationAnalysis*>(wizard->getAnalysis().getImplementation().get());
+    if (!calibration)
+      return;
+
+    try
+    {
+      item->appendCalibratedModelItem(calibration->getCalibratedModel());
+    }
+    catch (const std::exception & e)
+    {
+      showErrorMessage(QString::fromUtf8(e.what()));
+    }
+  });
+
+  wizard->open();
+}
+
 void StudyManager::openProperties(Item* item) const
 {
   const PhysicalModelItem * pmItem = dynamic_cast<PhysicalModelItem*>(item);
@@ -354,6 +381,7 @@ void StudyManager::createWindow(Item *item)
   connect(item, &AnalysisItem::doeEvaluationWizardRequested, this, &StudyManager::openDesignOfExperimentEvaluationWizard);
   connect(item, &AnalysisItem::mmExportWizardRequested, this, &StudyManager::openMetamodelExportWizard);
   connect(item, &ItemFactory::doeExportWizardRequested, this, &StudyManager::openDesignOfExperimentExportWizard);
+  connect(item, &ItemFactory::calibratedModelExportWizardRequested, this, &StudyManager::openCalibratedModelExportWizard);
   connect(item, &Item::openPropertiesRequested, [item, this] () {
     openProperties(item);
   });

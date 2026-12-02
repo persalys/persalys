@@ -131,6 +131,7 @@ ot_add_source_file (DataSensitivityAnalysisWizard.cxx )
 ot_add_source_file ( ImportEvaluationsWizard.cxx )
 ot_add_source_file ( ImportMeshWidget.cxx )
 ot_add_source_file ( DesignOfExperimentExportWizard.cxx )
+ot_add_source_file ( CalibratedModelExportWizard.cxx )
 ot_add_source_file (HSICTab.cxx)
 ot_add_source_file (HSICResultWizard.cxx)
 if (OTMORRIS_FOUND)
@@ -266,6 +267,7 @@ ot_install_header_file ( DataSensitivityAnalysisWizard.hxx )
 ot_install_header_file ( ImportEvaluationsWizard.hxx )
 ot_install_header_file ( ImportMeshWidget.hxx)
 ot_install_header_file ( DesignOfExperimentExportWizard.hxx )
+ot_install_header_file ( CalibratedModelExportWizard.hxx )
 if (OTMORRIS_FOUND)
   ot_install_header_file ( ScreeningIntroPage.hxx )
   ot_install_header_file ( MorrisPage.hxx )
@@ -397,6 +399,7 @@ qt_wrap_cpp (PERSALYS_VIEW_MOC_SRCS persalys/MainWindow.hxx
                                   persalys/ImportEvaluationsWizard.hxx
                                   persalys/ImportMeshWidget.hxx
                                   persalys/DesignOfExperimentExportWizard.hxx
+                                  persalys/CalibratedModelExportWizard.hxx
                                   persalys/HSICTab.hxx
                                   persalys/HSICResultWizard.hxx
                                   )

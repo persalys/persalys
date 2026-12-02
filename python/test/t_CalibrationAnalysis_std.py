@@ -57,6 +57,17 @@ ott.assert_almost_equal(
     ci.getUpperBound(), [7.84118e08, 3.58796e09, 863.284], 1e-2, 1.0
 )
 
+calibratedModel1 = analysis.getCalibratedModel()
+posterior1 = analysis.getResult().getCalibrationResult().getParameterPosterior()
+for i, name in enumerate(["R", "C", "gam"]):
+    calibratedInput = calibratedModel1.getInputByName(name)
+    assert calibratedInput.isStochastic()
+    ott.assert_almost_equal(calibratedInput.getValue(), thetaMAP[i])
+    ott.assert_almost_equal(
+        calibratedInput.getDistribution().getStandardDeviation(),
+        posterior1.getMarginal(i).getStandardDeviation(),
+    )
+
 # Least Squares Non linear
 analysis2 = persalys.CalibrationAnalysis("myAnalysis2", observations)
 analysis2.setMethodName("LeastSquaresNonlinear")
@@ -67,6 +78,25 @@ assert analysis2.getMethodName() == "LeastSquaresNonlinear"
 assert not analysis2.getResult().getCalibrationResult().isBayesian()
 thetaMAP = analysis2.getResult().getCalibrationResult().getParameterMAP()
 ott.assert_almost_equal(thetaMAP, [7.73108e08, 3.55285e09], 1e-2, 1)
+calibratedModel2 = analysis2.getCalibratedModel()
+posterior2 = analysis2.getResult().getCalibrationResult().getParameterPosterior()
+for i, (name, value) in enumerate(zip(["R", "C"], thetaMAP)):
+    calibratedInput = calibratedModel2.getInputByName(name)
+    assert calibratedInput.isStochastic()
+    ott.assert_almost_equal(calibratedInput.getValue(), value)
+    inputDistribution = calibratedInput.getDistribution()
+    ott.assert_almost_equal(inputDistribution.getMean(), posterior2.getMarginal(i).getMean())
+    ott.assert_almost_equal(
+        inputDistribution.getStandardDeviation(),
+        posterior2.getMarginal(i).getStandardDeviation(),
+    )
+fixedGamma = calibratedModel2.getInputByName("gam")
+assert not fixedGamma.isStochastic()
+ott.assert_almost_equal(fixedGamma.getValue(), 7.0)
+assert calibratedModel2.getInputByName("strain").isStochastic()
+# the original model must not be modified
+assert model.getInputByName("R").isStochastic()
+ott.assert_almost_equal(model.getInputByName("C").getValue(), 2500e6)
 
 # Gaussian linear calibration
 analysis3 = persalys.CalibrationAnalysis("myAnalysis3", observations)
@@ -88,6 +118,23 @@ ott.assert_almost_equal(
 ott.assert_almost_equal(
     ci.getUpperBound(), [7.5609e08, 2.9454e09, 10.583], 1e-2, 1.0
 )
+calibratedModel3 = analysis3.getCalibratedModel()
+parameterDistribution = analysis3.getResult().getCalibrationResult().getParameterPosterior()
+for i, name in enumerate(["R", "C", "gam"]):
+    calibratedInput = calibratedModel3.getInputByName(name)
+    assert calibratedInput.isStochastic()
+    ott.assert_almost_equal(calibratedInput.getValue(), thetaMAP[i])
+    inputDistribution = calibratedInput.getDistribution()
+    posteriorMarginal = parameterDistribution.getMarginal(i)
+    ott.assert_almost_equal(inputDistribution.getMean(), posteriorMarginal.getMean())
+    ott.assert_almost_equal(
+        inputDistribution.getStandardDeviation(), posteriorMarginal.getStandardDeviation()
+    )
+modelCorrelation = calibratedModel3.getCopula().getCorrelation()
+posteriorCorrelation = parameterDistribution.getCopula().getCorrelation()
+for i in range(3):
+    for j in range(3):
+        ott.assert_almost_equal(modelCorrelation[i, j], posteriorCorrelation[i, j])
 
 # Gaussian non linear calibration
 analysis4 = persalys.CalibrationAnalysis("myAnalysis4", observations)
@@ -105,6 +152,31 @@ assert analysis4.getMethodName() == "GaussianNonlinear"
 assert analysis4.getResult().getCalibrationResult().isBayesian()
 thetaMAP = analysis4.getResult().getCalibrationResult().getParameterMAP()
 ott.assert_almost_equal(thetaMAP, [7.47517e08, 2.83374e09, 9.58942], 1e-2, 1)
+# With bootstrap, the result contains the distribution of the resampled MAP (a
+# kernel mixture) rather than a posterior: the calibrated inputs are exported
+# with the Gaussian distribution having the same mean and covariance.
+assert not analysis4.getResult().getCalibrationResult().isParameterDistributionPosterior()
+mapDistribution = analysis4.getResult().getCalibrationResult().getParameterPosterior()
+calibratedModel4 = analysis4.getCalibratedModel()
+for i, (name, value) in enumerate(zip(["R", "C", "gam"], thetaMAP)):
+    calibratedInput = calibratedModel4.getInputByName(name)
+    assert calibratedInput.isStochastic()
+    ott.assert_almost_equal(calibratedInput.getValue(), value)
+    inputDistribution = calibratedInput.getDistribution()
+    ott.assert_almost_equal(inputDistribution.getMean(), mapDistribution.getMarginal(i).getMean())
+    ott.assert_almost_equal(
+        inputDistribution.getStandardDeviation(),
+        mapDistribution.getMarginal(i).getStandardDeviation(),
+    )
+# the dependence between the calibrated inputs is transferred
+assert not calibratedModel4.getCopula().hasIndependentCopula()
+modelCorrelation = calibratedModel4.getCopula().getCorrelation()
+for i in range(3):
+    for j in range(3):
+        if i != j:
+            assert abs(modelCorrelation[i, j]) > 0.1
+            assert (modelCorrelation[i, j] > 0.0) == (mapDistribution.getCovariance()[i, j] > 0.0)
+assert calibratedModel4.getInputByName("strain").isStochastic()
 
 # Gaussian non linear calibration with bounds
 solverNames = persalys.CalibrationAnalysis.GetSolverNames(ot.Interval(), 3)
@@ -224,6 +296,10 @@ with ott.assert_raises(Exception):
     )
 with ott.assert_raises(Exception):
     analysis6.setCalibratedInputs(["R", "C"], ot.Normal(3), ["gam"], [7.0])
+
+# - a calibrated model cannot be exported before the analysis has run
+with ott.assert_raises(Exception):
+    persalys.CalibrationAnalysis("notRun", observations).getCalibratedModel()
 
 # script
 script = myStudy.getPythonScript()

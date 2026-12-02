@@ -414,10 +414,10 @@ void CalibrationAnalysis::check(const Description &calibratedInputs, const Distr
     {
       Distribution copula(priorDistribution.getCopula());
       // can have copula = NormalCopula / BlockIndependentCopula / MarginalDistribution
-      MarginalDistribution * margDist = dynamic_cast<MarginalDistribution *>(copula.getImplementation().get());
+      const auto * margDist = dynamic_cast<MarginalDistribution *>(copula.getImplementation().get());
       if (margDist)
         copula = margDist->getDistribution();
-      BlockIndependentCopula * composedCopula = dynamic_cast<BlockIndependentCopula *>(copula.getImplementation().get());
+      const auto * composedCopula = dynamic_cast<BlockIndependentCopula *>(copula.getImplementation().get());
 
       bool normalCopulaFound = false;
       // check if composedCopula contains only NormalCopula (with potentially IndependentCopula)
@@ -539,6 +539,77 @@ void CalibrationAnalysis::setConfidenceIntervalLength(const Scalar length)
 void CalibrationAnalysis::setBootStrapSize(const UnsignedInteger size)
 {
   bootStrapSize_ = size;
+}
+
+PhysicalModel CalibrationAnalysis::getCalibratedModel() const
+{
+  if (!hasValidResult())
+    throw InvalidArgumentException(HERE) << "The analysis has not been launched, cannot export the calibrated model";
+
+  const Point parameterMAP(result_.calibrationResult_.getParameterMAP());
+  Distribution parameterDistribution(result_.calibrationResult_.getParameterPosterior());
+  const Description calibratedInputs(getCalibratedInputs());
+  if (parameterMAP.getSize() != calibratedInputs.getSize())
+    throw InternalException(HERE) << "The calibrated parameter values do not match the calibrated inputs";
+
+  PhysicalModel model(physicalModel_.getImplementation()->clone());
+  InputCollection inputs(model.getInputs());
+  const Description inputNames(model.getInputNames());
+
+  // apply the values fixed for the calibration so that the exported model
+  // reproduces the calibration configuration
+  for (UnsignedInteger i = 0; i < fixedValues_.getSize(); ++i)
+  {
+    const auto it = std::find(inputNames.begin(), inputNames.end(), fixedValues_.getDescription()[i]);
+    if (it == inputNames.end())
+      throw InternalException(HERE) << "The fixed input " << fixedValues_.getDescription()[i]
+                                    << " does not belong to the physical model";
+    const UnsignedInteger index = it - inputNames.begin();
+    inputs[index].setValue(fixedValues_[i]);
+    inputs[index].setStochastic(false);
+  }
+
+  // The distribution of the parameters is a posterior distribution for the
+  // linear methods and for the non linear ones without bootstrap. With
+  // bootstrap, it is a smoothed distribution of the resampled MAP (kernel
+  // mixture) that cannot be handled by the physical model: it is replaced by
+  // the Gaussian distribution having the same mean and covariance.
+  Bool useParameterDistribution = true;
+  if (!result_.calibrationResult_.isParameterDistributionPosterior())
+  {
+    try
+    {
+      parameterDistribution = Normal(parameterDistribution.getMean(), parameterDistribution.getCovariance());
+    }
+    catch (const std::exception & exc)
+    {
+      useParameterDistribution = false;
+      LOGWARN(OSS() << "The distribution of the calibrated parameters cannot be approximated by a Gaussian distribution ("
+                    << exc.what() << "): the calibrated inputs are exported as deterministic");
+    }
+  }
+  for (UnsignedInteger i = 0; i < calibratedInputs.getSize(); ++i)
+  {
+    const auto it = std::find(inputNames.begin(), inputNames.end(), calibratedInputs[i]);
+    if (it == inputNames.end())
+      throw InternalException(HERE) << "The calibrated input " << calibratedInputs[i]
+                                    << " does not belong to the physical model";
+    const UnsignedInteger index = it - inputNames.begin();
+    inputs[index].setValue(parameterMAP[i]);
+
+    if (useParameterDistribution)
+      inputs[index].setDistribution(parameterDistribution.getMarginal(i));
+    else
+      inputs[index].setStochastic(false);
+  }
+  
+  model.setInputs(inputs);
+
+  // preserve the dependence between calibrated inputs when a parameter distribution is available
+  if (useParameterDistribution && calibratedInputs.getSize() > 1 && !parameterDistribution.hasIndependentCopula())
+    model.addCopula(calibratedInputs, parameterDistribution.getCopula());
+
+  return model;
 }
 
 
@@ -675,14 +746,13 @@ String CalibrationAnalysis::getPythonScript() const
 
 bool CalibrationAnalysis::hasValidResult() const
 {
-  return result_.calibrationResult_.getParameterMAP().getSize() != 0;
+  return !result_.calibrationResult_.getParameterMAP().isEmpty();
 }
 
 
 bool CalibrationAnalysis::canBeLaunched(String &errorMessage) const
 {
-  const bool canBeLaunched = PhysicalModelAnalysis::canBeLaunched(errorMessage);
-  if (!canBeLaunched)
+  if (!PhysicalModelAnalysis::canBeLaunched(errorMessage))
     return false;
 
   if (!getObservations().getInputSample().getDimension() || !getObservations().getOutputSample().getDimension())

@@ -76,6 +76,7 @@ signals:
   void doeEvaluationWizardRequested(const Analysis&, const bool isGeneralWizard = false);
   void mmExportWizardRequested(QObject*, const Analysis&, const bool isGeneralWizard = false);
   void doeExportWizardRequested(const QObject*);
+  void calibratedModelExportWizardRequested(const QObject*, const PhysicalModel&);
   void wizardRequested(const PhysicalModel&);
   void openPropertiesRequested();
   void observationsWizardRequested(QObject*, const PhysicalModel& physicalModel, const QString& obsName);

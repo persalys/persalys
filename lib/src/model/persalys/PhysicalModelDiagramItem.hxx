@@ -46,6 +46,7 @@ public:
   void appendItem(const LimitState& limitState) override;
   void appendItem(const DesignOfExperiment& designOfExp) override;
   void updateDiagramBoxesValidity();
+  void registerCalibrationAnalysis(const Analysis& analysis);
 
 public slots:
   void appendPhysicalModelItem();
@@ -57,12 +58,14 @@ public slots:
   void requestObservationsRemoval();
   void requestCalibrationCreation();
   void updateDesignEvaluationCounter(bool);
+  void updateCalibratedModelCounter(bool);
   void duplicatePhysicalModel();
   void removePhysicalModel();
   void newLimitState();
   void newObservations();
   void requestOpenProperties();
   void requestDesignOfExperimentExport();
+  void requestCalibratedModelExport();
 
 signals:
   // signal for diagram
@@ -76,17 +79,19 @@ signals:
   void doeNumberValidityChanged(bool, QString);
   void doeEvaluationNumberValidityChanged(bool, QString);
   void observationsNumberValidityChanged(bool, QString);
+  void calibratedModelNumberValidityChanged(bool, QString);
 
 protected:
   void buildActions();
 
 private:
-  QAction   * defineAction_         = nullptr;
-  QAction   * duplicateAction_      = nullptr;
-  QAction   * removeAction_         = nullptr;
-  QAction   * propertiesAction_     = nullptr;
-  int         limitStateCounter_    = 0;
-  int         observationsCounter_  = 0;
+  QAction   * defineAction_           = nullptr;
+  QAction   * duplicateAction_        = nullptr;
+  QAction   * removeAction_           = nullptr;
+  QAction   * propertiesAction_       = nullptr;
+  int         limitStateCounter_      = 0;
+  int         observationsCounter_    = 0;
+  int         calibratedModelCounter_ = 0;
   OT::Indices doeCounter_;
 };
 }

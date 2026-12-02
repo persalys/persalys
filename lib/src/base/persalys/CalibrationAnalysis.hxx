@@ -117,6 +117,8 @@ public:
   }
   void setBootStrapSize(const OT::UnsignedInteger);
 
+  PhysicalModel getCalibratedModel() const;
+
   Parameters getParameters() const override;
   OT::String getPythonScript() const override;
   bool hasValidResult() const override;
@@ -145,16 +147,16 @@ public:
   void runCalibrationAlgorithm(const OT::Function& paramFunction);
 
 private:
-  static OT::Description MethodNames_;
-  OT::String methodName_;
-  OT::Scalar confidenceIntervalLength_ = 0.95;
-  OT::UnsignedInteger bootStrapSize_ = 0;
+  static OT::Description    MethodNames_;
+  OT::String                methodName_;
+  OT::Scalar                confidenceIntervalLength_ = 0.95;
+  OT::UnsignedInteger       bootStrapSize_            = 0;
   OT::OptimizationAlgorithm optimizationAlgorithm_;
-  OT::Interval bounds_;
-  DesignOfExperiment observations_;
-  OT::Distribution priorDistribution_;
-  OT::PointWithDescription fixedValues_;
-  OT::CovarianceMatrix errorCovariance_;
+  OT::Interval              bounds_;
+  DesignOfExperiment        observations_;
+  OT::Distribution          priorDistribution_;
+  OT::PointWithDescription  fixedValues_;
+  OT::CovarianceMatrix      errorCovariance_;
   CalibrationAnalysisResult result_;
 };
 }

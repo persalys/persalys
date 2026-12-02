@@ -271,6 +271,44 @@ values : sequence of float, optional
 
 // ---------------------------------------------------------------------
 
+%feature("docstring") PERSALYS::CalibrationAnalysis::getCalibratedModel
+"Build a new physical model using the calibration result.
+
+The original physical model is left unchanged. Each calibrated input becomes
+a stochastic variable whose default value is the parameter maximum a
+posteriori (:meth:`~persalys.CalibrationAnalysisResult.getCalibrationResult`'s
+parameter MAP) and whose distribution is built from the parameter distribution
+of the calibration result:
+
+- linear methods (least squares and Gaussian) and non linear methods without
+  bootstrap: the parameter distribution is a Gaussian distribution obtained by
+  linearizing the model around the calibrated value, its marginals are used;
+- non linear methods with bootstrap resampling: the parameter distribution is a
+  kernel smoothing of the resampled maximum a posteriori, which is not a
+  posterior and cannot be handled by a physical model. It is replaced by the
+  Gaussian distribution having its mean and its covariance matrix. The default
+  value remains the maximum a posteriori, which is not exactly the mean of this
+  distribution.
+
+The dependence between the calibrated inputs is transferred through the copula
+of the parameter distribution. The distributions are not truncated by the bounds
+of the calibration, so a Gaussian distribution may give values outside of them.
+The calibrated inputs are deterministic only if the Gaussian distribution cannot
+be built, for instance when the covariance matrix is not positive definite.
+
+See the calibrated model export section of the user manual for the description
+of the distributions of the calibrated parameters.
+
+Inputs explicitly fixed during the calibration are set to their fixed values
+in the returned model.
+
+Returns
+-------
+model : :class:`~persalys.PhysicalModel`
+    A new physical model configured with the calibrated inputs."
+
+// ---------------------------------------------------------------------
+
 %feature("docstring") PERSALYS::CalibrationAnalysis::getResult
 "Result accessor.
 

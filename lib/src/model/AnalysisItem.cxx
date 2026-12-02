@@ -130,6 +130,17 @@ void AnalysisItem::buildActions()
     convertAction_->setEnabled(analysis_.getImplementation()->hasValidResult());
     appendAction(convertAction_);
 
+    if (analysisType == "CalibrationAnalysis")
+    {
+      calibratedModelExportAction_ = new QAction(tr("Export calibrated model"), this);
+      calibratedModelExportAction_->setStatusTip(tr("Add the calibrated model in the study tree"));
+      connect(calibratedModelExportAction_, &QAction::triggered,
+              this, &AnalysisItem::appendCalibratedModelItem);
+      hasCalibratedModel_ = analysis_.getImplementation()->hasValidResult();
+      calibratedModelExportAction_->setEnabled(hasCalibratedModel_);
+      appendAction(calibratedModelExportAction_);
+    }
+
     if(analysisType.contains("DesignOfExperiment"))
       return; // no remove action for these analyses
   }
@@ -143,6 +154,17 @@ void AnalysisItem::buildActions()
   connect(removeAction_, &QAction::triggered, this, &AnalysisItem::removeAnalysis);
 
   appendAction(removeAction_);
+}
+
+
+void AnalysisItem::setCalibratedModelAvailable(const bool available)
+{
+  if (!calibratedModelExportAction_ || hasCalibratedModel_ == available)
+    return;
+
+  hasCalibratedModel_ = available;
+  calibratedModelExportAction_->setEnabled(available);
+  emit calibratedModelAvailabilityChanged(available);
 }
 
 
@@ -208,6 +230,7 @@ void AnalysisItem::updateAnalysis(const Analysis & analysis)
   }
   if (extractDataAction_)
     extractDataAction_->setEnabled(analysis_.hasValidResult());
+  setCalibratedModelAvailable(analysis_.hasValidResult());
 
   emit windowRequested(this, false);
 }
@@ -453,6 +476,25 @@ void AnalysisItem::appendDataModelItem()
   study.add(doe);
 }
 
+void AnalysisItem::appendCalibratedModelItem()
+{
+  if (!getParentStudyItem())
+    return;
+
+  const auto * calibrationAnalysis = dynamic_cast<const CalibrationAnalysis*>(analysis_.getImplementation().get());
+  if (!calibrationAnalysis)
+    return;
+
+  try
+  {
+    getParentStudyItem()->appendCalibratedModelItem(calibrationAnalysis->getCalibratedModel());
+  }
+  catch (const std::exception & e)
+  {
+    emit showErrorMessageRequested(TranslationManager::GetTranslatedErrorMessage(e.what()));
+  }
+}
+
 void AnalysisItem::addDoEToStudy(const StudyItem * studyItem, const String &name, const PhysicalModel &model, const DesignOfExperiment &doe) const
 {
   const DataAnalysisResult result(doe);
@@ -485,6 +527,10 @@ void AnalysisItem::processStatusChanged()
 
 void AnalysisItem::update(Observable* /*source*/, const String& message)
 {
+  if (message == "analysisLaunched")
+  {
+    setCalibratedModelAvailable(false);
+  }
   if (message == "analysisFinished")
   {
     // if MetaModelAnalysis : enable convertAction_ action
@@ -502,6 +548,8 @@ void AnalysisItem::update(Observable* /*source*/, const String& message)
   }
   if (message == "analysisFinished" || message == "analysisBadlyFinished")
   {
+    setCalibratedModelAvailable(analysis_.hasValidResult());
+
     // emit signal to the StudyTreeView to create a window
     emit windowRequested(this, false);
   }
@@ -528,6 +576,8 @@ void AnalysisItem::update(Observable* /*source*/, const String& message)
   }
   else if (message == "objectRemoved")
   {
+    setCalibratedModelAvailable(false);
+
     if (hasChildren())
       qDebug() << "AnalysisItem::update(objectRemoved) has not to contain child\n";
     if (convertAction_)

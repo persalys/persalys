@@ -364,6 +364,16 @@ String StudyItem::appendPythonMetaModelItem(PhysicalModel metaModel)
 }
 
 
+String StudyItem::appendCalibratedModelItem(PhysicalModel calibratedModel)
+{
+  const String rootName("Calibrated_" + calibratedModel.getName());
+  const String newName(study_.getAvailablePhysicalModelName(rootName));
+  calibratedModel.setName(newName);
+  study_.add(calibratedModel);
+  return newName;
+}
+
+
 void StudyItem::appendItem(const PhysicalModel &physicalModel)
 {
   // new Physical model item
