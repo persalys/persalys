@@ -1108,7 +1108,7 @@ In the last window set up the confidence interval length of the posterior distri
 
 In the last window set up:
   - the confidence interval length of the posterior distribution
-  - computation of the confidence interval by Bootstrap resampling (default: checked)
+  - estimation by Bootstrap resampling (default: unchecked)
       - the sample size (default: 100, positive integer expected)
   - the optimization stopping criteria:
       - the maximum number of function evaluations (default: 100, positive integer expected)
@@ -1148,22 +1148,122 @@ When the analysis is finished, a result window appears.
 .. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow.png
     :align: center
 
-.. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow_param_dist.png
-    :align: center
+The list of outputs (left column) is only displayed in the **Prediction** tab:
+it is used to select the output whose predictions are displayed.
 
-It shows numerous tabs, some of which are interactively linked (Table, vs Observations, vs Inputs tabs):
+The result window shows numerous tabs, some of which are interactively linked (Table, vs Observations, vs Inputs tabs):
 when the user selects points on one of these representations, the same points are automatically selected in the other tabs.
 
 The results window gathers the following tabs:
 
 - The **Theta** tab includes:
-    - The **Optimal** tab which displays:
-         - The optimal point and its confidence interval
-         - The observations error standard deviation, which is, for gaussian cases an hypothesis (see `example <https://openturns.github.io/openturns/latest/auto_calibration/least_squares_and_gaussian_calibration/plot_calibration_chaboche.html#sphx-glr-auto-calibration-least-squares-and-gaussian-calibration-plot-calibration-chaboche-py>`_)
-    - The prior and posterior PDF of the calibrated inputs (**PDF** tab)
+
+    - The **Optimal** tab which displays two tables:
+
+        - The **Optimal θ** table, which has one row per calibrated input variable:
+
+            - *Input*: name of the calibrated input variable
+            - *Value*: estimated value of the parameter (see below)
+            - *Confidence interval at XX%*: interval of uncertainty of the estimated parameter,
+              where XX is the confidence level defined in the analysis wizard (95% by default)
+
+          The meaning of the last two columns depends on the calibration method:
+
+            - For the **Gaussian (Bayesian) methods** (**Linear Gaussian** and **Non linear Gaussian**),
+              *Value* is the maximum a posteriori (MAP) estimate, i.e. the most probable value of the parameter
+              given the prior distribution and the observations. For the linear Gaussian method, the posterior
+              distribution is Gaussian: the MAP is then its mean.
+              The interval reflects the uncertainty on this estimate. It is computed on the posterior
+              distribution of the parameters (credibility interval) or, when the bootstrap resampling option
+              is enabled (optional for the non linear method), on the bootstrap distribution of the MAP
+              (confidence interval). It accounts for the prior uncertainty as well as for the observation error.
+            - For the **least squares methods** (**Linear least squares** and **Non linear least squares**),
+              *Value* is the least squares estimate, i.e. the parameter value which minimizes the sum of the
+              squared residuals (see `least squares calibration
+              <http://openturns.github.io/openturns/latest/theory/data_analysis/code_calibration.html>`_).
+              The interval is a confidence interval deduced from the distribution of the estimator: Gaussian
+              approximation of the linearized model or, when the bootstrap resampling option is enabled
+              (optional for the non linear method), bootstrap distribution. No prior information is involved.
+
+          When the confidence interval cannot be computed, the column is equal to *Not available*.
+
+        - The **Residual results** table, which has one row per observed output variable:
+
+            - *Output*: name of the observed output variable
+            - *σ(ε)*: standard deviation of the observation error (see below)
+            - *σ(residuals) initial*: standard deviation of the residuals obtained with the initial values
+              of the calibrated parameters
+            - *σ(residuals) calibrated*: standard deviation of the residuals obtained with the calibrated values
+            - *Normality test on calibrated residuals*: result of the `Cramér–von Mises normality test
+              <https://openturns.github.io/openturns/latest/theory/data_analysis/cramer_vonmises_test.html>`_
+              applied to the calibrated residuals: *True* if the Gaussian hypothesis is not rejected
+              (p-value greater than 0.05), *False* otherwise. The name of the test is reminded by the tooltip
+              of the column header.
+            - *Normality test p-value*: p-value of the previous test, the Gaussian hypothesis being rejected
+              when the p-value is lower than the 5% significance level
+            - *RMSE initial*: root mean square error of the residuals obtained with the initial values
+            - *RMSE calibrated*: root mean square error of the residuals obtained with the calibrated values
+
+          The residuals are the differences between the observed outputs and the predictions of the model,
+          for a given value of the calibrated parameters:
+
+          .. math::
+
+              \varepsilon_i(\theta) = y_i - f(x_i; \theta), \quad i = 1, \dots, n
+
+          where :math:`y_i` are the observed outputs, :math:`x_i` the observed inputs, :math:`\theta` the
+          calibrated parameters and :math:`n` the number of observations.
+          The standard deviations are the sample standard deviations of these residuals and the RMSE is
+          defined by:
+
+          .. math::
+
+              \mathrm{RMSE}(\theta) = \sqrt{\frac{1}{n} \sum_{i=1}^n \varepsilon_i(\theta)^2}
+
+          The *initial* values are the values of the parameters before calibration: the prior mean for the
+          Gaussian methods and the reference point defined in the wizard for the least squares methods.
+          The *calibrated* values are the estimates reported in the **Optimal θ** table: posterior mean for
+          the Gaussian methods (equal to the MAP when the posterior distribution is Gaussian) and least
+          squares estimate for the least squares methods.
+
+          The meaning of the *σ(ε)* column also depends on the method:
+
+            - For the **Gaussian (Bayesian) methods**, the observation error is a modelling hypothesis:
+              σ(ε) is the standard deviation entered by the user in the analysis wizard through the error
+              covariance matrix of the observations. Comparing it with *σ(residuals) calibrated* indicates
+              whether this hypothesis is consistent with the actual discrepancy between the model and the data.
+            - For the **least squares methods**, the observation error is estimated from the data.
+              With a linear model, :math:`\hat{\sigma}^2 = SSE / (N - p)` where SSE is the sum of the squared
+              residuals over all observations and outputs, :math:`N` is the number of scalar observations
+              (number of observations multiplied by the number of observed outputs) and :math:`p` is the
+              number of calibrated parameters; a single error variance is then assumed for all the outputs and
+              the same value is reported on each row. With a non linear model, a Gaussian distribution is
+              fitted on the calibrated residuals, so that σ(ε) is close to *σ(residuals) calibrated*.
+
+          The normality test is useful for both families of methods:
+
+            - For the **Gaussian (Bayesian) methods**, it checks the Gaussian hypothesis made on the
+              observation error.
+            - For the **least squares methods**, the residuals are expected to be Gaussian and independent,
+              so that the least squares estimate can be interpreted as the maximum likelihood estimate and so
+              that the confidence intervals are relevant.
+
+          The residuals can also be analyzed graphically in the **Residuals** and **Residuals QQ-plot** tabs.
+
+          Finally, for studies created with anterior versions of the application, the predictions at the
+          initial and calibrated parameter values are not stored in the results: the columns from
+          *σ(residuals) initial* to *RMSE calibrated* are then equal to *Not available*.
+
+    - The prior and posterior PDF of the calibrated inputs (**PDF** tab).
+      For the least squares methods, the prior distributions are Dirac distributions: the initial values are
+      displayed as vertical lines and the calibrated values as distributions.
+
+      .. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow_param_dist.png
+          :align: center
 
 - The **Prediction** tab includes, for a selected output (left column):
-    - The **Table** tab contains the observations, the prior and posterior values and the prior and posterior residuals values.
+    - The **Table** tab contains the observations, the observed inputs and the initial (prior) and calibrated
+      (posterior) predictions and residuals values.
       The table can be exported (**Export** button).
 
       - Table interactivity:
@@ -1174,9 +1274,9 @@ The results window gathers the following tabs:
       .. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow_table.png
           :align: center
 
-    - The **vs Observations** tab displays the prior and posterior predictions vs the output observations.
-      The calibration performed well when the predictions after calibration (i.e. the green points) are close to the
-      the diagonal of the graph (i.e. the blue points).
+    - The **vs Observations** tab displays the initial (prior) and calibrated (posterior) predictions vs the output observations.
+      The calibration performed well when the calibrated predictions (green points) are close to the observations
+      (blue points), i.e. to the diagonal of the graph.
 
       - Use the :ref:`Graph settings <secondgraphsettings>` window to set up graphical parameters and
         select the data to plot
@@ -1188,9 +1288,9 @@ The results window gathers the following tabs:
       .. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow_vsObs.png
           :align: center
 
-    - The **vs Inputs** tab displays the prior and posterior predictions vs the input observations.
-      The calibration performed well when the predictions after calibration (i.e. the green points) are close to the
-      observations (i.e. the blue points).
+    - The **vs Inputs** tab displays the initial (prior) and calibrated (posterior) predictions vs the input observations.
+      The calibration performed well when the calibrated predictions (green points) are close to the observations
+      (blue points).
 
       - Use the :ref:`Graph settings <secondgraphsettings>` window to set up graphical parameters and
         select the data to plot and the variables to plot on X-axis (default: all predictions versus first observed input)
@@ -1202,10 +1302,18 @@ The results window gathers the following tabs:
       .. image:: /user_manual/graphical_interface/deterministic_analysis/calibration_ResultWindow_vsIn.png
           :align: center
 
-    - The **Residuals** tab display the distribution of the residuals (blue curve) and
-      the Probability Distribution Function values of the difference
-      between the output observations and the prior (red curve) and posterior (green curve) output values.
-      The calibration performed well when the distribution of the residuals is centered on zero and symmetric.
+    - The **Residuals** tab displays:
+
+        - the normal distribution of the observation error (blue curve), which is the hypothesis made on the
+          error for the Gaussian methods and its estimation for the least squares methods
+        - the kernel smoothing of the initial (prior) residuals (orange curve)
+        - the kernel smoothing of the calibrated (posterior) residuals (green curve)
+
+      The calibration performed well when the distribution of the calibrated residuals is centered on zero,
+      symmetric, and close to the distribution of the observation error.
+      The standard deviations of the initial and calibrated residuals are displayed below the graph
+      (for the Gaussian methods, when the predictions are available); otherwise the estimated standard
+      deviation of the observation error is displayed.
 
       - Use the :ref:`Graph settings <secondgraphsettings>` window to set up graphical parameters and
         select the data to plot
@@ -1217,7 +1325,7 @@ The results window gathers the following tabs:
           :align: center
 
     - The **Residuals QQ-plot** tab displays the residuals after calibration versus the Gaussian hypothesis
-      - Blue points are the data and the red-dashed line in the Henry line
+      - Blue points are the data and the red-dashed line is the Henry line
 
       - see `example <http://openturns.github.io/openturns/master/auto_calibration/least_squares_and_gaussian_calibration/plot_calibration_chaboche.html#id1>`__ from OpenTURNS documentation
 
