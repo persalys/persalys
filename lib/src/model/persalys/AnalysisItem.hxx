@@ -54,6 +54,8 @@ public slots:
   void interruptAnalysis();
   void detachAnalysis();
   void modifyAnalysis();
+  void convertMetaModel();
+  void exportMetaModel();
   void addPythonMetaModel();
   void appendDataModelItem();
   virtual void removeAnalysis();

@@ -247,13 +247,25 @@ void StudyManager::openMetamodelExportWizard(QObject *obj, const Analysis& analy
   QPointer<MetaModelExportWizard> wizard{new MetaModelExportWizard(analysis, isGeneralWizard, mainWidget_)};
   wizard->setAttribute(Qt::WA_DeleteOnClose);
 
-  connect(wizard, &QDialog::accepted, [item, wizard](){
-    const auto * metaModelAnalysis = dynamic_cast<MetaModelAnalysis*>(wizard->getAnalysis().getImplementation().get());
-    const MetaModelExportWizard::ExportType exportType = wizard->getExportType();
-    if (exportType == MetaModelExportWizard::Symbolic)
-      item->appendMetaModelItem(metaModelAnalysis->getMetaModel());
-    else
-      item->appendPythonMetaModelItem(metaModelAnalysis->asPythonPhysicalModel(item->getStudy()));
+  connect(wizard, &QDialog::accepted, [this, item, wizard](){
+    try
+    {
+      const auto * metaModelAnalysis =
+        dynamic_cast<MetaModelAnalysis*>(wizard->getAnalysis().getImplementation().get());
+      const MetaModelExportWizard::ExportType exportType = wizard->getExportType();
+      if (exportType == MetaModelExportWizard::Symbolic)
+        item->appendMetaModelItem(metaModelAnalysis->getMetaModel());
+      else
+        item->appendPythonMetaModelItem(metaModelAnalysis->asPythonPhysicalModel(item->getStudy()));
+    }
+    catch (const std::exception & e)
+    {
+      showErrorMessage(tr("An error occurred while adding the metamodel:\n%1").arg(e.what()));
+    }
+    catch (...)
+    {
+      showErrorMessage(tr("An unknown error occurred while adding the metamodel."));
+    }
   });
 
   wizard->open();
@@ -261,17 +273,32 @@ void StudyManager::openMetamodelExportWizard(QObject *obj, const Analysis& analy
 
 void StudyManager::openDesignOfExperimentExportWizard(const QObject *obj)
 {
-  auto * item = qobject_cast<StudyItem*>(const_cast<QObject*>(obj));
+  const auto * item = qobject_cast<const StudyItem*>(obj);
   Q_ASSERT(item);
   
   QPointer<DesignOfExperimentExportWizard> wizard{new DesignOfExperimentExportWizard(item, mainWidget_)};
   wizard->setAttribute(Qt::WA_DeleteOnClose);
-  connect(wizard, &QDialog::accepted, [item, wizard](){
-    const auto * doeEvaluation = dynamic_cast<const DesignOfExperimentEvaluation*>(wizard->getAnalysis().getImplementation().get());
-    if (doeEvaluation)
+  connect(wizard, &QDialog::accepted, [this, item, wizard](){
+    try
     {
+      const auto * doeEvaluation =
+        dynamic_cast<const DesignOfExperimentEvaluation*>(wizard->getAnalysis().getImplementation().get());
+      if (!doeEvaluation)
+      {
+        showErrorMessage(tr("The design of experiments could not be retrieved."));
+        return;
+      }
       Study study = item->getStudy();
       study.addDoEAsDataSet(*doeEvaluation);
+    }
+    catch (const std::exception & e)
+    {
+      showErrorMessage(tr("An error occurred while adding the design of experiments:\n%1")
+                         .arg(e.what()));
+    }
+    catch (...)
+    {
+      showErrorMessage(tr("An unknown error occurred while adding the design of experiments."));
     }
   });
 
@@ -295,9 +322,9 @@ void StudyManager::openProperties(Item* item) const
 
 // --------------- OPEN ANALYSIS WINDOW ---------------
 
-void StudyManager::openAnalysisWindow(QObject *obj, const Analysis &analysis)
+void StudyManager::openAnalysisWindow(const QObject *obj, const Analysis &analysis)
 {
-  auto * item = qobject_cast<StudyItem*>(obj);
+  const auto * item = qobject_cast<const StudyItem*>(obj);
   Q_ASSERT(item);
   String errorMessage = "";
   if (!analysis.canBeLaunched(errorMessage))
