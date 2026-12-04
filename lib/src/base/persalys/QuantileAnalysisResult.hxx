@@ -33,8 +33,8 @@ class PERSALYS_BASE_API QuantileAnalysisResult : public EvaluationResult
   CLASSNAME
 
 public:
-  typedef OT::Collection<OT::Sample> SampleCollection;
-  typedef OT::Collection<OT::Point> PointCollection;
+  using SampleCollection = OT::Collection<OT::Sample>;
+  using PointCollection = OT::Collection<OT::Point>;
   enum Type {MonteCarlo, GeneralizedPareto};
   enum TailType {Lower = 1, Upper = 2, Bilateral = 4};
 

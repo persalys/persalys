@@ -7,7 +7,7 @@ namespace OT {
   template <>
   struct traitsPythonType< OT::ComparisonOperator >
   {
-    typedef _PyObject_ Type;
+    using Type = _PyObject_;
   };
 
   template <>

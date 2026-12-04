@@ -7,7 +7,7 @@ namespace OT {
 template <>
 struct traitsPythonType< LinearModelResult >
 {
-  typedef _PyObject_ Type;
+  using Type = _PyObject_;
 };
 
 

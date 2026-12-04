@@ -34,7 +34,7 @@ class PERSALYS_BASE_API KrigingAnalysisResult : public MetaModelAnalysisResult
 public:
 
   friend class KrigingAnalysis;
-  typedef OT::Collection< OT::GaussianProcessRegressionResult > GaussianProcessRegressionResultCollection;
+  using GaussianProcessRegressionResultCollection = OT::Collection< OT::GaussianProcessRegressionResult >;
 
   /** Default constructor */
   KrigingAnalysisResult();

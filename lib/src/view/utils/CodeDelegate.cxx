@@ -348,7 +348,7 @@ void CodeDelegate::paint(QPainter *painter, const QStyleOptionViewItem & option,
 
 // ---------------- CodeHighlighter ---------------------------
 
-typedef QMap<QString, QTextCharFormat> FormatMap;
+using FormatMap = QMap<QString, QTextCharFormat>;
 static const FormatMap STYLES =
 {
   { "keyword", CodeHighlighter::format("blue") },

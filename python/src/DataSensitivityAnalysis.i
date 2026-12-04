@@ -10,7 +10,7 @@ namespace OT {
 template <>
 struct traitsPythonType< OT::Function >
 {
-  typedef _PyObject_ Type;
+  using Type = _PyObject_;
 };
 
 template <>
@@ -45,7 +45,7 @@ template <>
 template <>
 struct traitsPythonType< OT::CovarianceModel >
 {
-  typedef _PyObject_ Type;
+  using Type = _PyObject_;
 };
 
 template <>

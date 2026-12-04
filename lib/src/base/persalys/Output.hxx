@@ -66,6 +66,6 @@ private:
   bool isSelected_ = true;
   bool hasBeenComputed_ = false;
 };
-typedef OT::Collection<Output> OutputCollection;
+using OutputCollection = OT::Collection<Output>;
 }
 #endif

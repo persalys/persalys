@@ -30,7 +30,7 @@ class PERSALYS_BASE_API Analysis : public OT::TypedInterfaceObject<AnalysisImple
   CLASSNAME
 
 public:
-  typedef OT::Pointer<AnalysisImplementation> Implementation;
+  using Implementation = OT::Pointer<AnalysisImplementation>;
 
   /** Default constructor */
   Analysis();

@@ -32,15 +32,16 @@
 #include <list>
 #include <string>
 
-typedef void PyOutChanged(void* data,char * c);
+using PyOutChanged = void(void* data, char* c);
 
-typedef struct {
+struct PyStdOut
+{
   PyObject_HEAD
   int softspace;
   PyOutChanged* _cb;
   void* _data;
   bool _iscerr;
-} PyStdOut;
+};
 
 /**
  * Main class representing a *virtual* Python interpreter. There is really only one true

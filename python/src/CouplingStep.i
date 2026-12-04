@@ -8,7 +8,7 @@ namespace OT {
   template <>
   struct traitsPythonType< PERSALYS::CouplingInputFile >
   {
-    typedef _PyObject_ Type;
+    using Type = _PyObject_;
   };
 
 
@@ -44,7 +44,7 @@ namespace OT {
   template <>
   struct traitsPythonType< PERSALYS::CouplingResourceFile >
   {
-    typedef _PyObject_ Type;
+    using Type = _PyObject_;
   };
 
 
@@ -80,7 +80,7 @@ namespace OT {
   template <>
   struct traitsPythonType< PERSALYS::CouplingOutputFile >
   {
-    typedef _PyObject_ Type;
+    using Type = _PyObject_;
   };
 
 

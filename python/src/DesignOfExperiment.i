@@ -7,7 +7,7 @@ namespace OT {
 template <>
 struct traitsPythonType< PERSALYS::DesignOfExperiment >
 {
-  typedef _PyObject_ Type;
+  using Type = _PyObject_;
 };
 
 template <>

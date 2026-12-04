@@ -34,7 +34,7 @@ class PERSALYS_BASE_API InferenceAnalysis : public DesignOfExperimentAnalysis
 
 public:
   enum TestType {Kolmogorov, Lilliefors};
-  typedef OT::Collection<OT::DistributionFactory> DistributionFactoryCollection;
+  using DistributionFactoryCollection = OT::Collection<OT::DistributionFactory>;
 
   /** Default constructor */
   InferenceAnalysis();

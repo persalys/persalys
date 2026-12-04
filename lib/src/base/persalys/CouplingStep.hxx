@@ -27,9 +27,9 @@
 
 namespace PERSALYS
 {
-typedef OT::Collection<CouplingInputFile> CouplingInputFileCollection;
-typedef OT::Collection<CouplingResourceFile> CouplingResourceFileCollection;
-typedef OT::Collection<CouplingOutputFile> CouplingOutputFileCollection;
+using CouplingInputFileCollection = OT::Collection<CouplingInputFile>;
+using CouplingResourceFileCollection = OT::Collection<CouplingResourceFile>;
+using CouplingOutputFileCollection = OT::Collection<CouplingOutputFile>;
 
 class PERSALYS_BASE_API CouplingStep : public OT::PersistentObject
 {

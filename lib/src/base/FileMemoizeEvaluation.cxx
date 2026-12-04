@@ -124,9 +124,9 @@ Sample FileMemoizeEvaluation::operator() (const Sample & inSample) const
     const Sample cache(importCache());
     const Sample inputCache(getCacheInput(cache));
     const Sample outputCache(getCacheOutput(cache));
-    typedef PersistentCollection<Scalar>               CacheKeyType;
-    typedef PersistentCollection<Scalar>               CacheValueType;
-    typedef Cache<CacheKeyType, CacheValueType>        CacheType;
+    using CacheKeyType = PersistentCollection<Scalar>;
+    using CacheValueType = PersistentCollection<Scalar>;
+    using CacheType = Cache<CacheKeyType, CacheValueType>;
     CacheType initCache(inputCache.getSize());
     for (UnsignedInteger i = 0; i < inputCache.getSize(); ++ i)
       initCache.add(inputCache[i], outputCache[i]);

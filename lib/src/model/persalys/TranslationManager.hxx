@@ -32,7 +32,7 @@ namespace PERSALYS
 template<typename T1> class TranslationMap
 {
 public:
-  typedef std::map<T1, T1> map_type;
+  using map_type = std::map<T1, T1>;
 
   void insert(const T1 elt1, const T1 elt2)
   {
@@ -73,7 +73,7 @@ class PERSALYS_MODEL_API TranslationManager : public QObject
   Q_OBJECT
 
 public:
-  typedef TranslationMap<QString> bimap_type;
+  using bimap_type = TranslationMap<QString>;
 
   static QString GetTranslatedDistributionName(const std::string& name);
   static QString GetTranslatedCopulaName(const std::string& name);
