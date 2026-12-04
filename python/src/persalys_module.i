@@ -200,6 +200,7 @@ PERSALYSTypedCollectionInterfaceObjectMisnamedHelper(Interface,Interface ## Coll
 %include CopulaInferenceResult.i
 %include CopulaInferenceAnalysis.i
 %include OptimizationAnalysis.i
+%include MultiObjectiveOptimizationAnalysisResult.i
 %include MultiObjectiveOptimizationAnalysis.i
 %include CalibrationAnalysisResult.i
 %include CalibrationAnalysis.i

@@ -145,6 +145,7 @@ ot_add_python_module (persalys persalys_module.i
                       CopulaInferenceResult.i CopulaInferenceResult_doc.i
                       CopulaInferenceAnalysis.i CopulaInferenceAnalysis_doc.i
                       OptimizationAnalysis.i OptimizationAnalysis_doc.i
+                      MultiObjectiveOptimizationAnalysisResult.i MultiObjectiveOptimizationAnalysisResult_doc.i
                       MultiObjectiveOptimizationAnalysis.i MultiObjectiveOptimizationAnalysis_doc.i
                       CalibrationAnalysis.i CalibrationAnalysis_doc.i
                       CalibrationAnalysisResult.i CalibrationAnalysisResult_doc.i

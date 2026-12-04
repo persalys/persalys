@@ -37,57 +37,6 @@ namespace PERSALYS
 CLASSNAMEINIT(MultiObjectiveOptimizationAnalysis)
 static Factory<MultiObjectiveOptimizationAnalysis> Factory_MultiObjectiveOptimizationAnalysis;
 
-CLASSNAMEINIT(MultiObjectiveOptimizationAnalysisResult)
-static Factory<MultiObjectiveOptimizationAnalysisResult> Factory_MultiObjectiveOptimizationAnalysisResult;
-
-MultiObjectiveOptimizationAnalysisResult::MultiObjectiveOptimizationAnalysisResult()
-  : PersistentObject()
-{
-}
-
-/* Virtual constructor */
-MultiObjectiveOptimizationAnalysisResult* MultiObjectiveOptimizationAnalysisResult::clone() const
-{
-  return new MultiObjectiveOptimizationAnalysisResult(*this);
-}
-
-OptimizationResult MultiObjectiveOptimizationAnalysisResult::getOptimizationResult() const
-{
-  return optimizationResult_;
-}
-
-void MultiObjectiveOptimizationAnalysisResult::setOptimizationResult(const OptimizationResult& result)
-{
-  optimizationResult_ = result;
-}
-
-void MultiObjectiveOptimizationAnalysisResult::save(Advocate & adv) const
-{
-  PersistentObject::save(adv);
-  adv.saveAttribute("fronts_", fronts_);
-  adv.saveAttribute("finalPop_", finalPop_);
-  adv.saveAttribute("optimizationResult_", optimizationResult_);
-}
-
-void MultiObjectiveOptimizationAnalysisResult::load(Advocate & adv)
-{
-  PersistentObject::load(adv);
-  adv.loadAttribute("fronts_", fronts_);
-  adv.loadAttribute("finalPop_", finalPop_);
-  if (adv.hasAttribute("optimizationResult_"))
-    adv.loadAttribute("optimizationResult_", optimizationResult_);
-}
-
-String MultiObjectiveOptimizationAnalysisResult::__repr__() const
-{
-  OSS oss;
-  oss << "class=" << GetClassName()
-      << " fronts=" << getFronts()
-      << " finalPop=" << getFinalPop()
-      << " optimizationResult=" << getOptimizationResult();
-  return oss;
-}
-
 Description MultiObjectiveOptimizationAnalysis::GetSolverNames(const Interval& bounds,
     const Indices& types,
     const Function& eqFunc,
