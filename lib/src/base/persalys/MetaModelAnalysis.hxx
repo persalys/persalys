@@ -86,7 +86,7 @@ protected:
   virtual OT::Function runAlgo(const OT::Sample& inputSample, const OT::Sample& outputSample);
   virtual OT::Function runAlgoMarginal(const OT::Sample& inputSample, const OT::Sample& outputSample);
 
-  void buildMetaModel(MetaModelAnalysisResult& result, const OT::Function& function);
+  void buildMetaModel(MetaModelAnalysisResult& result, const OT::Function& function) const;
   void computeError(const OT::Sample& metaOutSample, const OT::Sample& outSample, OT::Point& mse, OT::Point& q2);
   void validateMetaModelResult(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
   virtual void computeAnalyticalValidation(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
@@ -97,16 +97,16 @@ protected:
   OT::PointWithDescription getKFoldValidationParameters() const;
 
 protected:
-  OT::Distribution distribution_;
-  bool isDistributionComputed_ = false;
-  bool analyticalValidation_ = true;
-  bool testSampleValidation_ = false;
-  bool kFoldValidation_ = false;
-  bool leaveOneOutValidation_ = false;
-  OT::UnsignedInteger percentageTestSample_ = 20;
-  OT::UnsignedInteger seedTestSample_ = 0;
-  OT::UnsignedInteger nbFolds_ = 5;
-  OT::UnsignedInteger seedKFold_ = 0;
+  OT::Distribution    distribution_;
+  OT::Bool            isDistributionComputed_ = false;
+  OT::Bool            analyticalValidation_   = true;
+  OT::Bool            testSampleValidation_   = false;
+  OT::Bool            kFoldValidation_        = false;
+  OT::Bool            leaveOneOutValidation_  = false;
+  OT::UnsignedInteger percentageTestSample_   = 20;
+  OT::UnsignedInteger seedTestSample_         = 0;
+  OT::UnsignedInteger nbFolds_                = 5;
+  OT::UnsignedInteger seedKFold_              = 0;
 };
 }
 #endif

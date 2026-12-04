@@ -43,6 +43,8 @@
 #include <QMessageBox>
 #include <QApplication>
 
+#include <exception>
+
 using namespace OT;
 
 namespace PERSALYS
@@ -88,10 +90,7 @@ void AnalysisItem::buildActions()
   {
     convertAction_ = new QAction(tr("Convert metamodel into physical model"), this);
     convertAction_->setStatusTip(tr("Add the metamodel in the study tree"));
-    connect(convertAction_, &QAction::triggered, [this](){
-      const auto * analysis = dynamic_cast<MetaModelAnalysis*>(analysis_.getImplementation().get());
-      getParentStudyItem()->appendMetaModelItem(analysis->getMetaModel());
-    });
+    connect(convertAction_, &QAction::triggered, this, &AnalysisItem::convertMetaModel);
     convertAction_->setEnabled(analysis_.getImplementation()->hasValidResult());
     appendAction(convertAction_);
 
@@ -103,10 +102,7 @@ void AnalysisItem::buildActions()
 
     exportAction_ = new QAction(tr("Export metamodel"), this);
     exportAction_->setStatusTip(tr("Export to an independent Python script"));
-    connect(exportAction_, &QAction::triggered, [this](){
-      const auto * analysis = dynamic_cast<MetaModelAnalysis*>(analysis_.getImplementation().get());
-      emit pythonMetamodelExportRequested(analysis->getMetaModel());
-    });
+    connect(exportAction_, &QAction::triggered, this, &AnalysisItem::exportMetaModel);
     exportAction_->setEnabled(analysis_.getImplementation()->hasValidResult());
     appendAction(exportAction_);
   }
@@ -264,6 +260,64 @@ void AnalysisItem::modifyAnalysis()
   }
 }
 
+void AnalysisItem::convertMetaModel()
+{
+  try
+  {
+    const auto * analysis = dynamic_cast<MetaModelAnalysis*>(analysis_.getImplementation().get());
+    if (!analysis || !getParentStudyItem())
+    {
+      QMessageBox::warning(QApplication::activeWindow(),
+                           tr("Impossible to convert the metamodel"),
+                           tr("The metamodel could not be retrieved."));
+      return;
+    }
+    getParentStudyItem()->appendMetaModelItem(analysis->getMetaModel());
+  }
+  catch (const std::exception & e)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to convert the metamodel"),
+                         e.what());
+  }
+  catch (...)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to convert the metamodel"),
+                         tr("An unknown error occurred."));
+  }
+}
+
+
+void AnalysisItem::exportMetaModel()
+{
+  try
+  {
+    const auto * analysis = dynamic_cast<MetaModelAnalysis*>(analysis_.getImplementation().get());
+    if (!analysis)
+    {
+      QMessageBox::warning(QApplication::activeWindow(),
+                           tr("Impossible to export the metamodel"),
+                           tr("The metamodel could not be retrieved."));
+      return;
+    }
+    emit pythonMetamodelExportRequested(analysis->getMetaModel());
+  }
+  catch (const std::exception & e)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to export the metamodel"),
+                         e.what());
+  }
+  catch (...)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to export the metamodel"),
+                         tr("An unknown error occurred."));
+  }
+}
+
+
 void AnalysisItem::addPythonMetaModel()
 {
   try
@@ -271,13 +325,15 @@ void AnalysisItem::addPythonMetaModel()
     const auto * analysis = dynamic_cast<MetaModelAnalysis*>(analysis_.getImplementation().get());
     getParentStudyItem()->appendPythonMetaModelItem(analysis->asPythonPhysicalModel(getParentStudyItem()->getStudy()));
   }
-  catch (InvalidArgumentException &e)
+  catch (const InvalidArgumentException & e)
   {
-    QMessageBox::warning(QApplication::activeWindow(), tr("Impossible to retrieve the metamodel via Persalys Python API"), e.what());
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to retrieve the metamodel via Persalys Python API"),
+                         e.what());
   }
-  catch (DuplicateItemException &e)
+  catch (const DuplicateItemException & e)
   {
-    QString warningTitle(tr("Impossible to retrieve the metamodel via Persalys Python API"));
+    QString warningTitle(tr("Impossible to add the metamodel as a Python model"));
     QString warningMessage;
     if (e.getItemType() == DuplicateItemException::ItemType::Study)
       warningMessage = tr("Two or more studies are opened with name %1. Try renaming one.").arg(getParentStudyItem()->getStudy().getName().c_str());
@@ -287,6 +343,18 @@ void AnalysisItem::addPythonMetaModel()
       warningMessage = e.what();
     
     QMessageBox::warning(QApplication::activeWindow(), warningTitle, warningMessage);
+  }
+  catch (const std::exception & e)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to add the metamodel as a Python model"),
+                         e.what());
+  }
+  catch (...)
+  {
+    QMessageBox::warning(QApplication::activeWindow(),
+                         tr("Impossible to add the metamodel as a Python model"),
+                         tr("An unknown error occurred."));
   }
 }
 

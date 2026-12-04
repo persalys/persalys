@@ -252,7 +252,7 @@ Sample MetaModelAnalysis::getEffectiveOutputSample() const
 }
 
 
-void MetaModelAnalysis::buildMetaModel(MetaModelAnalysisResult& result, const Function& function)
+void MetaModelAnalysis::buildMetaModel(MetaModelAnalysisResult& result, const Function& function) const
 {
   MetaModel metaModel(getName(), function);
 

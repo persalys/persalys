@@ -328,6 +328,7 @@ void StudyItem::appendItem(const DesignOfExperiment &dataModel)
 
 String StudyItem::appendMetaModelItem(PhysicalModel metaModel)
 {
+  metaModel = PhysicalModel(metaModel.getImplementation().get()->clone());
   const String symbolicName("Symbolic_"+metaModel.getName());
   if (!study_.hasPhysicalModelNamed(symbolicName))
   {

@@ -34,7 +34,7 @@ class PERSALYS_VIEW_API StudyManager : public QObject
   Q_OBJECT
 
 public:
-  StudyManager(MainWidget * mainWidget, QObject *parent = nullptr);
+  explicit StudyManager(MainWidget * mainWidget, QObject *parent = nullptr);
 
   bool analysisInProgress() const;
 
@@ -55,7 +55,7 @@ public slots:
   void openImportEvaluationsWizard(const QObject *item, const Analysis &analysis);
 
   // open windows
-  void openAnalysisWindow(QObject* item, const Analysis& analysis);
+  void openAnalysisWindow(const QObject* item, const Analysis& analysis);
 
   // create windows
   void createWindow(Item *item);

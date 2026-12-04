@@ -19,12 +19,18 @@
  *
  */
 #include <QApplication>
+#include <QDebug>
+#include <QMessageBox>
 #include <QSettings>
 #include <QTranslator>
 #include <QThread>
 
 #include "persalys/MainWindow.hxx"
 #include "persalys/PythonEnvironment.hxx"
+
+#include <atomic>
+#include <exception>
+#include <iostream>
 
 #ifdef PERSALYS_HAVE_PARAVIEW
 #include <QSurfaceFormat>
@@ -99,6 +105,82 @@ static void PrintStack(int signum)
 }
 #endif
 
+
+// Last-resort exception barrier: Qt does not support exceptions propagating
+// through its event dispatch code.
+class PersalysApplication : public QApplication
+{
+public:
+  PersalysApplication(int & argc, char ** argv)
+    : QApplication(argc, argv)
+  {
+  }
+
+  bool notify(QObject * receiver, QEvent * event) override
+  {
+    try
+    {
+      return QApplication::notify(receiver, event);
+    }
+    catch (const std::exception & exc)
+    {
+      reportException(receiver, event, exc.what());
+    }
+    catch (...)
+    {
+      reportException(receiver, event, "unknown exception", false);
+    }
+    return false;
+  }
+
+private:
+  void reportException(const QObject * receiver,
+                       const QEvent * event,
+                       const char * message,
+                       const bool knownException = true) noexcept
+  {
+    // An exception thrown while reporting an exception must not open
+    // another dialog or escape through Qt again.
+    if (reportingException_.exchange(true))
+      return;
+
+    try
+    {
+      const QString receiverName = receiver ? receiver->metaObject()->className() : "null";
+      qCritical().noquote() << "Unhandled exception while processing event"
+                            << (event ? static_cast<int>(event->type()) : -1)
+                            << "for" << receiverName << ":" << message;
+
+      // if we are currently executing on the GUI thread
+      if (QThread::currentThread() == thread())
+      {
+        // Safe to use QMessageBox and other widgets.
+        
+        const QString title = QCoreApplication::translate("PersalysApplication",
+                                                          "Unexpected error");
+        const QString text = knownException
+          ? QCoreApplication::translate("PersalysApplication",
+              "An unexpected error occurred:\n%1\n\n"
+              "Persalys will try to continue. Save your study and restart "
+              "the application if the problem persists.").arg(QString::fromUtf8(message))
+          : QCoreApplication::translate("PersalysApplication",
+              "An unknown error occurred.\n\n"
+              "Persalys will try to continue. Save your study and restart "
+              "the application if the problem persists.");
+        QMessageBox::critical(QApplication::activeWindow(), title, text);
+      }
+    }
+    catch (...)
+    {
+      // Reporting must never throw through Qt's event loop.
+    }
+
+    reportingException_ = false;
+  }
+
+  std::atomic_bool reportingException_{false};
+};
+
 using namespace PERSALYS;
 
 int main(int argc, char *argv[])
@@ -120,7 +202,7 @@ int main(int argc, char *argv[])
 #endif
 
     // Application
-    QApplication app(argc, argv);
+    PersalysApplication app(argc, argv);
 
 #ifdef PERSALYS_HAVE_PARAVIEW
     QSurfaceFormat::setDefaultFormat(QVTKRenderWindowAdapter::defaultFormat(false));
@@ -161,6 +243,14 @@ int main(int argc, char *argv[])
   catch (const std::exception& exc)
   {
     std::cerr << exc.what() << std::endl;
+#ifdef PERSALYS_STACKTRACE
+    PrintStack(0);
+#endif
+    return EXIT_FAILURE;
+  }
+  catch (...)
+  {
+    std::cerr << "An unknown exception occurred during Persalys startup." << std::endl;
 #ifdef PERSALYS_STACKTRACE
     PrintStack(0);
 #endif
