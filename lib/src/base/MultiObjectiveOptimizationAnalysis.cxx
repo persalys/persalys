@@ -37,43 +37,6 @@ namespace PERSALYS
 CLASSNAMEINIT(MultiObjectiveOptimizationAnalysis)
 static Factory<MultiObjectiveOptimizationAnalysis> Factory_MultiObjectiveOptimizationAnalysis;
 
-CLASSNAMEINIT(MultiObjectiveOptimizationAnalysisResult)
-static Factory<MultiObjectiveOptimizationAnalysisResult> Factory_MultiObjectiveOptimizationAnalysisResult;
-
-MultiObjectiveOptimizationAnalysisResult::MultiObjectiveOptimizationAnalysisResult()
-  : PersistentObject()
-{
-}
-
-/* Virtual constructor */
-MultiObjectiveOptimizationAnalysisResult* MultiObjectiveOptimizationAnalysisResult::clone() const
-{
-  return new MultiObjectiveOptimizationAnalysisResult(*this);
-}
-
-void MultiObjectiveOptimizationAnalysisResult::save(Advocate & adv) const
-{
-  PersistentObject::save(adv);
-  adv.saveAttribute("fronts_", fronts_);
-  adv.saveAttribute("finalPop_", finalPop_);
-}
-
-void MultiObjectiveOptimizationAnalysisResult::load(Advocate & adv)
-{
-  PersistentObject::load(adv);
-  adv.loadAttribute("fronts_", fronts_);
-  adv.loadAttribute("finalPop_", finalPop_);
-}
-
-String MultiObjectiveOptimizationAnalysisResult::__repr__() const
-{
-  OSS oss;
-  oss << "class=" << GetClassName()
-      << " fronts=" << getFronts()
-      << " finalPop=" << getFinalPop();
-  return oss;
-}
-
 Description MultiObjectiveOptimizationAnalysis::GetSolverNames(const Interval& bounds,
     const Indices& types,
     const Function& eqFunc,
@@ -250,6 +213,7 @@ void MultiObjectiveOptimizationAnalysis::launch()
 
   // set result
   moResult_ = MultiObjectiveOptimizationAnalysisResult();
+  moResult_.setOptimizationResult(solver.getResult());
 
   // initialize final pop sample
   // X | Y | C_i | _feasibility_ | _front_index_

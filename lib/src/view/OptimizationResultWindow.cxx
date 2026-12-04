@@ -27,6 +27,7 @@
 #include "persalys/ParametersTableView.hxx"
 #include "persalys/WidgetBoundToDockWidget.hxx"
 #include "persalys/GraphConfigurationWidget.hxx"
+#include "persalys/QtTools.hxx"
 #include "persalys/TranslationManager.hxx"
 
 
@@ -167,6 +168,7 @@ void OptimizationResultWindow::buildInterface()
   QVBoxLayout * groupBoxLayout = new QVBoxLayout(groupBox);
   QStringList namesList;
   namesList << tr("Number of function evaluations")
+            << tr("Elapsed time")
             << tr("Absolute error")
             << tr("Relative error")
             << tr("Residual error")
@@ -174,6 +176,7 @@ void OptimizationResultWindow::buildInterface()
 
   QStringList valuesList;
   valuesList << QString::number(result_.getProblem().getObjective().getCallsNumber())
+             << QtOT::FormatDuration(result_.getTimeDuration())
              << QString::number(result_.getAbsoluteError())
              << QString::number(result_.getRelativeError())
              << QString::number(result_.getResidualError())

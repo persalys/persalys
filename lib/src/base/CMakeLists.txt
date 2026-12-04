@@ -68,8 +68,9 @@ set(BASE_SOURCEFILES PersalysResourceMap.cxx
                      CopulaInferenceSetResult.cxx
                      CopulaInferenceResult.cxx
                      CopulaInferenceAnalysis.cxx
-                     OptimizationAnalysis.cxx
-                     MultiObjectiveOptimizationAnalysis.cxx
+                      OptimizationAnalysis.cxx
+                      MultiObjectiveOptimizationAnalysisResult.cxx
+                      MultiObjectiveOptimizationAnalysis.cxx
                      PythonEnvironment.cxx
                      Observations.cxx
                      CalibrationAnalysis.cxx
@@ -184,6 +185,7 @@ ot_install_header_file ( CopulaInferenceSetResult.hxx )
 ot_install_header_file ( CopulaInferenceResult.hxx )
 ot_install_header_file ( CopulaInferenceAnalysis.hxx )
 ot_install_header_file ( OptimizationAnalysis.hxx )
+ot_install_header_file ( MultiObjectiveOptimizationAnalysisResult.hxx )
 ot_install_header_file ( MultiObjectiveOptimizationAnalysis.hxx )
 ot_install_header_file ( PythonEnvironment.hxx )
 ot_install_header_file ( Observations.hxx )

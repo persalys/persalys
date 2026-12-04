@@ -23,53 +23,11 @@
 #define PERSALYS_MULTIOBJECTIVEOPTIMIZATIONANALYSIS_HXX
 
 #include "OptimizationAnalysis.hxx"
+#include "persalys/MultiObjectiveOptimizationAnalysisResult.hxx"
 #include "openturns/Pagmo.hxx"
 
 namespace PERSALYS
 {
-class PERSALYS_BASE_API MultiObjectiveOptimizationAnalysisResult : public OT::PersistentObject
-{
-  CLASSNAME
-public:
-  /** Default constructor */
-  MultiObjectiveOptimizationAnalysisResult();
-
-  /** Virtual constructor */
-  MultiObjectiveOptimizationAnalysisResult * clone() const override;
-
-  OT::Collection<OT::Sample> getFronts() const
-  {
-    return fronts_;
-  };
-  void setFronts(const OT::Collection<OT::Sample>& fronts)
-  {
-    fronts_ = fronts;
-  };
-
-  OT::Sample getFinalPop() const
-  {
-    return finalPop_;
-  };
-  void setFinalPop(const OT::Sample& finalPop)
-  {
-    finalPop_ = finalPop;
-  };
-
-  /** Method save() stores the object through the StorageManager */
-  void save(OT::Advocate & adv) const override;
-
-  /** Method load() reloads the object from the StorageManager */
-  void load(OT::Advocate & adv) override;
-
-  /** String converter */
-  OT::String __repr__() const override;
-
-private:
-  OT::PersistentCollection<OT::Sample> fronts_;
-  OT::Sample finalPop_;
-
-};
-
 class PERSALYS_BASE_API MultiObjectiveOptimizationAnalysis : public OptimizationAnalysis
 {
   CLASSNAME

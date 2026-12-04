@@ -102,6 +102,22 @@ void MultiObjectiveOptimizationResultWindow::initialize(AnalysisItem * item)
   // tab : fronts
   QTabWidget * resultsTab = new QTabWidget;
 
+  // tab : Summary
+  QScrollArea * summaryScrollArea = new QScrollArea;
+  summaryScrollArea->setWidgetResizable(true);
+  QWidget * summaryTab = new QWidget;
+  QVBoxLayout * summaryLayout = new QVBoxLayout(summaryTab);
+  QStringList summaryNames;
+  summaryNames << tr("Number of function evaluations") << tr("Elapsed time");
+  const Scalar summaryElapsedTime = analysis->getElapsedTime();
+  QStringList summaryValues;
+  summaryValues << QString::number(result_.getOptimizationResult().getProblem().getObjective().getCallsNumber()) << QtOT::FormatDuration(summaryElapsedTime);
+  ParametersTableView * summaryTable = new ParametersTableView(summaryNames, summaryValues, true, true);
+  summaryLayout->addWidget(summaryTable, 0, Qt::AlignTop);
+  summaryLayout->addStretch();
+  summaryScrollArea->setWidget(summaryTab);
+  resultsTab->addTab(summaryScrollArea, tr("Summary"));
+
   QScrollArea* scrollArea = new QScrollArea;
   scrollArea->setWidgetResizable(true);
 
