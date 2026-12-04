@@ -21,6 +21,7 @@
 #include "persalys/ObservationsItem.hxx"
 
 #include "persalys/StudyItem.hxx"
+#include "persalys/PhysicalModelDiagramItem.hxx"
 
 #include <QDebug>
 
@@ -78,6 +79,17 @@ void ObservationsItem::appendItem(const Analysis &analysis)
   appendAnalysisItem(analysis);
   analysis.getImplementation().get()->addObserver(this);
   analysis.getImplementation().get()->addObserver(getParentStudyItem());
+
+  // calibration analyses are stored below the observations item but also drive
+  // the calibrated model export box of the physical model diagram
+  if (analysis.getImplementation()->getClassName() == "CalibrationAnalysis")
+  {
+    if (Observer * observer = designOfExperiment_.getPhysicalModel().getImplementation()->getObserver("PhysicalModelDiagramItem"))
+    {
+      if (auto * diagramItem = dynamic_cast<PhysicalModelDiagramItem*>(observer))
+        diagramItem->registerCalibrationAnalysis(analysis);
+    }
+  }
 }
 
 

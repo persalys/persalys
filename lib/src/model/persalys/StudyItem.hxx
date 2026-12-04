@@ -48,6 +48,7 @@ public:
 
   OT::String appendMetaModelItem(PhysicalModel metaModel);
   OT::String appendPythonMetaModelItem(PhysicalModel metaModel);
+  OT::String appendCalibratedModelItem(PhysicalModel calibratedModel);
 
   QVariant data(int role) const override;
   void setData(const QVariant & value, int role) override;

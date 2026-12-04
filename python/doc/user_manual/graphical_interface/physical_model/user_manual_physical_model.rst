@@ -60,6 +60,11 @@ action is **Define stochastic input variables and the dependence** (below the ma
 this action is available only if the user defines at least one input variable in the physical model. So,
 here the only option of the user is to complete the model.
 
+The **Export calibrated model** box becomes available once a calibration analysis of the model
+has produced a valid result. It adds a new physical model to the study, in which the calibrated
+inputs are stochastic variables following the distribution of the calibrated parameters
+(see :ref:`Export the calibrated model <calibratedmodelexport>`).
+
 2- Definition
 =============
 

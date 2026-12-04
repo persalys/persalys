@@ -1127,6 +1127,7 @@ the observations item.
 Its context menu has the following actions:
   - **Rename**: Rename the analysis
   - **Modify**: Reopen the setting window to change the analysis parameters
+  - **Export calibrated model**: Add a new physical model configured with the calibration result
   - **Remove**: Remove the analysis
 
 This item is associated with a window showing the parameter list, a
@@ -1333,4 +1334,72 @@ The results window gathers the following tabs:
 
 - The **Parameters** tab reminds the user of all the parameters values to perform the analysis.
 
+
+
+.. _calibratedmodelexport:
+
+7-4 Export the calibrated model
+'''''''''''''''''''''''''''''''
+
+Once a calibration has produced a valid result, a new physical model can be added to the study:
+  - with the **Export calibrated model** action in the context menu of the calibration analysis
+  - with the **Export calibrated model** box of the physical model diagram
+
+The diagram box opens a window listing the valid calibrations of the model, from which the
+calibration to export can be selected.
+
+The source physical model is left unchanged. In the new model:
+  - each calibrated input is a stochastic input. Its default value is the calibrated value
+    (the maximum a posteriori of the parameters) and its distribution is the corresponding
+    marginal of the distribution of the calibrated parameters, described below;
+  - the dependence between the calibrated inputs is transferred when the parameters are not
+    independent, through the copula of the distribution of the calibrated parameters;
+  - inputs explicitly fixed during the calibration are fixed at their configured values;
+  - the other inputs are unchanged.
+
+The distribution of the calibrated parameters depends on the method:
+
+  - **linear methods** (least squares and Gaussian) and **non linear methods without Bootstrap
+    resampling**: the calibration result is a multivariate normal distribution centered on the
+    calibrated value, obtained by linearizing the model around it. Its covariance matrix is:
+
+      - for the least squares methods :math:`\hat{\sigma}^2 (J^T J)^{-1}`, where :math:`J` is
+        the Jacobian of the residuals with respect to the parameters at the calibrated value and
+        :math:`\hat{\sigma}^2` the variance of the residuals estimated from the observations
+        (sum of the squared residuals divided by the number of residuals minus the number of
+        calibrated parameters);
+      - for the Gaussian methods the covariance of the Gaussian posterior, obtained by combining
+        the prior distribution and the observations error covariance entered in the wizard, the
+        model being linearized around the calibrated value.
+
+    These distributions are meaningful when the model is close to linear in the range of the
+    parameter uncertainty.
+
+  - **non linear methods with Bootstrap resampling**: the calibration is performed again on
+    samples drawn with replacement from the observations. The calibration result then describes
+    the distribution of the calibrated value under resampling, estimated from the resampled
+    values by kernel smoothing. This is neither a posterior distribution nor a normal
+    distribution, so it cannot be used as is in a physical model: the calibrated inputs use the
+    normal distribution having the same mean vector and the same covariance matrix as this
+    distribution. Therefore:
+
+      - the shape of the distribution is approximated by a Gaussian one: skewed or multimodal
+        distributions of the resampled values are not reproduced;
+      - the covariance matrix includes the variance contributed by the kernel smoothing;
+      - the default value of the calibrated inputs is the calibrated value, which differs
+        slightly from the mean of the distribution.
+
+    When the covariance matrix of this distribution is not positive definite (for instance when
+    a parameter is blocked at a bound of the calibration), the normal distribution cannot be
+    built and the calibrated inputs are exported as deterministic inputs fixed at the
+    calibrated values.
+
+.. note::
+  The distribution of the calibrated parameters is not truncated by the bounds of the
+  calibration, so a normal distribution may give values outside of them (for example negative
+  values for a parameter which must be positive). Check that the exported standard deviations
+  are small enough for your application.
+
+The exported model can then be used for any other analysis, such as a design of experiments,
+a sensitivity analysis or a reliability analysis.
 - The **Model** tab shows the model content used to perform the analysis.

@@ -35,6 +35,7 @@
 #include "persalys/MultiObjectiveOptimizationAnalysis.hxx"
 #include "persalys/SobolAnalysis.hxx"
 #include "persalys/MonteCarloAnalysis.hxx"
+#include "persalys/AnalysisItem.hxx"
 
 #include <openturns/PlatformInfo.hxx>
 
@@ -199,6 +200,9 @@ void PhysicalModelDiagramItem::updateDiagramBoxesValidity()
   validity = physicalModel_.isValid() && physicalModel_.getInputDimension() > 1 && observationsCounter_ > 0;
   qErrorMessage = tr("Define observations of the model");
   emit observationsNumberValidityChanged(validity, qErrorMessage);
+  validity = physicalModel_.isValid() && calibratedModelCounter_ > 0;
+  qErrorMessage = validity ? QString() : tr("Run a calibration analysis first");
+  emit calibratedModelNumberValidityChanged(validity, qErrorMessage);
 }
 
 
@@ -430,10 +434,27 @@ void PhysicalModelDiagramItem::appendItem(const Analysis& analysis)
   else
   {
     appendAnalysisItem(analysis);
+    if (analysisName == "CalibrationAnalysis")
+      registerCalibrationAnalysis(analysis);
   }
 
   analysis.getImplementation().get()->addObserver(this);
   analysis.getImplementation().get()->addObserver(getParentStudyItem());
+}
+
+
+void PhysicalModelDiagramItem::registerCalibrationAnalysis(const Analysis & analysis)
+{
+  if (const auto * analysisItem = dynamic_cast<AnalysisItem*>(analysis.getImplementation()->getObserver("AnalysisItem")))
+    connect(analysisItem, &AnalysisItem::calibratedModelAvailabilityChanged,
+            this, &PhysicalModelDiagramItem::updateCalibratedModelCounter);
+
+  if (analysis.hasValidResult())
+    ++calibratedModelCounter_;
+
+  emit calibratedModelNumberValidityChanged(
+    physicalModel_.isValid() && calibratedModelCounter_ > 0,
+    calibratedModelCounter_ > 0 ? QString() : tr("Run a calibration analysis first"));
 }
 
 
@@ -502,6 +523,18 @@ void PhysicalModelDiagramItem::updateDesignEvaluationCounter(bool increment)
   emit doeEvaluationNumberValidityChanged(physicalModel_.isValid() && doeCounter_[1] > 0, tr("Define at least one design of experiments which contains output values"));
 }
 
+void PhysicalModelDiagramItem::updateCalibratedModelCounter(bool increment)
+{
+  // signal for diagram window : update diagram
+  if (increment)
+    ++calibratedModelCounter_;
+  else if (calibratedModelCounter_ > 0)
+    --calibratedModelCounter_;
+  emit calibratedModelNumberValidityChanged(
+    physicalModel_.isValid() && calibratedModelCounter_ > 0,
+    calibratedModelCounter_ > 0 ? QString() : tr("Run a calibration analysis first"));
+}
+
 void PhysicalModelDiagramItem::requestDesignOfExperimentRemoval(bool isValid)
 {
   // signal for diagram window : update diagram
@@ -517,6 +550,12 @@ void PhysicalModelDiagramItem::requestDesignOfExperimentExport()
 {
   // declared in ItemFactory, connected to StudyManager
   emit doeExportWizardRequested(getParentStudyItem());
+}
+
+void PhysicalModelDiagramItem::requestCalibratedModelExport()
+{
+  // declared in ItemFactory, connected to StudyManager
+  emit calibratedModelExportWizardRequested(getParentStudyItem(), physicalModel_);
 }
 
 }

@@ -30,7 +30,7 @@ class PERSALYS_BASE_API PhysicalModel : public OT::TypedInterfaceObject<Physical
   CLASSNAME
 
 public:
-  typedef OT::Pointer<PhysicalModelImplementation> Implementation;
+  using Implementation = OT::Pointer<PhysicalModelImplementation>;
 
   /** Default constructor */
   explicit PhysicalModel(const OT::String & name = "Unnamed");

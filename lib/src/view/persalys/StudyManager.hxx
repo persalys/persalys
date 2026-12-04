@@ -50,6 +50,7 @@ public slots:
   void openExtractDataFieldWizard(QObject *item, const Analysis& analysis);
   void openMetamodelExportWizard(QObject *item, const Analysis& model, const bool isGeneralWizard = false);
   void openDesignOfExperimentExportWizard(const QObject *item);
+  void openCalibratedModelExportWizard(const QObject *item, const PhysicalModel& physicalModel);
   void openProperties(Item* item) const;
   void modifyAnalysis(QObject* obj);
   void openImportEvaluationsWizard(const QObject *item, const Analysis &analysis);
