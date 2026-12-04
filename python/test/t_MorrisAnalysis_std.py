@@ -1,6 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
 ot.ResourceMap.SetAsUnsignedInteger("PythonPhysicalModel-DefaultProcessNumber", 2)
@@ -89,7 +90,6 @@ for i in range(20):
     inputs.append(persalys.Input("x" + str(i + 1), ot.Uniform(0, 1)))
 y = persalys.Output("y")
 y_fake = persalys.Output("y_fake")
-print(inputs)
 model = persalys.PythonPhysicalModel("MorrisModel", inputs, [y, y_fake], code)
 model.setProcessNumber(1)
 myStudy.add(model)
@@ -101,16 +101,33 @@ analysis.setLevel(4)
 analysis.setTrajectoriesNumber(4)
 analysis.setSeed(2)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
-print("error message=", analysis.getErrorMessage())
-print("result=", analysis.getResult())
-print("meanAbsEE =", analysis.getResult().getMeanAbsoluteElementaryEffects(0))
+assert analysis.getErrorMessage() == ""
+morrisResult = analysis.getResult()
+assert list(morrisResult.getInputsSelection(0)) == [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1]
+ott.assert_almost_equal(morrisResult.getNoEffectBoundary(0), 3.31443, 1e-4)
+ott.assert_almost_equal(
+    morrisResult.getMeanElementaryEffects(0),
+    [15.2911, -20.2674, 9.58904, 51.9031, 16.493, 38.612, 55.7186, 35.5755, 41.3717, 40.5778,
+     3.46456, 3.02507, -1.21817, 0.228778, 1.50345, 1.98003, 0.878264, -3.83339, -6.20619, 1.72736],
+    1e-4,
+)
+ott.assert_almost_equal(
+    morrisResult.getMeanAbsoluteElementaryEffects(0),
+    [64.661, 48.6508, 21.9031, 51.9031, 16.493, 38.612, 55.7186, 35.5755, 41.3717, 40.5778,
+     3.46456, 3.02507, 3.40685, 3.80306, 2.41175, 2.04517, 1.62762, 4.21211, 6.20619, 3.62001],
+    1e-4,
+)
+ott.assert_almost_equal(
+    morrisResult.getStandardDeviationElementaryEffects(0),
+    [75.6693, 59.2558, 26.4239, 8.67149, 7.36253, 4.57369, 7.5879, 2.63215, 3.53769, 4.09501,
+     1.05127, 1.57059, 4.59981, 4.86444, 2.80863, 2.86666, 1.88527, 3.183, 4.02771, 5.04727],
+    1e-4,
+)
 # script
 script = myStudy.getPythonScript()
 
 persalys.Study.Add(myStudy)
-print(script)
 exec(script)

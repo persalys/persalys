@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
+import os
 
 Study_0 = persalys.Study("Study_0")
 persalys.Study.Add(Study_0)
@@ -40,15 +42,22 @@ Study_0.add(PhysicalModel_1)
 mcAnalysis1 = persalys.FieldMonteCarloAnalysis("mcAnalysis1", PhysicalModel_1)
 mcAnalysis1.setMaximumCalls(30)
 Study_0.add(mcAnalysis1)
-print(mcAnalysis1)
+assert mcAnalysis1.getMaximumCalls() == 30
 
 mcAnalysis1.run()
 result1 = mcAnalysis1.getResult()
-print("result=", result1)
-print(
-    "eigen values=",
+assert result1.getProcessSample().getSize() == 30
+ott.assert_almost_equal(
     result1.getKarhunenLoeveResults()[0].getEigenvalues(),
+    [35286.2, 551.26, 270.795, 22.3289, 13.0978, 1.82423],
+    1e-3,
+    1e-3,
+)
+ott.assert_almost_equal(
     result1.getKarhunenLoeveResults()[1].getEigenvalues(),
+    [141145, 2205.04, 1083.18, 89.3155, 52.3911, 7.29694],
+    1e-3,
+    1e-3,
 )
 
 PhysicalModel_1.setParallel(True)
@@ -59,11 +68,15 @@ mcAnalysis2.setMaximumElapsedTime(50)
 mcAnalysis2.setBlockSize(10)
 mcAnalysis2.setInterestVariables(["z2"])
 Study_0.add(mcAnalysis2)
-print(mcAnalysis2)
 
 mcAnalysis2.run()
 result2 = mcAnalysis2.getResult()
-print("eigen values=", result2.getKarhunenLoeveResults()[0].getEigenvalues())
+ott.assert_almost_equal(
+    result2.getKarhunenLoeveResults()[0].getEigenvalues(),
+    [110985, 2982.14, 1467.11, 162.664, 108.997, 26.8557, 11.3351, 4.82782],
+    1e-2,
+    1e-2,
+)
 
 # export z evaluation in csv
 processSample = mcAnalysis1.getResult().getProcessSample()
@@ -81,10 +94,12 @@ Study_0.add(dataModel)
 analysis3 = persalys.FieldKarhunenLoeveAnalysis("analysis3", dataModel)
 analysis3.run()
 result3 = analysis3.getResult()
-print(result1.getXiSamples()[0] == result3.getXiSamples()[0])
+assert result1.getXiSamples()[0] == result3.getXiSamples()[0]
 Study_0.add(analysis3)
 
 # script
 script = Study_0.getPythonScript()
-print(script)
 exec(script)
+
+if os.path.exists("zDoe.csv"):
+    os.remove("zDoe.csv")

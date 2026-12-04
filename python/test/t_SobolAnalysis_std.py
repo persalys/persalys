@@ -1,8 +1,10 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
+ot.RandomGenerator.SetSeed(0)
 myStudy = persalys.Study("myStudy")
 
 # Model
@@ -28,22 +30,25 @@ analysis.setSeed(2)
 analysis.setReplicationSize(250)
 analysis.setBlockSize(4)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
-print("result=", analysis.getResult())
+result = analysis.getResult()
+ott.assert_almost_equal(result.getFirstOrderIndices()[0], [0.900967, 0.0220335], 1e-2)
+ott.assert_almost_equal(result.getTotalIndices()[0], [0.985481, 0.0912614], 1e-2)
 
 # Sobol ##
 analysis2 = persalys.SobolAnalysis("aSobol2", model)
 analysis2.setMaximumConfidenceIntervalLength(0.2)
 analysis2.setMaximumElapsedTime(100000)
+analysis2.setSeed(0)
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
-print("result=", analysis2.getResult())
+result2 = analysis2.getResult()
+ott.assert_almost_equal(result2.getFirstOrderIndices()[0], [0.892832, 0.153005], 1e-2)
+ott.assert_almost_equal(result2.getTotalIndices()[0], [0.870144, 0.107257], 1e-2)
 
 # Sobol ##
 X2 = persalys.Input("x2", 10)
@@ -58,12 +63,12 @@ analysis3.setBlockSize(4)
 analysis3.setSeed(2)
 analysis3.setInterestVariables(["y1"])
 myStudy.add(analysis3)
-print(analysis3)
 
 analysis3.run()
 
 result3 = analysis3.getResult()
-print("result=", result3)
+ott.assert_almost_equal(result3.getFirstOrderIndices()[0], [0.90921, 0.115756], 1e-2)
+ott.assert_almost_equal(result3.getTotalIndices()[0], [0.92307, 0.0973193], 1e-2)
 
 # Sobol - test BatchFailedException handling ##
 
@@ -102,5 +107,4 @@ assert result4.getTotalIndices().getSize() == 0
 persalys.Study.Add(myStudy)
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

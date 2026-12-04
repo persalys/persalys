@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 import os
 
@@ -32,9 +32,8 @@ obs = persalys.Observations(
     "obs", model, filename, [7, 3], [6, 2], ["X3", "X1"], ["Y2", "Y1"]
 )
 anOTStudy.add(obs)
-print("obs=", obs)
 
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     obs.getSample(), sample.getMarginal([3, 7, 2, 6]), 1e-16
 )
 
@@ -42,33 +41,21 @@ openturns.testing.assert_almost_equal(
 sample2 = sample * 3
 sample2.exportToCSVFile(filename)
 obs.setFileName(filename, [7, 3], [6, 2], ["X3", "X1"], ["Y2", "Y1"])
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     obs.getSample(), sample2.getMarginal([3, 7, 2, 6]), 1e-16
 )
 
 # - change columns
 obs.setColumns([4, 5], ["X3", "X1"], [3, 0], ["Y2", "Y1"])
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     obs.getSample(), sample2.getMarginal([5, 4, 0, 3]), 1e-16
 )
 
-try:
+with ott.assert_raises(Exception):
     obs.setColumns([4, 5, 0], ["X3", "X1"], [3, 0], ["Y2", "Y1"])
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s" % ("InvalidArgumentException" in str(e))
-    )
 
-try:
+with ott.assert_raises(Exception):
     obs.setColumns([4, 5, 0], ["X0", "X1", "X2"], [], [])
-except Exception as e:
-    print(
-        "InvalidArgumentException occurred: %s"
-        % (
-            "InvalidArgumentException : Define observations for at least an output"
-            in str(e)
-        )
-    )
 
 obs.setColumns([4, 5, 1], ["X0", "X1", "X2"], [3, 0], ["Y1", "Y2"])
 assert obs.getSample().getDescription() == ["X0", "X1", "X2", "Y1", "Y2"]
@@ -84,15 +71,13 @@ outS = sample.getMarginal([6, 2])
 outS.setDescription(["Y2", "Y1"])
 obs2 = persalys.Observations("obs2", model, inS, outS)
 anOTStudy.add(obs2)
-print("obs2=", obs2)
 
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     obs2.getSample(), sample.getMarginal([3, 7, 2, 6]), 1e-16
 )
 
 # script
 script = anOTStudy.getPythonScript()
-print(script)
 exec(script)
 
 os.remove(filename)

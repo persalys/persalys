@@ -1,6 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
 myStudy = persalys.Study("myStudy")
@@ -22,26 +23,28 @@ analysis = persalys.ImportanceSamplingAnalysis("myIS", limitState)
 analysis.setMaximumCalls(1000)
 analysis.setBlockSize(10)
 analysis.setSeed(2)
-analysis.setStandardSpaceDesignPoints([[0., 0.]])
+analysis.setStandardSpaceDesignPoints([[0.0, 0.0]])
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
-print("result=", analysis.getResult())
+simResult = analysis.getResult().getSimulationResult()
+ott.assert_almost_equal(simResult.getProbabilityEstimate(), 6.9e-02, 1e-6)
+assert simResult.getOuterSampling() == 100
 
 # IS ##
 analysis2 = persalys.ImportanceSamplingAnalysis("myIS2", limitState)
 analysis2.setMaximumCoefficientOfVariation(0.02)
 analysis2.setMaximumElapsedTime(100000)
 analysis2.setBlockSize(100)
-analysis2.setStandardSpaceDesignPoints([[0., 0.]])
+analysis2.setStandardSpaceDesignPoints([[0.0, 0.0]])
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
-print("result=", analysis2.getResult())
+simResult2 = analysis2.getResult().getSimulationResult()
+ott.assert_almost_equal(simResult2.getProbabilityEstimate(), 7.684211e-02, 1e-6)
+assert simResult2.getOuterSampling() == 304
 
 # IS ##
 X2 = persalys.Input("X2", 2)
@@ -51,14 +54,15 @@ model.setFormula("Y0", "sin(X0) + 8*X1 + X2")
 analysis3 = persalys.ImportanceSamplingAnalysis("myIS3", limitState)
 analysis3.setMaximumCalls(1000)
 analysis3.setBlockSize(10)
-analysis3.setStandardSpaceDesignPoints([[0., 0.]])
+analysis3.setStandardSpaceDesignPoints([[0.0, 0.0]])
 myStudy.add(analysis3)
-print(analysis3)
 
 analysis3.run()
 
 result3 = analysis3.getResult()
-print("result=", result3)
+simResult3 = result3.getSimulationResult()
+ott.assert_almost_equal(simResult3.getProbabilityEstimate(), 1.272727e-01, 1e-6)
+assert simResult3.getOuterSampling() == 77
 
 # IS ##
 analysis4 = persalys.ImportanceSamplingAnalysis("myIS4", limitState)
@@ -68,14 +72,14 @@ analysis4.setMaximumCoefficientOfVariation(-1.0)
 analysis4.setStandardSpaceDesignPoints([[0.0686039, 1.14043]])
 
 myStudy.add(analysis4)
-print(analysis4)
 
 analysis4.run()
 
 result4 = analysis4.getResult()
-print("result=", result4)
+simResult4 = result4.getSimulationResult()
+ott.assert_almost_equal(simResult4.getProbabilityEstimate(), 1.124246e-01, 1e-6)
+assert simResult4.getOuterSampling() == 100
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

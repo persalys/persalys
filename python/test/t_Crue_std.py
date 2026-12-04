@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 
 myStudy = persalys.Study("myStudy")
@@ -43,7 +43,7 @@ montecarlo.run()
 montecarloResult = montecarlo.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     montecarloResult.getSimulationResult().getProbabilityEstimate(),
     9.999999999999946e-05,
     1e-6,
@@ -60,11 +60,10 @@ formIS.run()
 formISResult = formIS.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     formISResult.getSimulationResult().getProbabilityEstimate(), 0.00022, 1e-5, 1e-5
 )
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

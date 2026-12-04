@@ -44,7 +44,6 @@ types = [
 analysis.setVariablesType(types)
 myStudy.add(analysis)
 analysis.run()
-print("analysis=", analysis)
 results = analysis.getResult()
 
 # the fronts partition the final population
@@ -76,10 +75,6 @@ allY1 = [finalPop[i][iY1] for i in range(finalPop.getSize())]
 assert min(allY0) < 0.1, min(allY0)
 assert min(allY1) < 1.5, min(allY1)
 
-print("results=\n", results)
-print("final population=\n", results.getFinalPop())
-
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

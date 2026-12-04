@@ -47,13 +47,12 @@ model.setSSHHostname(ssh_hostname)
 if len(ssh_hostname) > 0:
     assert not model.isParallel()
 model.setParallel(False)
-print(output_file.checkOutputFile("outputRef.txt"))
+assert output_file.checkOutputFile("outputRef.txt")
 
 # single evaluation
 x = [1.0, 2.0, 3.0]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0])
 
 # sampling test
@@ -61,7 +60,6 @@ ot_function = model.getFunction()
 Y = ot.CompositeRandomVector(ot_function, ot.RandomVector(ot.Normal(3)))
 y = Y.getSample(50)
 mean, stddev = y.computeMean(), y.computeStandardDeviation()
-print(mean, stddev)
 ott.assert_almost_equal(mean, [0, 0], 0.3, 0.3)
 ott.assert_almost_equal(stddev, [math.sqrt(3.0), 1.415], 0.3, 0.3)
 
@@ -74,7 +72,6 @@ model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0, 27.0, 48.0])
 
 # mis-spelled function name
@@ -85,11 +82,8 @@ model = persalys.CouplingPhysicalModel("C", [step])
 model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
 f = model.getFunction()
-try:
+with ott.assert_raises(Exception):
     f(x)
-    print("FAIL")
-except Exception:
-    print("OK")
 
 # mis-spelled variable names
 step.setCode(
@@ -99,17 +93,11 @@ model = persalys.CouplingPhysicalModel("D", [step])
 model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
 f = model.getFunction()
-try:
+with ott.assert_raises(RuntimeError):
     f(x)
-    print("FAIL")
-except RuntimeError:
-    print("OK")
 
-try:
+with ott.assert_raises(TypeError):
     output_file.setVariables(["Y-0", "Y1"], ["Y0=", "Y1="], [0, 0], [0, 0], [0, 0])
-    print("FAIL")
-except TypeError:
-    print("OK")
 
 
 # cleanup
@@ -153,7 +141,6 @@ model.setParallel(False)
 x = [1.0, 2.0, 3.0]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0])
 
 # cleanup
@@ -197,7 +184,6 @@ x = [1.0, 2.0, 3.0]
 model.setCleanupWorkDirectory(False)
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0])
 
 # cleanup
@@ -242,7 +228,6 @@ model.setCleanupWorkDirectory(False)
 x = [1.0, 2.0, 3.0]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0])
 
 # reuse previous work dir, with an empty command
@@ -296,10 +281,9 @@ x = [1.0, 2.0, 3.0]
 f = persalys.PhysicalModel(model).getFunction()
 for i in range(5):
     y = f(x)
-print(y)
-print("n calls=", f.getEvaluationCallsNumber())
 
 ott.assert_almost_equal(y, [6.0, 7.0])
+assert f.getEvaluationCallsNumber() == 1
 cacheSample = ot.Sample.ImportFromTextFile("cache.csv", ";")
 assert cacheSample.getDimension() == model.getInputDimension() + model.getOutputDimension()
 
@@ -378,14 +362,13 @@ step4.setIsShell(True)
 model = persalys.CouplingPhysicalModel("multi", [step1, step2, step3, step4])
 model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
-print("input variables=", model.getInputNames())
-print("output variables=", model.getOutputNames())
+assert model.getInputNames() == ["X0", "X1", "X2", "X3", "X4"]
+assert model.getOutputNames() == ["Y0", "Y1", "Y2", "Z0"]
 
 # single evaluation
 x = [1.0, 2.0, 3.0, 4.0, 5.0]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [6.0, 7.0, 39.0, 146.0])
 
 # test environment override
@@ -399,14 +382,12 @@ model2 = persalys.CouplingPhysicalModel("envTest", [step1, step5])
 model2.setParallel(False)
 x = [1.0, 2.0, 3.0]
 f = model2.getFunction()
-try:
+with ott.assert_raises(Exception):
     y = f(x)
     # oddly conda still runs without PYTHONPATH/PYTHONHOME
     if "conda" in sys.version:
         raise ValueError("oh wow")
-    print("FAIL")
-except Exception:
-    print("OK")
+    raise AssertionError("should have failed")
 
 # cleanup
 os.remove("input1.txt.in")
