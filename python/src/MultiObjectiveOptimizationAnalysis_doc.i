@@ -179,3 +179,13 @@ finalPop : Collection of :class:`~openturns.Sample`
     Collection of fronts sample.
     Each collection item contains final points (Xi).
     The i^{th} items contains points from front_i."
+
+// ---------------------------------------------------------------------
+
+%feature("docstring") PERSALYS::MultiObjectiveOptimizationAnalysisResult::getOptimizationResult
+"Accessor to the underlying optimization result.
+
+Returns
+-------
+result : :class:`~openturns.OptimizationResult`
+    Optimization result containing elapsed time, number of calls, etc."

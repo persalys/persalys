@@ -55,6 +55,9 @@ public:
     finalPop_ = finalPop;
   };
 
+  OT::OptimizationResult getOptimizationResult() const;
+  void setOptimizationResult(const OT::OptimizationResult& result);
+
   /** Method save() stores the object through the StorageManager */
   void save(OT::Advocate & adv) const override;
 
@@ -67,6 +70,7 @@ public:
 private:
   OT::PersistentCollection<OT::Sample> fronts_;
   OT::Sample finalPop_;
+  OT::OptimizationResult optimizationResult_;
 
 };
 

@@ -51,11 +51,22 @@ MultiObjectiveOptimizationAnalysisResult* MultiObjectiveOptimizationAnalysisResu
   return new MultiObjectiveOptimizationAnalysisResult(*this);
 }
 
+OptimizationResult MultiObjectiveOptimizationAnalysisResult::getOptimizationResult() const
+{
+  return optimizationResult_;
+}
+
+void MultiObjectiveOptimizationAnalysisResult::setOptimizationResult(const OptimizationResult& result)
+{
+  optimizationResult_ = result;
+}
+
 void MultiObjectiveOptimizationAnalysisResult::save(Advocate & adv) const
 {
   PersistentObject::save(adv);
   adv.saveAttribute("fronts_", fronts_);
   adv.saveAttribute("finalPop_", finalPop_);
+  adv.saveAttribute("optimizationResult_", optimizationResult_);
 }
 
 void MultiObjectiveOptimizationAnalysisResult::load(Advocate & adv)
@@ -63,6 +74,8 @@ void MultiObjectiveOptimizationAnalysisResult::load(Advocate & adv)
   PersistentObject::load(adv);
   adv.loadAttribute("fronts_", fronts_);
   adv.loadAttribute("finalPop_", finalPop_);
+  if (adv.hasAttribute("optimizationResult_"))
+    adv.loadAttribute("optimizationResult_", optimizationResult_);
 }
 
 String MultiObjectiveOptimizationAnalysisResult::__repr__() const
@@ -70,7 +83,8 @@ String MultiObjectiveOptimizationAnalysisResult::__repr__() const
   OSS oss;
   oss << "class=" << GetClassName()
       << " fronts=" << getFronts()
-      << " finalPop=" << getFinalPop();
+      << " finalPop=" << getFinalPop()
+      << " optimizationResult=" << getOptimizationResult();
   return oss;
 }
 
@@ -250,6 +264,7 @@ void MultiObjectiveOptimizationAnalysis::launch()
 
   // set result
   moResult_ = MultiObjectiveOptimizationAnalysisResult();
+  moResult_.setOptimizationResult(solver.getResult());
 
   // initialize final pop sample
   // X | Y | C_i | _feasibility_ | _front_index_
