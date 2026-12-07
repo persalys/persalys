@@ -1,7 +1,6 @@
 #! /usr/bin/env python
 
 import openturns as ot
-import openturns.testing
 import persalys
 import os
 
@@ -18,7 +17,10 @@ importedDataset = persalys.ImportedDataset(filename, inColumns)
 model = persalys.DataModel("myDataModel", importedDataset)
 model.setType(persalys.DataModel.MC)
 myStudy.add(model)
-print(model)
+assert model.getName() == "myDataModel"
+assert model.getInputNames() == ["X0", "X2"]
+assert model.getOutputNames() == []
+assert model.getType() == persalys.DataModel.MC
 
 # Model 2
 model2 = persalys.SymbolicPhysicalModel(
@@ -30,7 +32,8 @@ myStudy.add(importedDOE)
 
 # script
 script = myStudy.getPythonScript()
-print(script)
+assert "myDataModel" in script
+exec(script)
 
 # save
 xmlFileName = "file_with_données.xml"
@@ -38,7 +41,7 @@ myStudy.save(xmlFileName)
 
 # open
 s = persalys.Study.Open("file_with_données.xml")
-print(s.getPythonScript())
+assert s.getPythonScript() == script
 
 os.remove(filename)
 os.remove(xmlFileName)

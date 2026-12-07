@@ -31,7 +31,7 @@ class PERSALYS_BASE_API CopulaInferenceResult : public EvaluationResult
   CLASSNAME
 
 public:
-  typedef OT::Collection<CopulaInferenceSetResult> CopulaInferenceSetResultCollection;
+  using CopulaInferenceSetResultCollection = OT::Collection<CopulaInferenceSetResult>;
 
   friend class CopulaInferenceAnalysis;
 

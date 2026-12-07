@@ -37,7 +37,6 @@ model.setSteps([step])
 x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [0.10662])
 
 os.remove(templateFile)

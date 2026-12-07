@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import os
 import persalys
 
@@ -41,7 +41,7 @@ myStudy.add(aDesign)
 aDesign.run()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     outputSample, aDesign.getResult().getDesignOfExperiment().getOutputSample(), 1e-5
 )
 
@@ -55,7 +55,7 @@ myStudy.add(anotherDesign)
 anotherDesign.run()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     aDesign.getResult().getDesignOfExperiment().getOutputSample(),
     anotherDesign.getResult().getDesignOfExperiment().getOutputSample(),
     1e-16,
@@ -70,7 +70,7 @@ taylorExpansionsMoments.run()
 taylorExpansionsMomentsResult = taylorExpansionsMoments.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     0.059730458221, taylorExpansionsMomentsResult.getMeanFirstOrder()[0], 1e-13
 )
 
@@ -83,16 +83,16 @@ montecarlo.run()
 montecarloResult = montecarlo.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     0.0597109963361, montecarloResult.getMean()[3][0], 1e-13
 )
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     0.0114128746587, montecarloResult.getStandardDeviation()[3][0], 1e-13
 )
 
 meanCI = montecarloResult.getMeanConfidenceInterval()
-openturns.testing.assert_almost_equal(0.0590036320343, meanCI.getLowerBound()[3], 1e-13)
-openturns.testing.assert_almost_equal(0.0604183606379, meanCI.getUpperBound()[3], 1e-13)
+ott.assert_almost_equal(0.0590036320343, meanCI.getLowerBound()[3], 1e-13)
+ott.assert_almost_equal(0.0604183606379, meanCI.getUpperBound()[3], 1e-13)
 
 # Sobol ##
 sobol = persalys.SobolAnalysis("mySobol", model)
@@ -105,10 +105,10 @@ sobolResult = sobol.getResult()
 # Comparaison
 firstOrderIndicesValues = [[0.643987, 0.0183602, 0.255834]]
 totalIndicesValues = [[0.610267, 0.0494237, 0.280706]]
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     firstOrderIndicesValues, sobolResult.getFirstOrderIndices(), 1e-6
 )
-openturns.testing.assert_almost_equal(
+ott.assert_almost_equal(
     totalIndicesValues, sobolResult.getTotalIndices(), 1e-6
 )
 
@@ -119,9 +119,9 @@ src.run()
 srcResult = src.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(0.628946, srcResult.getIndices()[0][0], 3e-2)
-openturns.testing.assert_almost_equal(0.0476118, srcResult.getIndices()[0][1], 3e-2)
-openturns.testing.assert_almost_equal(0.318226, srcResult.getIndices()[0][2], 3e-2)
+ott.assert_almost_equal(0.628946, srcResult.getIndices()[0][0], 3e-2)
+ott.assert_almost_equal(0.0476118, srcResult.getIndices()[0][1], 3e-2)
+ott.assert_almost_equal(0.318226, srcResult.getIndices()[0][2], 3e-2)
 
 # Chaos ##
 values = [
@@ -176,12 +176,11 @@ chaos.run()
 chaosResult = chaos.getResult()
 
 # Comparaison
-openturns.testing.assert_almost_equal(chaosResult.getSobolResult().getFirstOrderIndices()[0], [0.63572, 0.0480642, 0.316216])
-openturns.testing.assert_almost_equal(chaosResult.getSobolResult().getTotalIndices()[0], [0.63572, 0.0480642, 0.316216])
+ott.assert_almost_equal(chaosResult.getSobolResult().getFirstOrderIndices()[0], [0.63572, 0.0480642, 0.316216])
+ott.assert_almost_equal(chaosResult.getSobolResult().getTotalIndices()[0], [0.63572, 0.0480642, 0.316216])
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 os.remove(filename)

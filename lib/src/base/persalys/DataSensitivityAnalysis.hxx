@@ -58,7 +58,7 @@ public:
   using Type = DataSensitivityAnalysisResult::Type;
   using HSICType = DataSensitivityAnalysisResult::HSICType;
 
-  typedef OT::Collection<OT::CovarianceModel> CovarianceModelCollection;
+  using CovarianceModelCollection = OT::Collection<OT::CovarianceModel>;
 
   /** constructors */
   DataSensitivityAnalysis() = default;

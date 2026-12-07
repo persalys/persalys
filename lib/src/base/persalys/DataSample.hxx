@@ -30,7 +30,7 @@ namespace PERSALYS
 class PERSALYS_BASE_API DataSample : public OT::PersistentObject
 {
 public:
-  typedef OT::Collection<OT::Sample> SampleCollection;
+  using SampleCollection = OT::Collection<OT::Sample>;
 
   /** Default constructor */
   DataSample();

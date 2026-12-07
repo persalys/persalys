@@ -3,8 +3,10 @@
 import multiprocessing
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
+
+ot.RandomGenerator.SetSeed(0)
 
 myStudy = persalys.Study("myStudy")
 
@@ -20,14 +22,14 @@ model = persalys.PythonPhysicalModel("myPhysicalModel", [R, F], [G], code)
 myStudy.add(model)
 
 f = model.getFunction()
-print(f([300.0, 75000.0]))
+ott.assert_almost_equal(f([300.0, 75000.0]), [61.2676], 1e-4)
 
 # several outputs
 model.setCode(
     "from math import pi\n\ndef _exec(R, F):\n    G =  6*F\n    H = 42.0\n    return G, H\n"
 )
 f = model.getFunction()
-print(f([300.0, 75000.0]))
+ott.assert_almost_equal(f([300.0, 75000.0]), [450000, 42])
 
 # test operator() (sample)
 model.setCode(
@@ -36,8 +38,8 @@ model.setCode(
 model.setParallel(True)
 model.setProcessNumber(2)
 f = model.getFunction()
-print(f([[300.0, 75000.0]]))
-print(f([[300.0, 75000.0], [400.0, 74000.0]]))
+ott.assert_almost_equal(f([[300.0, 75000.0]]), [[361.268]], 1e-3)
+ott.assert_almost_equal(f([[300.0, 75000.0], [400.0, 74000.0]]), [[361.268], [564.451]], 1e-3)
 
 # test operator() (sample)
 code = "from math import pi\nimport time\ndef _exec(R, F):\n"
@@ -51,7 +53,11 @@ plan_0 = persalys.FixedDesignOfExperiment(
 plan_0.setBlockSize(2)
 myStudy.add(plan_0)
 plan_0.run()
-print("Sample :\n %s" % plan_0.getResult().getDesignOfExperiment().getSample())
+ott.assert_almost_equal(
+    plan_0.getResult().getDesignOfExperiment().getSample(),
+    [[300.0, 75000.0, 361.268], [400.0, 74000.0, 564.451]],
+    1e-3,
+)
 
 # model with an error
 model.setCode(
@@ -59,12 +65,8 @@ model.setCode(
 )
 model.setParallel(True)
 f = model.getFunction()
-try:
-    print(f([[300.0, 75000.0]]))
-except Exception as e:
-    ok = "ZeroDivisionError" in str(e)
-    print(f"ZeroDivisionError occurred: {ok}")
-    print("Error on the line 4 : %s" % ("line 4" in str(e)))
+with ott.assert_raises(Exception):
+    f([[300.0, 75000.0]])
 
 # the workers must be started once and reused by the following batches: restarting them
 # for every batch used to cost far more than the evaluation itself, which made a block
@@ -78,15 +80,14 @@ model.setProcessNumber(2)
 f = model.getFunction()
 
 f([[300.0, 75000.0], [400.0, 74000.0], [500.0, 73000.0]])
-print(
-    "workers still running after the batch: %s"
-    % (len(multiprocessing.active_children()) > 0)
-)
+assert len(multiprocessing.active_children()) > 0
 
 # and reused batches must keep giving the same values
-for i in range(3):
+for i, expected in enumerate(
+    [[[361.268], [564.451]], [[363.271], [566.454]], [[365.274], [568.457]]]
+):
     inputSample = [[300.0 + i, 75000.0 - i], [400.0 + i, 74000.0 - i]]
-    print(f(inputSample))
+    ott.assert_almost_equal(f(inputSample), expected, 1e-3)
 
 # Sobol' with a block size greater than 1 must converge and must give the same result as
 # a block size of 1
@@ -113,15 +114,13 @@ def runSobol(name, blockSize):
 
 
 reference = runSobol("sobol_1", 1)
-print("callsNumber = %d" % reference[0])
-print("firstOrderIndices = %s" % reference[1])
-print("confidenceIntervalLength = %s" % reference[2])
+assert reference[0] == 64
+ott.assert_almost_equal(reference[1], [0.956157, -0.125512], 1e-6)
+ott.assert_almost_equal(reference[2], 0.594243, 1e-6)
 for blockSize in (2, 8):
-    same = runSobol("sobol_%d" % blockSize, blockSize) == reference
-    print("blockSize=%d gives the same result: %s" % (blockSize, same))
+    assert runSobol("sobol_%d" % blockSize, blockSize) == reference
 
 # script
 model.setCode(code)
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

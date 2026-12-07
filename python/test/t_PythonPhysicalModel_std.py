@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 
 myStudy = persalys.Study("myStudy")
@@ -23,22 +23,22 @@ if model.getProcessNumber() > 1:
 model.setParallel(False)
 
 f = model.getFunction()
-print(f([300.0, 75000.0]))
+ott.assert_almost_equal(f([300.0, 75000.0]), [61.2676], 1e-4)
 
 # several outputs
 model.setCode(
     "from math import pi\n\ndef _exec(R, F):\n    G =  6*F\n    H = 42.0\n    return G, H\n"
 )
 f = model.getFunction()
-print(f([300.0, 75000.0]))
+ott.assert_almost_equal(f([300.0, 75000.0]), [450000, 42])
 
 # test operator() (sample)
 model.setCode(
     "from math import pi\n\ndef _exec(R, F):\n    G = 2*R-F/(pi*100.0)\n    return G\n"
 )
 f = model.getFunction()
-print(f([[300.0, 75000.0]]))
-print(f([[300.0, 75000.0], [400.0, 74000.0]]))
+ott.assert_almost_equal(f([[300.0, 75000.0]]), [[361.268]], 1e-3)
+ott.assert_almost_equal(f([[300.0, 75000.0], [400.0, 74000.0]]), [[361.268], [564.451]], 1e-3)
 
 # test operator() (sample)
 code = "from math import pi\nimport time\ndef _exec(R, F):\n"
@@ -53,24 +53,23 @@ plan_0 = persalys.FixedDesignOfExperiment(
 plan_0.setBlockSize(2)
 myStudy.add(plan_0)
 plan_0.run()
-print("Sample :\n %s" % plan_0.getResult().getDesignOfExperiment().getSample())
+ott.assert_almost_equal(
+    plan_0.getResult().getDesignOfExperiment().getSample(),
+    [[300.0, 75000.0, 361.268], [400.0, 74000.0, 564.451]],
+    1e-3,
+)
 
 # model with an error
 model.setCode(
     "from math import pi\n\ndef _exec(R, F):\n    G = 2*R-F/(pi*100.0)/0.\n    return G\n"
 )
 f = model.getFunction()
-try:
-    print(f([[300.0, 75000.0]]))
-except Exception as e:
-    ok = "ZeroDivisionError" in str(e)
-    print(f"ZeroDivisionError occurred: {ok}")
-    print("Error on the line 4 : %s" % ("line 4" in str(e)))
+with ott.assert_raises(Exception):
+    f([[300.0, 75000.0]])
 
 # script
 model.setCode(code)
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 # model definition clash bug
@@ -85,9 +84,12 @@ model2 = persalys.PythonPhysicalModel("model1", [x1, x2], [y], code2)
 model2.setParallel(False)
 f1 = model1.getFunction()
 y1 = f1([1.0, 2.0])
+ott.assert_almost_equal(y1, [3.0])
 f2 = model2.getFunction()
 y2 = f2([1.0])
+ott.assert_almost_equal(y2, [1.0])
 y1 = f1([2.0, 3.0])
+ott.assert_almost_equal(y1, [5.0])
 
 # gcc<16 big std::regex crash bug
 outvars = ["y" * 100 + str(i) for i in range(1000)]

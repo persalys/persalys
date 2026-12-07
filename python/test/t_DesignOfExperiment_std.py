@@ -1,9 +1,11 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 import os
 
+ot.RandomGenerator.SetSeed(0)
 anOTStudy = persalys.Study("anOTStudy")
 
 # Model
@@ -19,7 +21,11 @@ aDesign = persalys.GridDesignOfExperiment("aDesign_1", model, [[0.9, 1.1], [1.8,
 anOTStudy.add(aDesign)
 
 aDesign.run()
-print("outs=", aDesign.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign.getResult().getDesignOfExperiment().getOutputSample(),
+    [[15.1833], [18.3833], [15.2912], [18.4912]],
+    1e-3,
+)
 
 # Design of Experiment ##
 filename = "normal.csv"
@@ -28,7 +34,22 @@ aDesign2 = persalys.ImportedDesignOfExperiment("aDesign_2", model, filename, [0,
 anOTStudy.add(aDesign2)
 
 aDesign2.run()
-print("outs=", aDesign2.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign2.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-2.93473],
+        [3.73435],
+        [6.13775],
+        [2.80071],
+        [-11.2465],
+        [-1.20628],
+        [2.05204],
+        [-6.42253],
+        [3.26745],
+        [-5.27323],
+    ],
+    1e-3,
+)
 
 # Monte Carlo design: the mean confidence interval must be computed
 meanCI = aDesign2.getResult().getMeanConfidenceInterval()
@@ -45,7 +66,22 @@ anOTStudy.add(aDesign2_1)
 
 # Considered already evaluated, do not run it
 # aDesign2_1.run()
-print("outs=", aDesign2_1.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign2_1.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-1.26617],
+        [-2.18139],
+        [1.43725],
+        [-0.470526],
+        [-1.28289],
+        [0.995793],
+        [0.44549],
+        [-1.03808],
+        [-0.125498],
+        [0.0702074],
+    ],
+    1e-3,
+)
 
 # Design of Experiment ##
 aDesign3 = persalys.ProbabilisticDesignOfExperiment(
@@ -54,7 +90,22 @@ aDesign3 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy.add(aDesign3)
 
 aDesign3.run()
-print("outs=", aDesign3.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign3.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [0],
+        [-4.77142],
+        [4.77142],
+        [-2.86239],
+        [10.1157],
+        [-8.88952],
+        [1.63621],
+        [-4.68548],
+        [7.56672],
+        [-11.2736],
+    ],
+    1e-3,
+)
 
 # Design of Experiment ##
 aDesign4 = persalys.FixedDesignOfExperiment("aDesign_4", model)
@@ -65,7 +116,22 @@ anOTStudy.add(aDesign4)
 
 aDesign4.run()
 
-print("outs=", aDesign4.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign4.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [3.72534],
+        [-1.06474],
+        [7.66635],
+        [2.30271],
+        [-5.13293],
+        [-14.7875],
+        [-2.70615],
+        [5.56753],
+        [14.1784],
+        [-7.54187],
+    ],
+    1e-3,
+)
 
 # Non Monte Carlo design: no mean confidence interval must be computed
 meanCI = aDesign4.getResult().getMeanConfidenceInterval()
@@ -90,7 +156,22 @@ aDesign5 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy2.add(aDesign5)
 
 aDesign5.run()
-print("outs=", aDesign5.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign5.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-1.46262],
+        [-4.13728],
+        [0.470196],
+        [-7.44676],
+        [9.94891],
+        [0.487362],
+        [-0.81332],
+        [-1.40083],
+        [7.6165],
+        [-4.50556],
+    ],
+    1e-3,
+)
 
 # Design of Experiment SALHS-minDist#
 aDesign6 = persalys.ProbabilisticDesignOfExperiment(
@@ -98,7 +179,22 @@ aDesign6 = persalys.ProbabilisticDesignOfExperiment(
 )
 aDesign6.run()
 
-print("outs=", aDesign6.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign6.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-0.173083],
+        [-3.33481],
+        [1.16288],
+        [-2.67599],
+        [7.9576],
+        [8.19727],
+        [4.53184],
+        [-1.96082],
+        [-11.6724],
+        [-0.4845],
+    ],
+    1e-3,
+)
 
 # Design of Experiment SALHS-C2#
 aDesign7 = persalys.ProbabilisticDesignOfExperiment(
@@ -107,7 +203,22 @@ aDesign7 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy2.add(aDesign7)
 
 aDesign7.run()
-print("outs=", aDesign7.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign7.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-1.35728],
+        [1.89976],
+        [0.555441],
+        [13.583],
+        [-7.39928],
+        [-0.522775],
+        [13.3877],
+        [-11.1484],
+        [2.78968],
+        [-2.14925],
+    ],
+    1e-3,
+)
 
 # Design of Experiment MCLHS-PhiP#
 aDesign8 = persalys.ProbabilisticDesignOfExperiment(
@@ -116,7 +227,22 @@ aDesign8 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy2.add(aDesign8)
 
 aDesign8.run()
-print("outs=", aDesign8.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign8.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-3.38162],
+        [0.642078],
+        [-19.9116],
+        [2.39837],
+        [-2.40688],
+        [-2.12083],
+        [-4.27945],
+        [-0.0333236],
+        [2.95844],
+        [14.3288],
+    ],
+    1e-3,
+)
 
 # Design of Experiment MCLHS-minDist#
 aDesign9 = persalys.ProbabilisticDesignOfExperiment(
@@ -125,7 +251,22 @@ aDesign9 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy2.add(aDesign9)
 
 aDesign9.run()
-print("outs=", aDesign9.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign9.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-3.38162],
+        [0.642078],
+        [-19.9116],
+        [2.39837],
+        [-2.40688],
+        [-2.12083],
+        [-4.27945],
+        [-0.0333236],
+        [2.95844],
+        [14.3288],
+    ],
+    1e-3,
+)
 
 # Design of Experiment MCLHS-C2#
 aDesign10 = persalys.ProbabilisticDesignOfExperiment(
@@ -134,7 +275,22 @@ aDesign10 = persalys.ProbabilisticDesignOfExperiment(
 anOTStudy2.add(aDesign10)
 
 aDesign10.run()
-print("outs=", aDesign10.getResult().getDesignOfExperiment().getOutputSample())
+ott.assert_almost_equal(
+    aDesign10.getResult().getDesignOfExperiment().getOutputSample(),
+    [
+        [-3.0804],
+        [-7.10749],
+        [11.3192],
+        [0.123019],
+        [-3.3712],
+        [-2.64171],
+        [10.7842],
+        [0.275507],
+        [4.78088],
+        [5.79249],
+    ],
+    1e-3,
+)
 
 # Design of Experiment with failed points ##
 code = "import time\ndef _exec(X0,X1):\n    Y0 = 1/(X0+X1)\n    return Y0\n"
@@ -163,11 +319,9 @@ for err_msg in aDesign11.getErrorDescription():
 
 # script
 script = anOTStudy.getPythonScript()
-print(script)
 exec(script)
 
 script = anOTStudy2.getPythonScript()
-print(script)
 exec(script)
 
 

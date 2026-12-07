@@ -1,6 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
 myStudy = persalys.Study("myStudy")
@@ -20,11 +21,16 @@ myStudy.add(limitState)
 # SORM ##
 analysis = persalys.SORMAnalysis("mySORM", limitState)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
-print("result=", analysis.getResult().getSORMResult())
+sormResult = analysis.getResult().getSORMResult()
+ott.assert_almost_equal(sormResult.getEventProbabilityBreitung(), 0.0763276, 1e-4)
+ott.assert_almost_equal(sormResult.getEventProbabilityHohenbichler(), 0.0747247, 1e-4)
+ott.assert_almost_equal(sormResult.getEventProbabilityTvedt(), 0.0745014, 1e-4)
+ott.assert_almost_equal(sormResult.getGeneralisedReliabilityIndexBreitung(), 1.43022, 1e-4)
+ott.assert_almost_equal(sormResult.getGeneralisedReliabilityIndexHohenbichler(), 1.44148, 1e-4)
+ott.assert_almost_equal(sormResult.getGeneralisedReliabilityIndexTvedt(), 1.44306, 1e-4)
 
 # SORM ##
 X2 = persalys.Input("X2", 2)
@@ -33,26 +39,33 @@ model.setFormula("Y0", "sin(X0) + 8*X1 + X2")
 
 analysis2 = persalys.SORMAnalysis("mySORM2", limitState)
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
 result2 = analysis2.getResult().getSORMResult()
-print("result=", result2)
+ott.assert_almost_equal(result2.getEventProbabilityBreitung(), 0.119408, 1e-4)
+ott.assert_almost_equal(result2.getEventProbabilityHohenbichler(), 0.116627, 1e-4)
+ott.assert_almost_equal(result2.getEventProbabilityTvedt(), 0.116275, 1e-4)
+ott.assert_almost_equal(result2.getGeneralisedReliabilityIndexBreitung(), 1.17795, 1e-4)
+ott.assert_almost_equal(result2.getGeneralisedReliabilityIndexHohenbichler(), 1.19202, 1e-4)
+ott.assert_almost_equal(result2.getGeneralisedReliabilityIndexTvedt(), 1.19381, 1e-4)
 
 # SORM ##
 analysis3 = persalys.SORMAnalysis("mySORM3", limitState)
 analysis3.setPhysicalStartingPoint([1.08161, 2.38966])
 analysis3.setOptimizationAlgorithm(ot.AbdoRackwitz())
 myStudy.add(analysis3)
-print(analysis3)
 
 analysis3.run()
 
 result3 = analysis3.getResult().getSORMResult()
-print("result=", result3)
+ott.assert_almost_equal(result3.getEventProbabilityBreitung(), 0.119408, 1e-4)
+ott.assert_almost_equal(result3.getEventProbabilityHohenbichler(), 0.116627, 1e-4)
+ott.assert_almost_equal(result3.getEventProbabilityTvedt(), 0.116275, 1e-4)
+ott.assert_almost_equal(result3.getGeneralisedReliabilityIndexBreitung(), 1.17795, 1e-4)
+ott.assert_almost_equal(result3.getGeneralisedReliabilityIndexHohenbichler(), 1.19202, 1e-4)
+ott.assert_almost_equal(result3.getGeneralisedReliabilityIndexTvedt(), 1.19382, 1e-4)
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)

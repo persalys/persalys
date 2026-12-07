@@ -31,7 +31,7 @@ namespace PERSALYS
     CLASSNAME
 
   public:
-    typedef OT::Pointer<DataFieldModelImplementation>       Implementation;
+    using Implementation = OT::Pointer<DataFieldModelImplementation>;
 
     /** Default constructor */
     DataFieldModel();

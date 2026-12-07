@@ -30,13 +30,13 @@ template <class arrayType> struct traitsArrayType;
 template <>
 struct traitsArrayType< std::string >
 {
-  typedef vtkStringArray Type;
+  using Type = vtkStringArray;
 };
 
 template <>
 struct traitsArrayType< double >
 {
-  typedef vtkDoubleArray Type;
+  using Type = vtkDoubleArray;
 };
 
 

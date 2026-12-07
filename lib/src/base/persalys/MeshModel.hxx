@@ -30,7 +30,7 @@ class PERSALYS_BASE_API MeshModel : public OT::TypedInterfaceObject<MeshModelImp
   CLASSNAME
 
 public:
-  typedef OT::Pointer<MeshModelImplementation> Implementation;
+  using Implementation = OT::Pointer<MeshModelImplementation>;
 
   /** Default constructor */
   MeshModel();

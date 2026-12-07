@@ -1,8 +1,10 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
+ot.RandomGenerator.SetSeed(0)
 myStudy = persalys.Study("myStudy")
 
 # Model
@@ -24,11 +26,14 @@ analysis = persalys.SRCAnalysis("aSRC", model)
 analysis.setSimulationsNumber(1000)
 analysis.setSeed(2)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
-print("result=", analysis.getResult())
+result = analysis.getResult()
+ott.assert_almost_equal(result.getIndices()[0], [0.90576, 0.0939758], 3e-2)
+ott.assert_almost_equal(result.getSignedIndices()[0], [0.951714, 0.306555], 3e-2)
+ott.assert_almost_equal(result.getR2(), [0.999735], 1e-4)
+assert result.getCallsNumber() == 1000
 
 # SRC ##
 X2 = persalys.Input("x2", 10)
@@ -41,16 +46,17 @@ analysis2.setSimulationsNumber(1000)
 analysis2.setSeed(2)
 analysis2.setInterestVariables(["y1"])
 myStudy.add(analysis2)
-print(analysis2)
 
 analysis2.run()
 
 result2 = analysis2.getResult()
-print("result=", result2)
+ott.assert_almost_equal(result2.getIndices()[0], [0.90576, 0.0939758], 3e-2)
+ott.assert_almost_equal(result2.getSignedIndices()[0], [0.951714, 0.306555], 3e-2)
+ott.assert_almost_equal(result2.getR2(), [0.999735], 1e-4)
+assert result2.getCallsNumber() == 1000
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 # check getImplementation

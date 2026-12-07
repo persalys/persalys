@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
-import openturns.testing
+import openturns.testing as ott
 import persalys
 import os
 
@@ -20,7 +20,6 @@ columns = [0, 2, 3]
 importedDataset = persalys.ImportedDataset(filename, columns)
 model = persalys.DataModel("myDataModel", importedDataset)
 myStudy.add(model)
-print(model)
 
 # Dependencies inference analysis ##
 analysis = persalys.CopulaInferenceAnalysis("analysis", model)
@@ -37,18 +36,30 @@ ot.ResourceMap.SetAsUnsignedInteger("FittingTest-CopulaMinimumSamplingSize", 10)
 ot.ResourceMap.SetAsUnsignedInteger("FittingTest-CopulaMaximumSamplingSize", 100)
 ot.ResourceMap.SetAsScalar("FittingTest-CopulaPrecision", 0.05)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
 result = analysis.getResult()
 inferenceSet = result.getCopulaInferenceSetResult(variables)
-print(inferenceSet.getBICResults())
-print(inferenceSet.getTestResults())
+assert list(inferenceSet.getSetOfVariablesNames()) == ["X0", "X3"]
+assert len(inferenceSet.getTestedDistributions()) == 5
+assert [d.getImplementation().getClassName() for d in inferenceSet.getTestedDistributions()] == [
+    "ClaytonCopula",
+    "FrankCopula",
+    "GumbelCopula",
+    "NormalCopula",
+    "StudentCopula",
+]
+ott.assert_almost_equal(inferenceSet.getBICResults(), [-1.1243, -1.51731, -1.52743, -1.68148, -1.66472], 1e-4)
+testResults = inferenceSet.getTestResults()
+ott.assert_almost_equal([t.getStatistic() for t in testResults], [0.0415848, 0.0229947, 0.0174158, 0.0135389, 0.0137472], 1e-4)
+ott.assert_almost_equal(
+    [t.getPValue() for t in testResults], [0.0, 0.172414, 0.925, 1.0, 1.0], 1e-2, 1e-2
+)
+assert [t.getBinaryQualityMeasure() for t in testResults] == [False, True, True, True, True]
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 os.remove(filename)

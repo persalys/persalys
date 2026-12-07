@@ -74,6 +74,6 @@ private:
   OT::String description_;
   OT::String unit_;
 };
-typedef OT::Collection<Variable> VariableCollection;
+using VariableCollection = OT::Collection<Variable>;
 }
 #endif

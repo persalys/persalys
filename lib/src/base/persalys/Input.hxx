@@ -84,6 +84,6 @@ private:
   OT::UnsignedInteger distributionParametersType_ = 0;
   double finiteDifferenceStep_ = 0.0;
 };
-typedef OT::Collection<Input> InputCollection;
+using InputCollection = OT::Collection<Input>;
 }
 #endif

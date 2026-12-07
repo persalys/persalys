@@ -36,9 +36,9 @@ namespace PERSALYS
 CLASSNAMEINIT(OptimizationAnalysis)
 
 static Factory<OptimizationAnalysis> Factory_OptimizationAnalysis;
-typedef AlgorithmProperty::Locality Locality;
-typedef AlgorithmProperty::Derivative Derivative;
-typedef AlgorithmProperty::Priority Priority;
+using Locality = AlgorithmProperty::Locality;
+using Derivative = AlgorithmProperty::Derivative;
+using Priority = AlgorithmProperty::Priority;
 
 std::map<OT::String, AlgorithmProperty> OptimizationAnalysis::AlgorithmDictionary =
 {

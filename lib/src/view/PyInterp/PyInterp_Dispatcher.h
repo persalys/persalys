@@ -54,7 +54,7 @@ private slots:
   void                        objectDestroyed( QObject* );
 
 private:
-  typedef PyInterp_Request*   RequestPtr;
+  using RequestPtr = PyInterp_Request*;
 
   QQueue<RequestPtr>          myQueue;
   QMutex                      myQueueMutex;

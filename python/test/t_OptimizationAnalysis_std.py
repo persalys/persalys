@@ -1,6 +1,7 @@
 #! /usr/bin/env python
 
 import openturns as ot
+import openturns.testing as ott
 import persalys
 
 myStudy = persalys.Study("myStudy")
@@ -33,18 +34,15 @@ analysis.setMaximumRelativeError(1e-6)
 analysis.setMaximumResidualError(1e-6)
 analysis.setMaximumConstraintError(1e-6)
 myStudy.add(analysis)
-print(analysis)
 
 analysis.run()
 
 result = analysis.getResult()
-# print("result=", result)
-print("x=", result.getOptimalPoint())
-print("y=", result.getOptimalValue())
+ott.assert_almost_equal(result.getOptimalPoint(), [5, 0.5], 1e-6)
+ott.assert_almost_equal(result.getOptimalValue(), [578], 1e-6)
 
 # script
 script = myStudy.getPythonScript()
-print(script)
 exec(script)
 
 
@@ -70,6 +68,7 @@ analysis.setMaximumResidualError(1e-6)
 analysis.setMaximumConstraintError(1e-6)
 analysis.run()
 cstr = analysis.defineProblem().getInequalityConstraint().getEvaluation().getImplementation()
-print(cstr)
 point = analysis.getResult().getFinalPoints()
-print(cstr(point.getMarginal(cstr.getInputPositions())))
+ott.assert_almost_equal(cstr(point.getMarginal(cstr.getInputPositions())), [[22]], 1e-6)
+ott.assert_almost_equal(analysis.getResult().getOptimalPoint(), [5, 0.5, 0], 1e-6)
+ott.assert_almost_equal(analysis.getResult().getOptimalValue(), [578, 0], 1e-6)

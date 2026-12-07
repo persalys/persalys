@@ -34,7 +34,7 @@ class PERSALYS_BASE_API PolynomialRegressionAnalysisResult : public MetaModelAna
 public:
 
   friend class PolynomialRegressionAnalysis;
-  typedef OT::Collection< OT::LinearModelResult > LinearModelResultCollection;
+  using LinearModelResultCollection = OT::Collection< OT::LinearModelResult >;
 
   /** Default constructor */
   PolynomialRegressionAnalysisResult();

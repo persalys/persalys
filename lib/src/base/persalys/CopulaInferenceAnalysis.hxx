@@ -33,7 +33,7 @@ class PERSALYS_BASE_API CopulaInferenceAnalysis : public DesignOfExperimentAnaly
   CLASSNAME
 
 public:
-  typedef OT::Collection<OT::DistributionFactory> DistributionFactoryCollection;
+  using DistributionFactoryCollection = OT::Collection<OT::DistributionFactory>;
 
   /** Default constructor */
   CopulaInferenceAnalysis();

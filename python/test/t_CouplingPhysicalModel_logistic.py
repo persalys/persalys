@@ -72,8 +72,6 @@ step2 = persalys.CouplingStep(
 model = persalys.CouplingPhysicalModel("logistic", [step1, step2])
 model.setSSHHostname(ssh_hostname)
 model.setParallel(False)
-print(model.getInputNames())
-print(model.getOutputNames())
 assert model.getInputNames() == ["y0", "a", "b"]
 assert model.getOutputNames() == ["Y_min", "Y_max", "Y_mean", "Y_last", "Y_mean_t"]
 
@@ -81,7 +79,6 @@ assert model.getOutputNames() == ["Y_min", "Y_max", "Y_mean", "Y_last", "Y_mean_
 x = [3.9e6, 0.03134, 1.5887e-10]
 f = model.getFunction()
 y = f(x)
-print(y)
 ott.assert_almost_equal(y, [3.9e06, 3.8498e09, 5.64037e08, 3.8498e09, 2.94863e07])
 
 # cleanup
