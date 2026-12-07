@@ -1,3 +1,10 @@
+= 21.1 release (2026-12-11)
+ * add auto-save feature
+ * add parameter bounds and algorithm selection in calibration analysis
+ * add calibrated model export
+ * single cache file for coupling model
+ * various bug fixes and improvements
+
 = 21.0 release (2026-10-30)
 
  * Added support for system reliability
