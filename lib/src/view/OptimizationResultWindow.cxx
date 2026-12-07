@@ -111,7 +111,8 @@ void OptimizationResultWindow::buildInterface()
   optimTableView->verticalHeader()->hide();
   // table model
   const UnsignedInteger nbInputs = result_.getOptimalPoint().getSize();
-  CustomStandardItemModel * optimTableModel = new CustomStandardItemModel(nbInputs + 1, 2, optimTableView);
+  const UnsignedInteger nbOutputs = result_.getOptimalValue().getSize();
+  CustomStandardItemModel * optimTableModel = new CustomStandardItemModel(nbInputs + nbOutputs, 3, optimTableView);
   optimTableView->setModel(optimTableModel);
 
   // horizontal header
@@ -120,7 +121,6 @@ void OptimizationResultWindow::buildInterface()
       << tr("Value"));
 
   // output
-  const UnsignedInteger nbOutputs = result_.getOptimalValue().getSize();
   if (nbOutputs > 1) {
     optimTableModel->setNotEditableHeaderItem(0, 0, tr("Outputs"));
     optimTableView->setSpan(0, 0, nbOutputs, 1);
@@ -151,13 +151,27 @@ void OptimizationResultWindow::buildInterface()
 
   // resize table
   optimTableView->resizeToContents();
-  // 2nd row height correction because of the span
+  // row height corrections because of the spans
+  if (nbOutputs > 1)
+  {
+    const int h1 = optimTableView->verticalHeader()->sectionSize(1);
+    const int h2 = optimTableView->verticalHeader()->sectionSize(0);
+    if (h2 != h1)
+    {
+      optimTableView->verticalHeader()->resizeSection(0, h1);
+      optimTableView->setFixedSize(optimTableView->minimumSizeHint().width(), optimTableView->minimumSizeHint().height() - (h2 - h1));
+    }
+  }
   if (nbInputs > 1)
   {
-    const int h1 = optimTableView->verticalHeader()->sectionSize(2);
-    const int h2 = optimTableView->verticalHeader()->sectionSize(1);
-    optimTableView->verticalHeader()->resizeSection(1, optimTableView->verticalHeader()->sectionSize(2));
-    optimTableView->setFixedSize(optimTableView->minimumSizeHint().width(), optimTableView->minimumSizeHint().height() - (h2 - h1));
+    const int firstInputRow = static_cast<int>(nbOutputs);
+    const int h1 = optimTableView->verticalHeader()->sectionSize(firstInputRow + 1);
+    const int h2 = optimTableView->verticalHeader()->sectionSize(firstInputRow);
+    if (h2 != h1)
+    {
+      optimTableView->verticalHeader()->resizeSection(firstInputRow, h1);
+      optimTableView->setFixedSize(optimTableView->minimumSizeHint().width(), optimTableView->minimumSizeHint().height() - (h2 - h1));
+    }
   }
 
   optimGroupBoxLayout->addWidget(optimTableView);
