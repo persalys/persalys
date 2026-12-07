@@ -1836,32 +1836,32 @@ Kolmogorov-Smirnov</translation>
 <context>
     <name>PERSALYS::CouplingInputFileWidget</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="892"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="889"/>
         <source>Template file (absolute)</source>
         <translation>Fichier modèle (absolu)</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="900"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="897"/>
         <source>Configured file (relative)</source>
         <translation>Fichier configuré (relatif)</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="974"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="971"/>
         <source>Check template file</source>
         <translation>Vérifier fichier modèle</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="977"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="974"/>
         <source>Template/input comparison</source>
         <translation>Comparaison modèle/entrée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1015"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1012"/>
         <source>Template file not found</source>
         <translation>Fichier modèle introuvable</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1017"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1014"/>
         <source>Template file not readable</source>
         <translation>Fichier modèle illisible</translation>
     </message>
@@ -1951,7 +1951,7 @@ Kolmogorov-Smirnov</translation>
         <translation>Résumé</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="349"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="348"/>
         <source>Not possible to evaluate the outputs</source>
         <translation>Impossible d&apos;évaluer les sorties</translation>
     </message>
@@ -1959,12 +1959,12 @@ Kolmogorov-Smirnov</translation>
 <context>
     <name>PERSALYS::CouplingOutputFileWidget</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1268"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1265"/>
         <source>Output file (relative)</source>
         <translation>Fichier de sortie (relatif)</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1317"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1314"/>
         <source>Check output</source>
         <translation>Vérifier sortie</translation>
     </message>
@@ -1972,24 +1972,24 @@ Kolmogorov-Smirnov</translation>
 <context>
     <name>PERSALYS::CouplingResourceFileWidget</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1136"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1200"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1133"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1197"/>
         <source>Add a file</source>
         <translation>Ajouter un fichier</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1145"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1208"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1142"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1205"/>
         <source>Add a directory</source>
         <translation>Ajouter un dossier</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1226"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1223"/>
         <source>Any file (*)</source>
         <translation>Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1231"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1228"/>
         <source>Choose directory</source>
         <translation>Sélectionner répertoire</translation>
     </message>
@@ -1997,61 +1997,61 @@ Kolmogorov-Smirnov</translation>
 <context>
     <name>PERSALYS::CouplingStepWidget</name>
     <message>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1366"/>
         <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1369"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1372"/>
         <source>Command</source>
         <translation>Commande</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1391"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1388"/>
         <source>Shell command</source>
         <translation>Commande shell</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1496"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1493"/>
         <source>Input</source>
         <translation>Entrée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1513"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1568"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1592"/>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1621"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1510"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1565"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1589"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1618"/>
         <source>File</source>
         <translation>Fichier</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1535"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1532"/>
         <source>Resource</source>
         <translation>Ressource</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1551"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1548"/>
         <source>Output</source>
         <translation>Sortie</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1603"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1600"/>
         <source>Additional processing</source>
         <translation>Traitement supplémentaire</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1409"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1406"/>
         <source>Advanced</source>
         <translation>Paramètres avancés</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1406"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1403"/>
         <source>Run ansys wizard</source>
         <translation>Lancer l&apos;assistant ansys</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1413"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1410"/>
         <source>Timeout (s)</source>
         <translation>Timeout (s)</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1427"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1424"/>
         <source>I/O Encoding</source>
         <translation>Encodage des E/S</translation>
     </message>
@@ -2059,12 +2059,12 @@ Kolmogorov-Smirnov</translation>
 <context>
     <name>PERSALYS::CouplingSummaryWidget</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1642"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1639"/>
         <source>Inputs</source>
         <translation>Entrées</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1657"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="1654"/>
         <source>Outputs</source>
         <translation>Sorties</translation>
     </message>
@@ -4890,7 +4890,7 @@ centrale</translation>
 <context>
     <name>PERSALYS::GradientTableModel</name>
     <message>
-        <location filename="../lib/src/model/GradientTableModel.cxx" line="103"/>
+        <location filename="../lib/src/model/GradientTableModel.cxx" line="104"/>
         <source>Information: Gradient is null</source>
         <translation>Information: Le gradient est nul</translation>
     </message>
@@ -5390,27 +5390,27 @@ des étiquettes</translation>
 <context>
     <name>PERSALYS::InTableModel</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="403"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="400"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="405"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="402"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="407"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="404"/>
         <source>Token</source>
         <translation>Marqueur</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="409"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="406"/>
         <source>Value</source>
         <translation>Valeur</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="411"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="408"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
@@ -7933,7 +7933,7 @@ supérieure</translation>
         <translation>Optimisation des paramètres</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="167"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="181"/>
         <source>Optimization result</source>
         <translation>Résultat de l&apos;optimisation</translation>
     </message>
@@ -7943,12 +7943,12 @@ supérieure</translation>
         <translation>Point optimal</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="119"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="120"/>
         <source>Variable</source>
         <translation>Variable</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="120"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="121"/>
         <source>Value</source>
         <translation>Valeur</translation>
     </message>
@@ -7969,84 +7969,67 @@ supérieure</translation>
         <translation>Entrées</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="170"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="184"/>
         <source>Number of function evaluations</source>
         <translation>Nombre d&apos;évaluations</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="171"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="185"/>
         <source>Elapsed time</source>
         <translation>Durée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="172"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="222"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="186"/>
         <source>Absolute error</source>
         <translation>Erreur absolue</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="173"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="223"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="187"/>
         <source>Relative error</source>
         <translation>Erreur relative</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="174"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="224"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="188"/>
         <source>Residual error</source>
         <translation>Erreur sur les résidus</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="175"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="225"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="189"/>
         <source>Constraint error</source>
         <translation>Erreur sur la contrainte</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="193"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="207"/>
         <source>Result</source>
         <translation>Résultat</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="206"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="217"/>
         <source>Optimal value convergence graph</source>
         <translation>Graphique de convergence de la valeur optimale</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="207"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="213"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="218"/>
         <source>Optimal value</source>
         <translation>Valeur optimale</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="208"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="229"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="219"/>
         <source>Number of evaluations</source>
         <translation>Nombre d&apos;évaluations</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="227"/>
-        <source>Error convergence graph</source>
-        <translation>Graphique de convergence de l&apos;erreur</translation>
-    </message>
-    <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="228"/>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="235"/>
-        <source>Error</source>
-        <translation>Erreur</translation>
-    </message>
-    <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="237"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="225"/>
         <source>Convergence</source>
         <translation>Convergence</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="242"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="230"/>
         <source>Parameters</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="246"/>
+        <location filename="../lib/src/view/OptimizationResultWindow.cxx" line="234"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
@@ -8205,37 +8188,37 @@ supérieure</translation>
 <context>
     <name>PERSALYS::OutTableModel</name>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="662"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="659"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="664"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="661"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="666"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="663"/>
         <source>Token</source>
         <translation>Marqueur</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="668"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="665"/>
         <source>Skip Token</source>
         <translation>Saut de marqueur</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="670"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="667"/>
         <source>Skip Line</source>
         <translation>Saut de ligne</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="672"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="669"/>
         <source>Skip Column</source>
         <translation>Saut de colonne</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="674"/>
+        <location filename="../lib/src/view/CouplingModelWindow.cxx" line="671"/>
         <source>Value</source>
         <translation>Valeur</translation>
     </message>
@@ -8912,69 +8895,69 @@ d&apos;un
 <context>
     <name>PERSALYS::PhysicalModelWindowWidget</name>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="86"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="87"/>
         <source>Inputs</source>
         <translation>Entrées</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="105"/>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="173"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="106"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="174"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="106"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="107"/>
         <source>Add an input</source>
         <translation>Ajouter une entrée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="109"/>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="177"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="110"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="178"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="110"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="111"/>
         <source>Remove the selected input</source>
         <translation>Supprimer l&apos;entrée sélectionnée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="133"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="134"/>
         <source>Outputs</source>
         <translation>Sorties</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="167"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="168"/>
         <source>Elapsed time</source>
         <translation>Durée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="174"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="175"/>
         <source>Add an output</source>
         <translation>Ajouter une sortie</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="178"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="179"/>
         <source>Remove the selected output</source>
         <translation>Supprimer la sortie sélectionnée</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="196"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="197"/>
         <source>Definition</source>
         <translation>Définition</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="206"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="207"/>
         <source>Finite difference step definition</source>
         <translation>Définition du pas de différence finie</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="231"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="232"/>
         <source>Gradient values</source>
         <translation>Valeur du gradient</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="258"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="259"/>
         <source>Differentiation</source>
         <translation>Différentiation</translation>
     </message>
@@ -8984,17 +8967,17 @@ d&apos;un
         <translation>Impossible d&apos;évaluer les sorties</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="398"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="397"/>
         <source>Evaluation</source>
         <translation>Évaluation</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="403"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="402"/>
         <source>Not possible to evaluate the outputs %1</source>
         <translation>Impossible d&apos;évaluer les sorties %1</translation>
     </message>
     <message>
-        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="416"/>
+        <location filename="../lib/src/view/PhysicalModelWindowWidget.cxx" line="413"/>
         <source>Index parameter : %1</source>
         <translation>Paramètre d&apos;indexation : %1</translation>
     </message>
@@ -9639,7 +9622,7 @@ at</source>
 <context>
     <name>PERSALYS::QtOT</name>
     <message>
-        <location filename="../lib/src/model/QtTools.cxx" line="113"/>
+        <location filename="../lib/src/model/QtTools.cxx" line="127"/>
         <source>d</source>
         <translation>j</translation>
     </message>
@@ -10796,106 +10779,106 @@ at</source>
 <context>
     <name>PERSALYS::StudyItem</name>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="70"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="71"/>
         <source>Symbolic model</source>
         <translation>Modèle symbolique</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="76"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="77"/>
         <source>Python model</source>
         <translation>Modèle Python</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="86"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="87"/>
         <source>Coupling model</source>
         <translation>Modèle de couplage</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="90"/>
-        <location filename="../lib/src/model/StudyItem.cxx" line="92"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="91"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="93"/>
         <source>CouplingModel_</source>
         <translation>ModèleCouplage_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="97"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="98"/>
         <source>FMI model</source>
         <translation>Modèle FMI</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="105"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="106"/>
         <source>Symbolic Field model</source>
         <translation>Modèle de champ symbolique</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="111"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="112"/>
         <source>Python Field model</source>
         <translation>Modèle de champ Python</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="117"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="118"/>
         <source>Data set</source>
         <translation>Jeu de données</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="120"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="121"/>
         <source>DataSet_</source>
         <translation>JeuDeDonnées_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="123"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="124"/>
         <source>Field data set</source>
         <translation>Jeu de données de champs</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="126"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="127"/>
         <source>FieldDataSet_</source>
         <translation>JeuDeDonnéesDeChamps_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="130"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="131"/>
         <source>Export Python</source>
         <translation>Export Python</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="134"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="135"/>
         <source>Save</source>
         <translation>Sauvegarder</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="138"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="139"/>
         <source>Save As...</source>
         <translation>Sauvegarder sous...</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="142"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="143"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="146"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="147"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="73"/>
-        <location filename="../lib/src/model/StudyItem.cxx" line="108"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="74"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="109"/>
         <source>SymbolicModel_</source>
         <translation>ModèleSymbolique_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="80"/>
-        <location filename="../lib/src/model/StudyItem.cxx" line="82"/>
-        <location filename="../lib/src/model/StudyItem.cxx" line="114"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="81"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="83"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="115"/>
         <source>PythonModel_</source>
         <translation>ModèlePython_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="100"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="101"/>
         <source>FMIModel_</source>
         <translation>ModèleFMI_</translation>
     </message>
     <message>
-        <location filename="../lib/src/model/StudyItem.cxx" line="225"/>
+        <location filename="../lib/src/model/StudyItem.cxx" line="226"/>
         <source>Cannot read file %1:
 %2</source>
         <translation>Impossible de lire le fichier %1:
