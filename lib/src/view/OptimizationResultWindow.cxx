@@ -206,13 +206,10 @@ void OptimizationResultWindow::buildInterface()
 
   tabWidget->addTab(scrollArea, tr("Result"));
 
-  // tab : convergence
-  QTabWidget * convTab = new QTabWidget;
-
+  // tab : convergence - optimal value
   scrollArea = new QScrollArea;
   scrollArea->setWidgetResizable(true);
 
-  // optimal point
   Graph graph = result_.drawOptimalValueHistory();
   PlotWidget * plot = new PlotWidget;
   plot->plotCurve(graph.getDrawables()[0].getData(), QPen(Qt::blue, 2));
@@ -224,31 +221,8 @@ void OptimizationResultWindow::buildInterface()
   SimpleGraphSetting * graphSettingWidget1 = new SimpleGraphSetting(plot, this);
 
   scrollArea->setWidget(new WidgetBoundToDockWidget(plot, graphSettingWidget1, this));
-  convTab->addTab(scrollArea, tr("Optimal value"));
 
-  // error
-  scrollArea = new QScrollArea;
-  scrollArea->setWidgetResizable(true);
-
-  graph = result_.drawErrorHistory();
-  plot = new PlotWidget;
-  // Okabe-Ito colorblind-safe palette for 4 distinct curves
-  plot->plotCurve(graph.getDrawables()[0].getData(), QPen(QColor("#D55E00"), 2), QwtPlotCurve::Lines, 0, tr("Absolute error"));   // vermillion
-  plot->plotCurve(graph.getDrawables()[1].getData(), QPen(QColor("#0072B2"), 2), QwtPlotCurve::Lines, 0, tr("Relative error"));    // blue
-  plot->plotCurve(graph.getDrawables()[2].getData(), QPen(QColor("#009E73"), 2), QwtPlotCurve::Lines, 0, tr("Residual error"));    // bluish-green
-  plot->plotCurve(graph.getDrawables()[3].getData(), QPen(QColor("#CC79A7"), 2), QwtPlotCurve::Lines, 0, tr("Constraint error")); // reddish-purple
-
-  plot->setTitle(tr("Error convergence graph"));
-  plot->setAxisTitle(QwtPlot::yLeft, tr("Error"));
-  plot->setAxisTitle(QwtPlot::xBottom, tr("Number of evaluations"));
-  plot->insertLegend(new QwtLegend, QwtPlot::BottomLegend);
-
-  SimpleGraphSetting * graphSettingWidget2 = new SimpleGraphSetting(plot, this);
-
-  scrollArea->setWidget(new WidgetBoundToDockWidget(plot, graphSettingWidget2, this));
-  convTab->addTab(scrollArea, tr("Error"));
-
-  tabWidget->addTab(convTab, tr("Convergence"));
+  tabWidget->addTab(scrollArea, tr("Convergence"));
 
 
   // tab : PARAMETERS --------------------------------
