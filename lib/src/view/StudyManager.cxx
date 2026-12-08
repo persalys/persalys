@@ -77,7 +77,7 @@ void StudyManager::showErrorMessage(const QString &message)
 }
 
 
-void StudyManager::updateView(SubWindow * window)
+void StudyManager::updateView(SubWindow * window) const
 {
   if (!window || !window->getItem())
   {
@@ -90,7 +90,7 @@ void StudyManager::updateView(SubWindow * window)
 }
 
 
-void StudyManager::createStudy()
+void StudyManager::createStudy() const
 {
   // create a new study with an available name
   Study study(Study::GetAvailableName(tr("Study_").toStdString()));
@@ -101,9 +101,9 @@ void StudyManager::createStudy()
 // --------------- WIZARD CREATION ---------------
 
 
-void StudyManager::openAnalysisWizard(QObject *obj, const Analysis &analysis, const bool isGeneralWizard)
+void StudyManager::openAnalysisWizard(const QObject *obj, const Analysis &analysis, const bool isGeneralWizard)
 {
-  auto * item = qobject_cast<StudyItem*>(obj);
+  const auto * item = qobject_cast<const StudyItem*>(obj);
   Q_ASSERT(item);
 
   String errorMessage = "";
@@ -147,7 +147,7 @@ void StudyManager::modifyAnalysis(QObject* obj)
 
 void StudyManager::openDesignOfExperimentEvaluationWizard(const Analysis& analysis, const bool isGeneralWizard)
 {
-  DesignOfExperimentEvaluationWizard * wizard = new DesignOfExperimentEvaluationWizard(analysis, isGeneralWizard, mainWidget_);
+  auto * wizard = new DesignOfExperimentEvaluationWizard(analysis, isGeneralWizard, mainWidget_);
 
   if (wizard)
   {
@@ -159,7 +159,7 @@ void StudyManager::openDesignOfExperimentEvaluationWizard(const Analysis& analys
 
 void StudyManager::openImportEvaluationsWizard(const QObject *obj, const Analysis &analysis)
 {
-  auto * item = qobject_cast<StudyItem*>(const_cast<QObject*>(obj));
+  const auto * item = qobject_cast<const StudyItem*>(obj);
 
   QPointer<ImportEvaluationsWizard> wizard(new ImportEvaluationsWizard(analysis, mainWidget_));
   wizard->setAttribute(Qt::WA_DeleteOnClose);
@@ -212,11 +212,11 @@ void StudyManager::openImportEvaluationsWizard(const QObject *obj, const Analysi
   wizard->open();
 }
 
-void StudyManager::openObservationsWizard(QObject *obj, const PhysicalModel &physicalModel, const QString &obsName)
+void StudyManager::openObservationsWizard(const QObject *obj, const PhysicalModel &physicalModel, const QString &obsName)
 {
-  auto * item = qobject_cast<StudyItem*>(obj);
+  const auto * item = qobject_cast<const StudyItem*>(obj);
   Q_ASSERT(item);
-  ObservationsWizard * wizard = new ObservationsWizard(physicalModel, obsName.toStdString(), mainWidget_);
+  auto * wizard = new ObservationsWizard(physicalModel, obsName.toStdString(), mainWidget_);
 
   if (wizard)
   {
@@ -227,11 +227,11 @@ void StudyManager::openObservationsWizard(QObject *obj, const PhysicalModel &phy
 }
 
 
-void StudyManager::openExtractDataFieldWizard(QObject *obj, const Analysis &analysis)
+void StudyManager::openExtractDataFieldWizard(const QObject *obj, const Analysis &analysis)
 {
-  auto * item = qobject_cast<StudyItem*>(obj);
+  const auto * item = qobject_cast<const StudyItem*>(obj);
   Q_ASSERT(item);
-  ExtractDataFieldWizard * wizard = new ExtractDataFieldWizard(analysis, mainWidget_);
+  auto * wizard = new ExtractDataFieldWizard(analysis, mainWidget_);
 
   if (wizard)
   {
@@ -307,9 +307,9 @@ void StudyManager::openDesignOfExperimentExportWizard(const QObject *obj)
   wizard->open();
 }
 
-void StudyManager::openCalibratedModelExportWizard(const QObject *obj, const PhysicalModel & physicalModel)
+void StudyManager::openCalibratedModelExportWizard(QObject *obj, const PhysicalModel & physicalModel)
 {
-  auto * item = qobject_cast<StudyItem*>(const_cast<QObject*>(obj));
+  auto * item = qobject_cast<StudyItem*>(obj);
   Q_ASSERT(item);
 
   QPointer<CalibratedModelExportWizard> wizard{new CalibratedModelExportWizard(item, physicalModel, mainWidget_)};
@@ -337,10 +337,10 @@ void StudyManager::openProperties(Item* item) const
   const PhysicalModelItem * pmItem = dynamic_cast<PhysicalModelItem*>(item);
   if (pmItem)
   {
-    PythonPhysicalModel * model = dynamic_cast<PythonPhysicalModel*>(pmItem->getPhysicalModel().getImplementation().get());
+    auto * model = dynamic_cast<PythonPhysicalModel*>(pmItem->getPhysicalModel().getImplementation().get());
     if (model)
     {
-      PythonPhysicalModelPropertiesDialog * propertiesDialog = new PythonPhysicalModelPropertiesDialog(model);
+      auto * propertiesDialog = new PythonPhysicalModelPropertiesDialog(model);
       propertiesDialog->open();
     }
   }
@@ -451,7 +451,7 @@ void StudyManager::createAnalysisWindow(QObject* obj, const bool createConnectio
   // if analysis does not have valid result
   if (!window)
   {
-    AnalysisWindow * analysisWindow = new AnalysisWindow(item, this, mainWidget_);
+    auto * analysisWindow = new AnalysisWindow(item, this, mainWidget_);
     if (!message.isEmpty())
       analysisWindow->setErrorMessage(message);
     updateView(analysisWindow);
@@ -557,7 +557,7 @@ void StudyManager::exportPythonScript()
 
 void StudyManager::exportMetamodelPython(const PhysicalModel & metamodel)
 {
-  AnalysisItem * item = qobject_cast<AnalysisItem *>(sender());
+  const auto * item = qobject_cast<const AnalysisItem *>(sender());
 
   if (!item)
   {
@@ -583,7 +583,7 @@ void StudyManager::exportMetamodelPython(const PhysicalModel & metamodel)
 
 void StudyManager::saveCurrent()
 {
-  Item * item = mainWidget_->getStudyTree()->getCurrentItem();
+  const auto * item = mainWidget_->getStudyTree()->getCurrentItem();
   if (!item)
   {
     qDebug() << "StudyManager::saveCurrent : item NULL\n";
@@ -596,7 +596,7 @@ void StudyManager::saveCurrent()
 
 void StudyManager::saveAsCurrent()
 {
-  Item * item = mainWidget_->getStudyTree()->getCurrentItem();
+  const auto * item = mainWidget_->getStudyTree()->getCurrentItem();
   if (!item)
   {
     qDebug() << "StudyManager::saveCurrent : item NULL\n";
@@ -782,7 +782,7 @@ bool StudyManager::close(QObject* obj)
 
 bool StudyManager::closeCurrent()
 {
-  Item * item = mainWidget_->getStudyTree()->getCurrentItem();
+  const auto * item = mainWidget_->getStudyTree()->getCurrentItem();
   if (!item)
   {
     qDebug() << "StudyManager::closeCurrent : item NULL\n";

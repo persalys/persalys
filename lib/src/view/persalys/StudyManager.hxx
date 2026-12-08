@@ -41,16 +41,16 @@ public:
 public slots:
   void showErrorMessage(const QString&);
 
-  void createStudy();
+  void createStudy() const;
 
   // open wizards
-  void openAnalysisWizard(QObject* item, const Analysis& analysis, const bool isGeneralWizard = false);
+  void openAnalysisWizard(const QObject* item, const Analysis& analysis, const bool isGeneralWizard = false);
   void openDesignOfExperimentEvaluationWizard(const Analysis& analysis, const bool isGeneralWizard = false);
-  void openObservationsWizard(QObject*, const PhysicalModel& physicalModel, const QString& obsName);
-  void openExtractDataFieldWizard(QObject *item, const Analysis& analysis);
+  void openObservationsWizard(const QObject*, const PhysicalModel& physicalModel, const QString& obsName);
+  void openExtractDataFieldWizard(const QObject *item, const Analysis& analysis);
   void openMetamodelExportWizard(QObject *item, const Analysis& model, const bool isGeneralWizard = false);
   void openDesignOfExperimentExportWizard(const QObject *item);
-  void openCalibratedModelExportWizard(const QObject *item, const PhysicalModel& physicalModel);
+  void openCalibratedModelExportWizard(QObject *item, const PhysicalModel& physicalModel);
   void openProperties(Item* item) const;
   void modifyAnalysis(QObject* obj);
   void openImportEvaluationsWizard(const QObject *item, const Analysis &analysis);
@@ -80,7 +80,7 @@ signals:
   void commandExecutionRequested(const QString& command);
 
 protected:
-  void updateView(SubWindow * window);
+  void updateView(SubWindow * window) const;
 
 private:
   MainWidget * mainWidget_;
