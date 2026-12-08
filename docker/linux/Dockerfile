@@ -175,12 +175,12 @@ RUN curl -fsSL https://paraview.org/files/v6.2/ParaView-v6.2.1.tar.xz | tar xJ &
 # openturns
 RUN git clone -b v1.28 --depth 1 https://github.com/openturns/openturns.git && cd openturns \
  && cmake -DCMAKE_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=32 \
-    -DPython_EXECUTABLE=/usr/local/bin/python3 . \
+    -DPython_EXECUTABLE=/usr/local/bin/python3 -DCMAKE_INSTALL_LIBDIR=lib . \
  && make install > /dev/null 2>&1 && cd - && rm -r openturns*
 
 # otmorris
 RUN git clone -b v0.21 --depth 1 https://github.com/openturns/otmorris.git && cd otmorris \
- && cmake -DPython_EXECUTABLE=/usr/local/bin/python3 . \
+ && cmake -DPython_EXECUTABLE=/usr/local/bin/python3 -DCMAKE_INSTALL_LIBDIR=lib . \
  && make install > /dev/null 2>&1 && cd - && rm -r otmorris*
 
 # otfmi
