@@ -76,11 +76,11 @@ signals:
   void doeEvaluationWizardRequested(const Analysis&, const bool isGeneralWizard = false);
   void mmExportWizardRequested(QObject*, const Analysis&, const bool isGeneralWizard = false);
   void doeExportWizardRequested(const QObject*);
-  void calibratedModelExportWizardRequested(const QObject*, const PhysicalModel&);
+  void calibratedModelExportWizardRequested(QObject*, const PhysicalModel&);
   void wizardRequested(const PhysicalModel&);
   void openPropertiesRequested();
-  void observationsWizardRequested(QObject*, const PhysicalModel& physicalModel, const QString& obsName);
-  void analysisRequested(QObject*, const Analysis&);
+  void observationsWizardRequested(const QObject*, const PhysicalModel& physicalModel, const QString& obsName);
+  void analysisRequested(const QObject*, const Analysis&);
 
 protected:
   QObject * parentStudyItem_      = nullptr;
