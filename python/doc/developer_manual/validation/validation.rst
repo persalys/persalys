@@ -991,6 +991,21 @@ Deterministic analyses
     - Fifth page:
 
       .. image:: /developer_manual/validation/calibrationWizard_5thPage.png
+        :align: center
+
+      - No bound defined
+
+    - Fifth page:
+
+      .. image:: /developer_manual/validation/calibrationWizard_6thPage.png
+        :align: center
+
+      - LEVENBERG_MARQUARDT algorithm is selected
+      - check the doc links
+
+    - Seventh page:
+
+      .. image:: /developer_manual/validation/calibrationWizard_7thPage.png
           :align: center
 
       - confidence interval length: 0.99
@@ -1000,7 +1015,7 @@ Deterministic analyses
       - Errors: 1e-6
       - Maximum number of evaluations: 1250
 
-    - click on the Back button 3 times to go on the second page:
+    - click on the Back button 5 times to go on the second page:
 
       - select x3
       - change the value of x2 to 1.3
@@ -1014,18 +1029,20 @@ Deterministic analyses
       - continue
       - the table of the second page has not been changed
       - continue
-      - the third and fourth pages are the same
+      - the third and fourth and fifth pages are the same
       - continue
       - the next page is:
 
       .. image:: /developer_manual/validation/calibrationWizard_lastPage_linear.png
           :align: center
 
-    - click on the Back button 4 times to go on the first page:
+    - click on the Back button 5 times to go on the first page:
 
       - select Linear least squares method
       - continue
       - the table of the second page has not been changed
+      - continue
+      - the parameter bounds have not changed
       - the next page is the last one:
 
       .. image:: /developer_manual/validation/calibrationWizard_lastPage_linear.png
@@ -1033,11 +1050,15 @@ Deterministic analyses
 
       - confidence interval length: 0.99
 
-    - click on the Back button 2 times to go on the first page:
+    - click on the Back button 3 times to go on the first page:
 
       - select Nonlinear least squares method
       - continue
       - the table of the second page has not been changed
+      - continue
+      - the parameter bounds have not changed
+      - continue
+      - optimization method have not changed
       - the next page is the last one:
 
       .. image:: /developer_manual/validation/calibrationWizard_5thPage.png
@@ -1054,7 +1075,6 @@ Deterministic analyses
       .. image:: /developer_manual/validation/calibration_result_optimal.png
           :align: center
 
-      - left side: 1 variable in the list view
       - right side, tabs: theta - Prediction - Parameters - Model
       - theta tab: 2 tabs: Optimal - PDF
       - Prediction tab: 5 tabs: Table - vs Observations - vs Inputs - Residuals - Residuals QQ-plot
