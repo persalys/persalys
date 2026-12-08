@@ -21,6 +21,7 @@
 #include "persalys/PhysicalModelWindowWidget.hxx"
 
 #include "persalys/ModelEvaluation.hxx"
+#include "persalys/QtTools.hxx"
 #include "persalys/LineEditWithQValidatorDelegate.hxx"
 #include "persalys/CheckableHeaderView.hxx"
 #include "persalys/SpinBoxDelegate.hxx"
@@ -344,7 +345,7 @@ void PhysicalModelWindowWidget::evaluateOutputs()
   if (!physicalModel_.getSelectedOutputsNames().getSize())
     return;
 
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  OverrideCursorGuard waitCursor;
 
   // evaluate
   if (!physicalModel_.hasMesh())
@@ -367,14 +368,12 @@ void PhysicalModelWindowWidget::evaluateOutputs()
     {
       emit errorMessageChanged(QString(eval.getErrorMessage().c_str()));
       physicalModel_.setEvalTime(0);
-      QApplication::restoreOverrideCursor();
       return;
     }
     if (!outputSample.getSize())
     {
       emit errorMessageChanged(tr("Not possible to evaluate the outputs"));
       physicalModel_.setEvalTime(0);
-      QApplication::restoreOverrideCursor();
       return;
     }
 
@@ -402,12 +401,10 @@ void PhysicalModelWindowWidget::evaluateOutputs()
     {
       emit errorMessageChanged(tr("Not possible to evaluate the outputs %1").arg(ex.what()));
       physicalModel_.setEvalTime(0);
-      QApplication::restoreOverrideCursor();
       return;
     }
     physicalModel_.setEvalTime(eval.getElapsedTime());
   }
-  QApplication::restoreOverrideCursor();
   emit resetMessageLabel();
 }
 

@@ -322,7 +322,7 @@ void CouplingModelWindow::updateStepTabWidget(PhysicalModelItem *item)
 
 void CouplingModelWindow::evaluateOutputs()
 {
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  OverrideCursorGuard waitCursor;
   ModelEvaluation eval("anEval", model_->clone());
   try
   {
@@ -341,14 +341,12 @@ void CouplingModelWindow::evaluateOutputs()
   {
     errorMessageWidget_->setMessage(eval.getErrorMessage().c_str());
     model_->setEvalTime(0);
-    QApplication::restoreOverrideCursor();
     return;
   }
   if (!outputSample.getSize())
   {
     errorMessageWidget_->setMessage(tr("Not possible to evaluate the outputs"));
     model_->setEvalTime(0);
-    QApplication::restoreOverrideCursor();
     return;
   }
 
@@ -356,7 +354,6 @@ void CouplingModelWindow::evaluateOutputs()
   for (UnsignedInteger i = 0; i < outputSample.getDimension(); ++ i)
     model_->setOutputValue(outputSample.getDescription()[i], outputSample(0, i));
   model_->setEvalTime(eval.getElapsedTime());
-  QApplication::restoreOverrideCursor();
 
   // TODO: clear errorWidget_ if model modification after an error message
 }

@@ -295,7 +295,7 @@ void FMIPhysicalModelWindow::evaluateOutputs()
     return;
   }
 
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  OverrideCursorGuard waitCursor;
 
   // evaluate
   ModelEvaluation eval("anEval", physicalModel_);
@@ -316,14 +316,12 @@ void FMIPhysicalModelWindow::evaluateOutputs()
   {
     errorWidget_->setFramelessErrorMessage(eval.getErrorMessage().c_str());
     physicalModel_.setEvalTime(0);
-    QApplication::restoreOverrideCursor();
     return;
   }
   if (!outputSample.getSize())
   {
     errorWidget_->setFramelessErrorMessage(tr("Not possible to evaluate the outputs"));
     physicalModel_.setEvalTime(0);
-    QApplication::restoreOverrideCursor();
     return;
   }
 
@@ -332,7 +330,6 @@ void FMIPhysicalModelWindow::evaluateOutputs()
   {
     physicalModel_.setOutputValue(outputSample.getDescription()[i], outputSample(0, i));
   }
-  QApplication::restoreOverrideCursor();
   errorWidget_->reset();
 }
 
@@ -364,7 +361,7 @@ void FMIPhysicalModelWindow::selectImportFileDialogRequested()
       // seconds during which the Windows message pump must keep running,
       // otherwise the OS reports "persalys is not responding".
       // Load FMUInfo in a worker thread while the GUI thread pumps events.
-      QApplication::setOverrideCursor(Qt::WaitCursor);
+      OverrideCursorGuard waitCursor;
       setEnabled(false);
       QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
@@ -393,7 +390,6 @@ void FMIPhysicalModelWindow::selectImportFileDialogRequested()
         errorWidget_->setFramelessErrorMessage(ex.what());
       }
       setEnabled(true);
-      QApplication::restoreOverrideCursor();
     }
   }
 }

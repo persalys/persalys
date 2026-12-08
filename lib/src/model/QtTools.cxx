@@ -20,6 +20,7 @@
  */
 #include "persalys/QtTools.hxx"
 
+#include <QApplication>
 #include <QCollator>
 
 using namespace OT;
@@ -38,6 +39,19 @@ SignalBlocker::SignalBlocker(QObject *blockedObject, bool block)
 SignalBlocker::~SignalBlocker()
 {
   blockedObject_->blockSignals(previousBlockingStatus_);
+}
+
+
+// OverrideCursorGuard class
+OverrideCursorGuard::OverrideCursorGuard(const QCursor & cursor)
+{
+  QApplication::setOverrideCursor(cursor);
+}
+
+
+OverrideCursorGuard::~OverrideCursorGuard()
+{
+  QApplication::restoreOverrideCursor();
 }
 
 QStringList QtOT::DescriptionToStringList(const Description& description)

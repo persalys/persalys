@@ -142,9 +142,8 @@ void MainWindow::buildInterface()
 void MainWindow::executePythonCommand(const QString& command)
 {
   // execute command in the Python console
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  OverrideCursorGuard waitCursor;
   pythonConsole_->execAndWait(command);
-  QApplication::restoreOverrideCursor();
 }
 
 

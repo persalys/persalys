@@ -25,6 +25,7 @@
 #include "persalys/StudyItem.hxx"
 
 #include "persalys/FileTools.hxx"
+#include "persalys/QtTools.hxx"
 #include "persalys/PhysicalModelAnalysis.hxx"
 #include "persalys/DesignOfExperimentAnalysis.hxx"
 #include "persalys/SymbolicPhysicalModel.hxx"
@@ -272,7 +273,7 @@ bool StudyItem::save(const QString& filename)
   }
 
   // write file
-  QApplication::setOverrideCursor(Qt::WaitCursor);
+  OverrideCursorGuard waitCursor;
   try
   {
     study_.save(QDir::toNativeSeparators(fileName).toUtf8().constData());
@@ -280,10 +281,8 @@ bool StudyItem::save(const QString& filename)
   catch (const FileOpenException &)
   {
     emit showErrorMessageRequested(tr("Cannot save file %1:\n%2").arg(fileName).arg(file.errorString()));
-    QApplication::restoreOverrideCursor();
     return false;
   }
-  QApplication::restoreOverrideCursor();
 
   // update QSettings
   FileTools::SetCurrentDir(fileName);

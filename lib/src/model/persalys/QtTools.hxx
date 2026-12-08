@@ -28,6 +28,7 @@
 #include <openturns/OTType.hxx>
 
 #include <QColor>
+#include <QCursor>
 #include <QMap>
 #include <QObject>
 
@@ -59,6 +60,22 @@ class PERSALYS_MODEL_API SignalBlocker
 public :
   SignalBlocker(QObject* blockedObject, bool block = true);
   ~SignalBlocker();
+};
+
+/**
+ * @class OverrideCursorGuard
+ *
+ * Exception-safe RAII guard around QApplication::setOverrideCursor. The
+ * application cursor is restored as soon as the guard goes out of scope,
+ * even if an exception is thrown.
+ */
+class PERSALYS_MODEL_API OverrideCursorGuard
+{
+public:
+  explicit OverrideCursorGuard(const QCursor & cursor = Qt::WaitCursor);
+  ~OverrideCursorGuard();
+  OverrideCursorGuard(const OverrideCursorGuard&) = delete;
+  OverrideCursorGuard& operator=(const OverrideCursorGuard&) = delete;
 };
 
 class PERSALYS_MODEL_API QtOT
