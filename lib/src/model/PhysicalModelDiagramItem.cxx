@@ -411,7 +411,7 @@ void PhysicalModelDiagramItem::appendItem(const Analysis& analysis)
     titleItem->appendRow(newItem);
 
     // emit signal to StudyManager to create a window
-    emit windowRequested(newItem);
+    emit windowRequested(static_cast<QObject*>(newItem));
 
     // add Evaluation item if needed : do it AFTER emit windowRequested
     newItem->fill();
