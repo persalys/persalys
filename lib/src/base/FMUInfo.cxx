@@ -119,35 +119,29 @@ void FMUInfo::initialize(const String & fmuType)
       throw InternalException(HERE) << "Invalid start value type (must be float/int)";
   }
 
-  ScopedPyObjectPointer authorStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_author"), NULL)); // new reference
-  author_ = checkAndConvert<_PyString_, String>(authorStr.get());
-
-  ScopedPyObjectPointer copyrightStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_copyright"), NULL)); // new reference
-  copyright_ = checkAndConvert<_PyString_, String>(copyrightStr.get());
-
-  ScopedPyObjectPointer toolStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_generation_tool"), NULL)); // new reference
-  tool_ = checkAndConvert<_PyString_, String>(toolStr.get());
-
-  ScopedPyObjectPointer dateTimeStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_generation_date_and_time"), NULL)); // new reference
-  dateTime_ = checkAndConvert<_PyString_, String>(dateTimeStr.get());
-
-  ScopedPyObjectPointer guidStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_guid"), NULL)); // new reference
-  guid_ = checkAndConvert<_PyString_, String>(guidStr.get());
-
-  ScopedPyObjectPointer identifierStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_identifier"), NULL)); // new reference
-  identifier_ = checkAndConvert<_PyString_, String>(identifierStr.get());
+  auto getStringAttr = [&](const char * methodName)
+  {
+    ScopedPyObjectPointer valueStr(PyObject_CallMethod(model.get(), const_cast<char*>(methodName), NULL)); // new reference
+    handleException();
+    return checkAndConvert<_PyString_, String>(valueStr.get());
+  };
+  author_ = getStringAttr("get_author");
+  copyright_ = getStringAttr("get_copyright");
+  tool_ = getStringAttr("get_generation_tool");
+  dateTime_ = getStringAttr("get_generation_date_and_time");
+  guid_ = getStringAttr("get_guid");
+  identifier_ = getStringAttr("get_identifier");
+  version_ = getStringAttr("get_model_version");
+  fmiVersion_ = getStringAttr("get_version");
 
   ScopedPyObjectPointer platformStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_model_types_platform"), NULL)); // new reference
+  handleException();
   platform_ = checkAndConvert<_PyBytes_, String>(platformStr.get());
 
-  ScopedPyObjectPointer versionStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_model_version"), NULL)); // new reference
-  version_ = checkAndConvert<_PyString_, String>(versionStr.get());
-
-  ScopedPyObjectPointer fmiVersionStr(PyObject_CallMethod(model.get(), const_cast<char*>("get_version"), NULL)); // new reference
-  fmiVersion_ = checkAndConvert<_PyString_, String>(fmiVersionStr.get());
-
   ScopedPyObjectPointer fmuClass(PyObject_GetAttrString(model.get(), const_cast<char*>("__class__"))); // new reference
+  handleException();
   ScopedPyObjectPointer fmuClassName(PyObject_GetAttrString(fmuClass.get(), const_cast<char*>("__name__"))); // new reference
+  handleException();
   modelType_ = checkAndConvert<_PyString_, String>(fmuClassName.get());
   if (modelType_.find("ModelME") != std::string::npos)
     modelType_ = "Model Exchange";
