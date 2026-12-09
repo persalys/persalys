@@ -318,9 +318,7 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "inputs = [";
   for (UnsignedInteger i = 0; i < getInputDimension(); ++ i)
   {
-    String inputName(getInputs()[i].getName());
-    std::replace(inputName.begin(), inputName.end(), '.', '_');
-    oss << inputName;
+    oss << Tools::GetNormalizedVariable(getInputs()[i].getName());
     if (i < getInputDimension() - 1)
       oss << ", ";
   }
@@ -329,9 +327,7 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "outputs = [";
   for (UnsignedInteger i = 0; i < getOutputDimension(); ++ i)
   {
-    String outputName(getOutputs()[i].getName());
-    std::replace(outputName.begin(), outputName.end(), '.', '_');
-    oss << outputName;
+    oss << Tools::GetNormalizedVariable(getOutputs()[i].getName());
     if (i < getOutputDimension() - 1)
       oss << ", ";
   }
@@ -340,8 +336,8 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "fmuFile = r'" + getFMUFileName() + "'\n";
   oss << "fmuType = '" + getFMUType() + "'\n";
   oss << getName() + " = persalys.FMIPhysicalModel('" + getName() + "', inputs, outputs, fmuFile, fmuType)\n";
-  if (isParallel())
-    oss << getName() + ".setParallel(True)\n";
+  oss << getName() << ".setParallel(" << (isParallel() ? "True" : "False") << ")\n";
+  oss << getName() << ".setProcessNumber(" << getProcessNumber() << ")\n";
 
   oss << PhysicalModelImplementation::getCopulaPythonScript();
 

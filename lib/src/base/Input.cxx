@@ -169,15 +169,16 @@ String Input::getDistributionPythonScript() const
 {
   OSS oss;
 
+  const String safeName(Tools::GetNormalizedVariable(getName()));
   String distributionName = distribution_.getImplementation()->getClassName();
   if (distributionName == "TruncatedDistribution")
   {
     TruncatedDistribution truncatedDistribution = *dynamic_cast<TruncatedDistribution*>(distribution_.getImplementation().get());
     Distribution distribution = truncatedDistribution.getDistribution();
-    oss << "dist_" << getName() << " = ot." << distribution.getImplementation()->getClassName() << "(";
+    oss << "dist_" << safeName << " = ot." << distribution.getImplementation()->getClassName() << "(";
     oss << Parameters::GetOTPointWithDescriptionStr(distribution.getParametersCollection()[0]) <<  ")\n";
-    oss << "dist_" << getName() << " = ot." << distributionName << "(";
-    oss << "dist_" << getName() << ", ";
+    oss << "dist_" << safeName << " = ot." << distributionName << "(";
+    oss << "dist_" << safeName << ", ";
 
     const Interval bounds(truncatedDistribution.getBounds());
     if (!(bounds.getFiniteLowerBound()[0] && bounds.getFiniteUpperBound()[0])) // one side truncation ?
@@ -193,26 +194,26 @@ String Input::getDistributionPythonScript() const
   else if (distributionName == "FiniteDiscreteDistribution")
   {
     const FiniteDiscreteDistribution distribution = *dynamic_cast<FiniteDiscreteDistribution*>(distribution_.getImplementation().get());
-    const String valuesVarName = "values_" + getName();
-    const String weightsVarName = "weights_" + getName();
+    const String valuesVarName = "values_" + safeName;
+    const String weightsVarName = "weights_" + safeName;
     oss << valuesVarName << " = " << Parameters::GetOTSampleStr(distribution.getX());
     oss << weightsVarName << " = " << Parameters::GetOTPointStr(distribution.getP()) << "\n";
-    oss << "dist_" << getName() << " = ot.FiniteDiscreteDistribution(" << valuesVarName << ", " << weightsVarName << ")\n"; 
+    oss << "dist_" << safeName << " = ot.FiniteDiscreteDistribution(" << valuesVarName << ", " << weightsVarName << ")\n";
   }
   else if (distributionName == "Histogram")
   {
     const Histogram distribution = *dynamic_cast<Histogram*>(distribution_.getImplementation().get());
-    const String firstVarName = "first_" + getName();
-    const String widthVarName = "width_" + getName();
-    const String heightVarName = "height_" + getName();
+    const String firstVarName = "first_" + safeName;
+    const String widthVarName = "width_" + safeName;
+    const String heightVarName = "height_" + safeName;
     oss << firstVarName << " = " << distribution.getFirst() << "\n";
     oss << widthVarName << " = " << Parameters::GetOTPointStr(distribution.getWidth()) << "\n";
     oss << heightVarName << " = " << Parameters::GetOTPointStr(distribution.getHeight()) << "\n";
-    oss << "dist_" << getName() << " = ot.Histogram(" << firstVarName << ", " << widthVarName << ", " << heightVarName << ")\n";
+    oss << "dist_" << safeName << " = ot.Histogram(" << firstVarName << ", " << widthVarName << ", " << heightVarName << ")\n";
   }
   else
   {
-    oss << "dist_" << getName() << " = ot." << distributionName << "(";
+    oss << "dist_" << safeName << " = ot." << distributionName << "(";
     const PointWithDescription parameters = distribution_.getParameter();
     oss << Parameters::GetOTPointStr(parameters, ", ", false) << ")\n";
   }
@@ -225,8 +226,7 @@ String Input::getPythonScript() const
   OSS oss;
   oss.setPrecision(12);
 
-  String pythonName(getName());
-  std::replace(pythonName.begin(), pythonName.end(), '.', '_');
+  const String pythonName(Tools::GetNormalizedVariable(getName()));
 
   if (!isStochastic())
     oss << pythonName << " = persalys.Input('" << getName() << "', " << getValue() << ", '" << getEscapedDescription() << "')\n";
