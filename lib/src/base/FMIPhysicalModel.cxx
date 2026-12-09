@@ -263,20 +263,6 @@ void FMIPhysicalModel::reassignVariables(const Description & inputNames,
   }
 }
 
-Function FMIPhysicalModel::getFunction() const
-{
-  if (!getInputDimension())
-    throw PhysicalModelNotValidException(HERE) << "The physical model has no inputs.";
-  if (!getOutputDimension())
-    throw PhysicalModelNotValidException(HERE) << "The physical model has no outputs.";
-
-  PythonScriptEvaluation evaluation(getInputNames(), getOutputNames(), getCode());
-  evaluation.setParallel(isParallel());
-  Function function = MemoizeFunction(evaluation);
-  return function;
-}
-
-
 String FMIPhysicalModel::getHTMLDescription() const
 {
   OSS oss;

@@ -62,8 +62,6 @@ public:
   /** Accessor to infos */
   FMUInfo getFMUInfo() const;
 
-  OT::Function getFunction() const;
-
   OT::String getHTMLDescription() const override;
   OT::String getPythonScript() const override;
 
