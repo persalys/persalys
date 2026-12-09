@@ -48,6 +48,7 @@ export QT_QPA_FONTDIR=/usr/share/fonts/truetype
 
 export OPENTURNS_CONFIG_PATH=${HERE}/etc/openturns
 export OPENMODELICAHOME=${HERE}/usr
+export HDF5_USE_FILE_LOCKING=${HDF5_USE_FILE_LOCKING:-BEST_EFFORT}
 
 ${HERE}/usr/bin/persalys "$@"
 EOF
