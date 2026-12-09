@@ -197,51 +197,68 @@ void FMIPhysicalModel::reassignVariables(const Description & inputNames,
 
   code << "    return " << outputNamesUnderscoreStr << "\n";
 
-  // save values/descriptions because setCode drops renamed variables
-  std::map<String, Scalar> valueMap;
-  std::map<String, String> descriptionMap;
+  // save full variables because setCode drops renamed variables
+  // (distribution, finite-difference step, selection state, ... would be lost)
+  std::map<String, Input> inputMap;
+  std::map<String, Output> outputMap;
   for(UnsignedInteger i = 0; i < inputNames.getSize(); ++ i)
   {
     const String varName(inputNames[i]);
     if (hasInputNamed(varName))
-    {
-      valueMap[varName] = getInputByName(varName).getValue();
-      descriptionMap[varName] = getInputByName(varName).getDescription();
-    }
+      inputMap.emplace(varName, getInputByName(varName));
   }
   for(UnsignedInteger i = 0; i < outputNames.getSize(); ++ i)
   {
     const String varName(outputNames[i]);
     if (hasOutputNamed(varName))
-    {
-      valueMap[varName] = getOutputByName(varName).getValue();
-      descriptionMap[varName] = getOutputByName(varName).getDescription();
-    }
+      outputMap.emplace(varName, getOutputByName(varName));
   }
 
   setCode(code);
 
-  // Variable names with dots have changed: restore original names
+  // Variable names with dots have changed: restore original names and attributes
   for(UnsignedInteger i = 0; i < inputNames.getSize(); ++ i)
   {
-    String oldName(inputNames[i]);
-    String newName(inputNamesUnderscore[i]);
+    const String oldName(inputNames[i]);
+    const String newName(inputNamesUnderscore[i]);
     if (newName != oldName)
     {
       getInputByName(newName).setName(oldName);
-      getInputByName(oldName).setValue(valueMap[oldName]);// restore lost value
-      getInputByName(oldName).setDescription(descriptionMap[oldName]);// restore lost description
+      const auto it = inputMap.find(oldName);
+      if (it != inputMap.end())
+      {
+        const Input & saved = it->second;
+        Input & restored = getInputByName(oldName);
+        restored.setValue(saved.getValue());
+        restored.setDescription(saved.getDescription());
+        restored.setUnit(saved.getUnit());
+        restored.setFiniteDifferenceStep(saved.getFiniteDifferenceStep());
+        restored.setDistributionParametersType(saved.getDistributionParametersType());
+        if (saved.isStochastic())
+          restored.setDistribution(saved.getDistribution());
+        else if (restored.isStochastic())
+          restored.setStochastic(false);
+      }
     }
   }
   for(UnsignedInteger i = 0; i < outputNames.getSize(); ++ i)
   {
-    String oldName(outputNames[i]);
-    String newName(outputNamesUnderscore[i]);
+    const String oldName(outputNames[i]);
+    const String newName(outputNamesUnderscore[i]);
     if (newName != oldName)
     {
       getOutputByName(newName).setName(oldName);
-      getOutputByName(oldName).setValue(valueMap[oldName]);// restore lost value
-      getOutputByName(oldName).setDescription(descriptionMap[oldName]);// restore lost description
+      const auto it = outputMap.find(oldName);
+      if (it != outputMap.end())
+      {
+        const Output & saved = it->second;
+        Output & restored = getOutputByName(oldName);
+        restored.setValue(saved.getValue());
+        restored.setDescription(saved.getDescription());
+        restored.setUnit(saved.getUnit());
+        restored.setIsSelected(saved.isSelected());
+        restored.setHasBeenComputed(saved.hasBeenComputed());
+      }
     }
   }
 }
