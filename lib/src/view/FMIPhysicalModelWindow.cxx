@@ -54,6 +54,33 @@ using namespace OT;
 namespace PERSALYS
 {
 
+namespace
+{
+// RAII guard to ensure notification is always unblocked,
+// even when reassignVariables (or a setter) throws
+struct NotificationBlocker
+{
+  PhysicalModel & model_;
+  NotificationBlocker(PhysicalModel & model, const OT::String & type)
+    : model_(model)
+  {
+    model_.blockNotification(type);
+  }
+  ~NotificationBlocker()
+  {
+    try
+    {
+      model_.blockNotification();
+    }
+    catch (...)
+    {
+    }
+  }
+  NotificationBlocker(const NotificationBlocker &) = delete;
+  NotificationBlocker & operator=(const NotificationBlocker &) = delete;
+};
+}
+
 FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget * parent)
   : SubWindow(item, parent)
   , physicalModel_(item->getPhysicalModel())
@@ -690,15 +717,16 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
     {
       String description(value.toString().toUtf8().constData());
       if (description == descriptions_[index.row()]) return false;
-      descriptions_[index.row()] = description;
       const String varName(variableNames_[index.row()]);
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      const OT::UnsignedInteger io = inputOutput_[index.row()];
-      if (io == 1)
-        physicalModel_.setInputDescription(varName, description);
-      else if (io == 2)
-        physicalModel_.setOutputDescription(varName, description);
-      physicalModel_.blockNotification();
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        const OT::UnsignedInteger io = inputOutput_[index.row()];
+        if (io == 1)
+          physicalModel_.setInputDescription(varName, description);
+        else if (io == 2)
+          physicalModel_.setOutputDescription(varName, description);
+        descriptions_[index.row()] = description;
+      }
       break;
     }
     case 4://input/output
@@ -750,16 +778,30 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
         }
       }
 
-      inputOutput_[index.row()] = inputOutput;
-
       const String varName(variableNames_[index.row()]);
 
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      dynamic_cast<FMIPhysicalModel*>(physicalModel_.getImplementation().get())->reassignVariables(getInputVariableNames(), getOutputVariableNames());
-      // reassignVariables preserves values/descriptions of surviving variables
-      // (including dotted names); only the toggled row may need its FMU start
-      // value when it becomes newly enabled, or its display value reset when disabled
+      // build the new I/O lists without mutating the cache first
+      Description newInputNames;
+      Description newOutputNames;
+      for (UnsignedInteger i = 0; i < variableNames_.getSize(); ++ i)
       {
+        int io = static_cast<int>(inputOutput_[i]);
+        if (static_cast<int>(i) == index.row())
+          io = inputOutput;
+        if (io == 1)
+          newInputNames.add(variableNames_[i]);
+        else if (io == 2)
+          newOutputNames.add(variableNames_[i]);
+      }
+
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        dynamic_cast<FMIPhysicalModel*>(physicalModel_.getImplementation().get())->reassignVariables(newInputNames, newOutputNames);
+        // model update succeeded: commit the cache
+        inputOutput_[index.row()] = inputOutput;
+        // reassignVariables preserves values/descriptions of surviving variables
+        // (including dotted names); only the toggled row may need its FMU start
+        // value when it becomes newly enabled, or its display value reset when disabled
         const auto it = startValuesMap_.find(varName);
         const double startValue = (it != startValuesMap_.end() ? it->second : 0.0);
         if (inputOutput == 1)
@@ -777,7 +819,6 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
         else
           values_[index.row()] = startValue;
       }
-      physicalModel_.blockNotification();
 
       emit ioCountChanged();
 
@@ -787,17 +828,18 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
     {
       const double dvalue = value.toDouble();
       if (dvalue == values_[index.row()]) return false;
-      values_[index.row()] = dvalue;
       const String varName(variableNames_[index.row()]);
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      const OT::UnsignedInteger io = inputOutput_[index.row()];
-      if (io == 1)
-        physicalModel_.getInputByName(varName).setValue(dvalue);
-      else if (io == 2)
-        physicalModel_.getOutputByName(varName).setValue(dvalue);
-      else
-        startValuesMap_[varName] = dvalue;
-      physicalModel_.blockNotification();
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        const OT::UnsignedInteger io = inputOutput_[index.row()];
+        if (io == 1)
+          physicalModel_.getInputByName(varName).setValue(dvalue);
+        else if (io == 2)
+          physicalModel_.getOutputByName(varName).setValue(dvalue);
+        else
+          startValuesMap_[varName] = dvalue;
+        values_[index.row()] = dvalue;
+      }
       break;
     }
   }
