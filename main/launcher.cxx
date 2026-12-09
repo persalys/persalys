@@ -149,6 +149,10 @@ int main(int argc, char *argv[])
     std::cout << "PERSALYS_HTML_PATH=" << PERSALYS_HTML_PATH << std::endl;
 #endif
 
+  // best-effort HDF5 file locking (strict locking hangs on SMB/OneDrive/antivirus-locked paths)
+  if (!env.count("HDF5_USE_FILE_LOCKING"))
+    env["HDF5_USE_FILE_LOCKING"] = "BEST_EFFORT";
+
 // fork process
 const std::string persalys_exe = (persalys_dir / "persalys.exe").string();
 if (verbose)

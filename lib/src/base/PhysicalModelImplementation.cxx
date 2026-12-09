@@ -35,6 +35,8 @@
 #include <openturns/XMLStorageManager.hxx>
 #include <openturns/Study.hxx>
 
+#include <filesystem>
+
 using namespace OT;
 
 namespace PERSALYS
@@ -1007,12 +1009,26 @@ String PhysicalModelImplementation::getPythonScript() const
 
 void PhysicalModelImplementation::exportStandalonePythonScript(const String & fileName) const
 {
-  String filenameXML = fileName + ".xml";
-  const String basenameXML = filenameXML.substr(filenameXML.find_last_of("/\\") + 1);
+  // fileName is UTF-8, use std::filesystem for native wide strings on Windows
+  const String filenameXML = fileName + ".xml";
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+  const std::u8string u8FileNameXML(reinterpret_cast<const char8_t*>(filenameXML.data()),
+                                    reinterpret_cast<const char8_t*>(filenameXML.data() + filenameXML.size()));
+  const std::u8string u8Basename = std::filesystem::path{u8FileNameXML}.filename().u8string();
+  const String basenameXML(reinterpret_cast<const char*>(u8Basename.data()), u8Basename.size());
+#else
+  const String basenameXML = std::filesystem::u8path(filenameXML).filename().u8string();
+#endif
 
   // write script
   std::ofstream pythonFile;
-  pythonFile.open (fileName);
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+  const std::u8string u8FileName(reinterpret_cast<const char8_t*>(fileName.data()),
+                                 reinterpret_cast<const char8_t*>(fileName.data() + fileName.size()));
+  pythonFile.open (std::filesystem::path{u8FileName});
+#else
+  pythonFile.open (std::filesystem::u8path(fileName));
+#endif
   pythonFile << "#!/usr/bin/env python\n";
   pythonFile << "import openturns as ot\n";
   pythonFile << "import os\n\n";

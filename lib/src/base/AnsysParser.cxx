@@ -293,8 +293,18 @@ std::map<String, std::pair<String, String> > AnsysParser::getSystems() const
 void AnsysParser::generateTemplate(const int indStep)
 {
   String name = "input" + std::to_string(indStep) + ".wbjn.in";
-  templateFileName_ = (std::filesystem::path(modelFileName_).parent_path()
-                       / std::filesystem::path(name)).string();
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+  const std::u8string u8ModelFileName(reinterpret_cast<const char8_t*>(modelFileName_.data()),
+                                      reinterpret_cast<const char8_t*>(modelFileName_.data() + modelFileName_.size()));
+  const std::u8string u8Name(reinterpret_cast<const char8_t*>(name.data()),
+                             reinterpret_cast<const char8_t*>(name.data() + name.size()));
+  const std::u8string u8TemplateFileName = (std::filesystem::path{u8ModelFileName}.parent_path()
+                                            / std::filesystem::path{u8Name}).u8string();
+  templateFileName_ = String(reinterpret_cast<const char*>(u8TemplateFileName.data()), u8TemplateFileName.size());
+#else
+  templateFileName_ = (std::filesystem::u8path(modelFileName_).parent_path()
+                       / std::filesystem::u8path(name)).u8string();
+#endif
   outputFileName_ = "output" + std::to_string(indStep) + ".csv";
   generateTemplate(templateFileName_, outputFileName_);
 }
@@ -306,7 +316,13 @@ void AnsysParser::generateTemplate(const String & templateFileName,
   setOutputFileName(outputFileName);
 
   std::ofstream templateFile;
-  templateFile.open(templateFileName.c_str());
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+  const std::u8string u8TemplateFileName(reinterpret_cast<const char8_t*>(templateFileName.data()),
+                                         reinterpret_cast<const char8_t*>(templateFileName.data() + templateFileName.size()));
+  templateFile.open(std::filesystem::path{u8TemplateFileName});
+#else
+  templateFile.open(std::filesystem::u8path(templateFileName));
+#endif
 
   templateFile << "# encoding: utf-8\n";
   templateFile << "# SetScriptVersion(Version=\"" << getFullAnsysVersion() << "\")\n";

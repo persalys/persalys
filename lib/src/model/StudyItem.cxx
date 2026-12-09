@@ -252,35 +252,24 @@ void StudyItem::emitSaveAs()
 bool StudyItem::save(const QString& filename)
 {
   QString fileName = filename;
-
   if (fileName.isEmpty())
   {
-    qDebug() << "StudyItem::saveStudy : file name empty\n";
+    qDebug() << "StudyItem::saveStudy: file name empty\n";
     return false;
   }
 
   if (!fileName.endsWith(".xml"))
     fileName += ".xml";
 
-  QFile file(fileName);
-
-  // check
-  if (!file.open(QFile::WriteOnly))
-  {
-    qDebug() << "StudyItem::saveStudy : cannot open the file " << file.fileName() << "\n";
-    emit showErrorMessageRequested(tr("Cannot save file %1:\n%2").arg(fileName).arg(file.errorString()));
-    return false;
-  }
-
-  // write file
   OverrideCursorGuard waitCursor;
   try
   {
     study_.save(QDir::toNativeSeparators(fileName).toUtf8().constData());
   }
-  catch (const FileOpenException &)
+  catch (const std::exception & exc)
   {
-    emit showErrorMessageRequested(tr("Cannot save file %1:\n%2").arg(fileName).arg(file.errorString()));
+    qDebug() << "StudyItem::saveStudy: cannot save the file " << fileName << "\n";
+    emit showErrorMessageRequested(tr("Cannot save file %1:\n%2").arg(fileName).arg(QString::fromUtf8(exc.what())));
     return false;
   }
 

@@ -24,6 +24,7 @@
 #include <openturns/PersistentObjectFactory.hxx>
 #include <openturns/Cache.hxx>
 #include <openturns/BatchFailedException.hxx>
+#include <filesystem>
 
 using namespace OT;
 
@@ -277,7 +278,13 @@ void FileMemoizeEvaluation::appendCache(const Sample & sample) const
 {
   const UnsignedInteger dimension = sample.getDimension();
   const String csvSeparator(";");
-  std::ofstream csvFile(cacheFile_.c_str(), std::ios_base::app);
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+  const std::u8string u8CacheFile(reinterpret_cast<const char8_t*>(cacheFile_.data()),
+                                   reinterpret_cast<const char8_t*>(cacheFile_.data() + cacheFile_.size()));
+  std::ofstream csvFile(std::filesystem::path{u8CacheFile}, std::ios_base::app);
+#else
+  std::ofstream csvFile(std::filesystem::u8path(cacheFile_), std::ios_base::app);
+#endif
   if (csvFile.fail())
     throw FileOpenException(HERE) << "Could not open file " << cacheFile_;
   csvFile.imbue(std::locale("C"));

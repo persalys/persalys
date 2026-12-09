@@ -78,13 +78,15 @@ static void PrintStack(int signum)
     if (env_home)
       userbase_dir = fs::canonical(env_home) / ".persalys_base";
 #endif
+    fs::path stackPath = fileName;
     if (userbase_dir != fs::current_path())
     {
       fs::create_directory(userbase_dir);
-      fileName = (userbase_dir / fileName).string();
+      stackPath = userbase_dir / fileName;
+      fileName = stackPath.string();
     }
     std::ofstream stackFile;
-    stackFile.open(fileName);
+    stackFile.open(stackPath);
     if (stackFile.good())
     {
       stackFile << stackTrace;
