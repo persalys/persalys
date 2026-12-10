@@ -736,46 +736,20 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
       if (inputOutput == oldInputOutput) return false;
       const int causality = causality_[index.row()];
       if ((inputOutput < 0) || (inputOutput > 2)) return false;
-      // causality codes depend on the FMI version, otfmi accepts inputs with
-      // input/parameter causality and outputs with output/local causality
-      const UnsignedInteger inputCausality = getInputCausality();
-      const UnsignedInteger outputCausality = getOutputCausality();
-      if ((inputOutput == 0) && (causality == static_cast<int>(inputCausality))) return false;// cannot disable an input
+      // I/O validity matches otfmi (_FMUBaseFunction._set_inputs_fmu/_set_outputs_fmu):
+      // inputs accept input/parameter causality, outputs accept output/local causality.
+      // Disabled is always allowed as otfmi accepts any subset of variables.
+      const int inputCausality = static_cast<int>(getInputCausality());
+      const int outputCausality = static_cast<int>(getOutputCausality());
+      const int parameterCausality = getParameterCausality();
+      const int localCausality = getLocalCausality();
       if (inputOutput == 1)
       {
-        if (causality == static_cast<int>(outputCausality)) return false;// cannot turn an output to input
-        if (fmiVersion_ == "3.0")
-        {
-          if (causality == 0) return false;// cannot turn a structural parameter to input
-          if (causality == 2) return false;// cannot turn a calculated parameter to input
-          if (causality == 5) return false;// cannot turn a local to input
-        }
-        else if (fmiVersion_ == "1.0")
-        {
-          if (causality != static_cast<int>(inputCausality)) return false;// only inputs can be inputs
-        }
-        else
-        {
-          if (causality == 1) return false;// cannot turn a calculated parameter to input
-          if (causality == 4) return false;// cannot turn a local to input
-        }
+        if ((causality != inputCausality) && (causality != parameterCausality)) return false;
       }
       if (inputOutput == 2)
       {
-        if (causality == static_cast<int>(inputCausality)) return false;// cannot turn an input to output
-        if (fmiVersion_ == "3.0")
-        {
-          if (causality == 0) return false;// cannot turn a structural parameter to output
-          if (causality == 1) return false;// cannot turn a parameter to output
-        }
-        else if (fmiVersion_ == "1.0")
-        {
-          if (causality != static_cast<int>(outputCausality)) return false;// only outputs can be outputs
-        }
-        else
-        {
-          if (causality == 0) return false;// cannot turn a parameter to output
-        }
+        if ((causality != outputCausality) && (causality != localCausality)) return false;
       }
 
       const String varName(variableNames_[index.row()]);
@@ -1005,6 +979,24 @@ UnsignedInteger DataTableModel::getOutputCausality() const
   if (fmiVersion_ == "1.0")
     return 1;
   return 3;
+}
+
+int DataTableModel::getParameterCausality() const
+{
+  if (fmiVersion_ == "3.0")
+    return 1;
+  if (fmiVersion_ == "1.0")
+    return -1;
+  return 0;
+}
+
+int DataTableModel::getLocalCausality() const
+{
+  if (fmiVersion_ == "3.0")
+    return 5;
+  if (fmiVersion_ == "1.0")
+    return -1;
+  return 4;
 }
 
 QString DataTableModel::getCausalityName(const int causality) const

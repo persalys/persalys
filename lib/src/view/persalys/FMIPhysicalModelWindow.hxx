@@ -73,6 +73,10 @@ public:
   OT::String getFMIVersion() const;
   OT::UnsignedInteger getInputCausality() const;
   OT::UnsignedInteger getOutputCausality() const;
+  // otfmi accepts inputs with input/parameter causality
+  // and outputs with output/local causality; -1 means no such causality (FMI 1.0)
+  int getParameterCausality() const;
+  int getLocalCausality() const;
   QString getCausalityName(const int causality) const;
   QStringList getCausalityNames() const;
 public slots:
@@ -167,32 +171,24 @@ public:
   }
 
  private:
-  // mirrors DataTableModel::setData I/O rules so forbidden transitions
-  // are greyed out; item 0=Disabled, 1=Input, 2=Output
+  // mirrors DataTableModel::setData I/O rules (otfmi: inputs accept
+  // input/parameter causality, outputs accept output/local causality);
+  // item 0=Disabled, 1=Input, 2=Output
   void applyCausalityRules(QStandardItemModel * model, const int causality) const
   {
     const bool is30 = (fmiVersion_ == "3.0");
     const bool is10 = (fmiVersion_ == "1.0");
     const int inputC = is30 ? 3 : (is10 ? 0 : 2);
     const int outputC = is30 ? 4 : (is10 ? 1 : 3);
-    // cannot disable an input
-    if (causality == inputC && model->item(0))
-      model->item(0)->setEnabled(false); // Disabled
-    // cannot turn into an input: outputs, calculated parameters, locals
-    // (+ structural parameters for FMI 3.0)
-    bool noInput = (causality == outputC);
-    if (is30)
-      noInput = noInput || causality == 0 || causality == 2 || causality == 5;
-    else if (!is10)
-      noInput = noInput || causality == 1 || causality == 4;
+    const int parameterC = is30 ? 1 : (is10 ? -1 : 0);
+    const int localC = is30 ? 5 : (is10 ? -1 : 4);
+    // Disabled is always allowed (otfmi accepts any subset of variables)
+    // cannot turn into an input: only input/parameter causality allowed
+    const bool noInput = (causality != inputC) && (causality != parameterC);
     if (noInput && model->item(1))
       model->item(1)->setEnabled(false); // Input
-    // cannot turn into an output: inputs, (structural) parameters
-    bool noOutput = (causality == inputC);
-    if (is30)
-      noOutput = noOutput || causality == 0 || causality == 1;
-    else if (!is10)
-      noOutput = noOutput || causality == 0;
+    // cannot turn into an output: only output/local causality allowed
+    const bool noOutput = (causality != outputC) && (causality != localC);
     if (noOutput && model->item(2))
       model->item(2)->setEnabled(false); // Output
   }
