@@ -834,8 +834,10 @@ void DataTableModel::updateOutputValues()
       values_[it->second] = outputs[i].getValue();
   }
   // refresh value column
+  if (!rowCount())
+    return;
   QModelIndex topleft = createIndex(0, 5);
-  QModelIndex bottomright = createIndex(rowCount(), 5);
+  QModelIndex bottomright = createIndex(rowCount() - 1, 5);
   emit dataChanged(topleft, bottomright);
 }
 
