@@ -322,18 +322,46 @@ void FMIPhysicalModelWindow::evaluateOutputs()
     return;
   }
 
+  // FMU load and simulation can take seconds (single point runs in the
+  // main process): run in a worker thread while the GUI thread pumps events,
+  // otherwise the OS reports "persalys is not responding".
   OverrideCursorGuard waitCursor;
+  setEnabled(false);
+  QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
-  // evaluate
-  ModelEvaluation eval("anEval", physicalModel_);
+  PhysicalModel modelCopy(physicalModel_);
+  std::future<ModelEvaluation> futureEval = std::async(std::launch::async,
+    [modelCopy]() mutable
+    {
+      ModelEvaluation eval("anEval", modelCopy);
+      try
+      {
+        eval.run();
+      }
+      catch (const std::exception&)
+      {
+        // do nothing, error is reported via eval.getErrorMessage()
+      }
+      return eval;
+    });
+  while (futureEval.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready)
+  {
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+    QThread::msleep(10);
+  }
+  ModelEvaluation eval;
   try
   {
-    eval.run();
+    eval = futureEval.get();
   }
-  catch (const std::exception&)
+  catch (const std::exception & ex)
   {
-    // do nothing
+    setEnabled(true);
+    errorWidget_->setFramelessErrorMessage(ex.what());
+    physicalModel_.setEvalTime(0);
+    return;
   }
+  setEnabled(true);
 
   // get result
   Sample outputSample(eval.getResult().getDesignOfExperiment().getOutputSample());
