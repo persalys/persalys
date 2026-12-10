@@ -355,12 +355,25 @@ void MetaModelAnalysis::validateMetaModelResult(MetaModelAnalysisResult& result,
   else // no validation requested
     return;
 
+  // Partition the data once for all validation methods
+  Sample learningInputSample(inputSample);
+  Sample learningOutputSample(result.outputSample_);
+  Sample testInputSample;
+  Sample testOutputSample;
+  if (testSampleValidation_)
+    splitSamplesForTestValidation(inputSample,
+                                  result.outputSample_,
+                                  learningInputSample,
+                                  learningOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
+
   // validation: Analytical
   if (analyticalValidation_)
   {
     try
     {
-      computeAnalyticalValidation(result, inputSample);
+      computeAnalyticalValidation(result, learningInputSample);
     }
     catch (const std::exception & ex)
     {
@@ -373,7 +386,11 @@ void MetaModelAnalysis::validateMetaModelResult(MetaModelAnalysisResult& result,
   {
     try
     {
-      computeTestSampleValidation(result, inputSample);
+      computeTestSampleValidation(result,
+                                  learningInputSample,
+                                  learningOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
     }
     catch (const std::exception & ex)
     {
@@ -386,7 +403,7 @@ void MetaModelAnalysis::validateMetaModelResult(MetaModelAnalysisResult& result,
   {
     try
     {
-      computeKFoldValidation(result, inputSample);
+      computeKFoldValidation(result, learningInputSample, learningOutputSample);
     }
     catch (const std::exception & ex)
     {
@@ -399,7 +416,7 @@ void MetaModelAnalysis::validateMetaModelResult(MetaModelAnalysisResult& result,
   {
     try
     {
-      computeLOOValidation(result, inputSample);
+      computeLOOValidation(result, learningInputSample, learningOutputSample);
     }
     catch (const std::exception & ex)
     {
@@ -415,7 +432,46 @@ void MetaModelAnalysis::computeAnalyticalValidation(MetaModelAnalysisResult& /*r
 }
 
 
-void MetaModelAnalysis::computeTestSampleValidation(MetaModelAnalysisResult& result, const Sample& inputSample)
+void MetaModelAnalysis::splitSamplesForTestValidation(const Sample& inputSample,
+                                                     const Sample& outputSample,
+                                                     Sample& learningInputSample,
+                                                     Sample& learningOutputSample,
+                                                     Sample& testInputSample,
+                                                     Sample& testOutputSample) const
+{
+  if (inputSample.getSize() != outputSample.getSize())
+    throw InvalidArgumentException(HERE) << "The input and output samples must have the same size";
+
+  const UnsignedInteger nbPoints = inputSample.getSize();
+  if (nbPoints == 0)
+    throw InvalidArgumentException(HERE) << "The sample must not be empty";
+
+  // test sample size
+  const UnsignedInteger testSampleSize = (nbPoints * percentageTestSample_ / 100 > 0 ? nbPoints * percentageTestSample_ / 100 : 1);
+
+  // take randomly testSampleSize points in the DOE to use them for the validation
+  RandomGenerator::SetSeed(seedTestSample_);
+  const Point indicesTestSampleScalar(KPermutationsDistribution(testSampleSize, nbPoints).getRealization());
+
+  Indices indicesTestSample(testSampleSize);
+  for(UnsignedInteger i = 0 ; i < testSampleSize ; ++i)
+    indicesTestSample[i] = static_cast<UnsignedInteger>(indicesTestSampleScalar[i]);
+  std::sort(indicesTestSample.begin(), indicesTestSample.end());
+  
+  const Indices indicesLearningSample = indicesTestSample.complement(nbPoints);
+  
+  testInputSample       = inputSample.select(indicesTestSample);
+  testOutputSample      = outputSample.select(indicesTestSample);
+  learningInputSample   = inputSample.select(indicesLearningSample);
+  learningOutputSample  = outputSample.select(indicesLearningSample);
+}
+
+
+void MetaModelAnalysis::computeTestSampleValidation(MetaModelAnalysisResult& result,
+                                                   const Sample& learningInputSample,
+                                                   const Sample& learningOutputSample,
+                                                   const Sample& testInputSample,
+                                                   const Sample& testOutputSample)
 {
   if (stopRequested_)
   {
@@ -425,40 +481,11 @@ void MetaModelAnalysis::computeTestSampleValidation(MetaModelAnalysisResult& res
   informationMessage_ = "The Test sample validation is running.";
   notifyMessageUpdated();
 
-  // dimensions
-  const UnsignedInteger nbPoints = result.outputSample_.getSize();
-  const UnsignedInteger testSampleSize = (nbPoints * percentageTestSample_ / 100 > 0 ? nbPoints * percentageTestSample_ / 100 : 1);
-
-  // take randomly testSampleSize points in the DOE to use them for the validation
-  RandomGenerator::SetSeed(seedTestSample_);
-  const Point indicesTestSample(KPermutationsDistribution(testSampleSize, nbPoints).getRealization());
-
-  // initialize samples
-  Sample learningInSample(0, inputSample.getDimension());
-  Sample learningOutSample(0, result.outputSample_.getDimension());
-  Sample testInputSample(0, inputSample.getDimension());
-  Sample testOutputSample(0, result.outputSample_.getDimension());
-
-  for (UnsignedInteger i = 0; i < inputSample.getSize(); ++i)
-  {
-    if (!indicesTestSample.contains(i))
-    {
-      // points used to create the metamodel
-      learningInSample.add(inputSample[i]);
-      learningOutSample.add(result.outputSample_[i]);
-    }
-    else
-    {
-      // points used to validate the metamodel
-      testInputSample.add(inputSample[i]);
-      testOutputSample.add(result.outputSample_[i]);
-    }
-  }
-
   // build and run MetaModel Algorithm
-  const Function function(runAlgo(learningInSample, learningOutSample));
+  const Function function(runAlgo(learningInputSample, learningOutputSample));
 
   // fill result
+  result.testSampleValidation_.outputSample_ = testOutputSample;
   result.testSampleValidation_.metaModelSample_ = function(testInputSample);
   result.testSampleValidation_.parameters_ = getTestSampleValidationParameters();
 
@@ -467,7 +494,9 @@ void MetaModelAnalysis::computeTestSampleValidation(MetaModelAnalysisResult& res
 }
 
 
-void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result, const Sample& inputSample)
+void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result,
+                                               const Sample& learningInputSample,
+                                               const Sample& learningOutputSample)
 {
   if (stopRequested_)
   {
@@ -478,8 +507,8 @@ void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result, 
   notifyMessageUpdated();
 
   // dimensions
-  const UnsignedInteger nbPoints = inputSample.getSize();
-  const UnsignedInteger outDim = result.outputSample_.getDimension();
+  const UnsignedInteger nbPoints = learningInputSample.getSize();
+  const UnsignedInteger outDim = learningOutputSample.getDimension();
 
   // initialize result
   Sample metaModelSample(nbPoints, outDim);
@@ -489,12 +518,12 @@ void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result, 
   // we mix the samples points
   RandomGenerator::SetSeed(seedKFold_);
   const Point indices(KPermutationsDistribution(nbPoints, nbPoints).getRealization());
-  Sample shuffledInSample(nbPoints, inputSample.getDimension());
-  Sample shuffledOutSample(nbPoints, result.outputSample_.getDimension());
+  Sample shuffledInSample(nbPoints, learningInputSample.getDimension());
+  Sample shuffledOutSample(nbPoints, learningOutputSample.getDimension());
   for (UnsignedInteger i = 0; i < nbPoints; ++i)
   {
-    shuffledInSample[i] = inputSample[indices[i]];
-    shuffledOutSample[i] = result.outputSample_[indices[i]];
+    shuffledInSample[i] = learningInputSample[indices[i]];
+    shuffledOutSample[i] = learningOutputSample[indices[i]];
   }
 
   // for each fold:
@@ -544,6 +573,7 @@ void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result, 
   }
 
   // fill result
+  result.kFoldValidation_.outputSample_ = learningOutputSample;
   result.kFoldValidation_.metaModelSample_ = metaModelSample;
   // compute the mean of the q2
   result.kFoldValidation_.mse_ = residuals / nbFolds_;
@@ -553,15 +583,17 @@ void MetaModelAnalysis::computeKFoldValidation(MetaModelAnalysisResult& result, 
 }
 
 
-void MetaModelAnalysis::computeLOOValidation(MetaModelAnalysisResult& result, const Sample& inputSample)
+void MetaModelAnalysis::computeLOOValidation(MetaModelAnalysisResult& result,
+                                             const Sample& learningInputSample,
+                                             const Sample& learningOutputSample)
 {
   informationMessage_ = "The Leave-one-out validation is running.";
   notifyMessageUpdated();
 
   // initialize result
-  Sample metaModelSample(inputSample.getSize(), result.outputSample_.getDimension());
+  Sample metaModelSample(learningInputSample.getSize(), learningOutputSample.getDimension());
 
-  for (UnsignedInteger i = 0; i < inputSample.getSize(); ++i)
+  for (UnsignedInteger i = 0; i < learningInputSample.getSize(); ++i)
   {
     if (stopRequested_)
     {
@@ -569,27 +601,28 @@ void MetaModelAnalysis::computeLOOValidation(MetaModelAnalysisResult& result, co
       return;
     }
 
-    const int progressValue = (int) (i * 100 / inputSample.getSize());
+    const int progressValue = (int) (i * 100 / learningInputSample.getSize());
     informationMessage_ = "The Leave-one-out validation is running.\nProgression: " + (OSS() << progressValue).str() + "%";
     notifyMessageUpdated();
 
     // learning samples : remove input_i
-    Sample learningInSample(inputSample);
-    learningInSample.erase(i);
-    Sample learningOutSample(result.outputSample_);
-    learningOutSample.erase(i);
+    Sample foldInputSample(learningInputSample);
+    foldInputSample.erase(i);
+    Sample foldOutputSample(learningOutputSample);
+    foldOutputSample.erase(i);
 
     // build and run MetaModel Algorithm
-    const Function function(runAlgo(learningInSample, learningOutSample));
+    const Function function(runAlgo(foldInputSample, foldOutputSample));
 
     // evaluate output at input_i
-    metaModelSample[i] = function(inputSample[i]);
+    metaModelSample[i] = function(learningInputSample[i]);
   }
   // fill result
+  result.looValidation_.outputSample_ = learningOutputSample;
   result.looValidation_.metaModelSample_ = metaModelSample;
 
   // compute Q2
-  computeError(result.looValidation_.metaModelSample_, result.outputSample_, result.looValidation_.mse_, result.looValidation_.q2_);
+  computeError(result.looValidation_.metaModelSample_, learningOutputSample, result.looValidation_.mse_, result.looValidation_.q2_);
 }
 
 PhysicalModel MetaModelAnalysis::getMetaModel() const

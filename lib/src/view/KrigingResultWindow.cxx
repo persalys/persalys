@@ -162,33 +162,37 @@ void KrigingResultWindow::buildInterface()
       ResizableStackedWidget * plotStackedWidget = new ResizableStackedWidget;
       connect(outputsListWidget, &VariablesListWidget::currentRowChanged, plotStackedWidget, &ResizableStackedWidget::setCurrentIndex);
 
-      // retrieve the output sample
-      Sample outputSample(result_.getOutputSample());
-      if (result_.getValidations()[i].getName() == "Test sample")
+      // retrieve the output sample used by the validation
+      Sample outputSample(result_.getValidations()[i].getOutputSample());
+      if (!outputSample.getSize())
       {
-        // search seed: we know the index of the seed but this method is more robust
-        UnsignedInteger seed = 0;
-        bool parameterFound = false;
-        for (UnsignedInteger j = 0; j < result_.getValidations()[i].getParameters().getSize(); ++j)
+        outputSample = result_.getOutputSample();
+        if (result_.getValidations()[i].getName() == "Test sample")
         {
-          if (result_.getValidations()[i].getParameters().getDescription()[j] == "Seed")
+          // older saved studies do not store the validation sample: rebuild it
+          UnsignedInteger seed = 0;
+          bool parameterFound = false;
+          for (UnsignedInteger j = 0; j < result_.getValidations()[i].getParameters().getSize(); ++j)
           {
-            seed = result_.getValidations()[i].getParameters()[j];
-            parameterFound = true;
+            if (result_.getValidations()[i].getParameters().getDescription()[j] == "Seed")
+            {
+              seed = result_.getValidations()[i].getParameters()[j];
+              parameterFound = true;
+            }
           }
-        }
-        if (!parameterFound)
-          throw InvalidArgumentException(HERE) << "KrigingResultWindow: seed not found in validation parameters";
-        RandomGenerator::SetSeed(seed);
-        const UnsignedInteger testSampleSize = result_.getValidations()[i].getMetaModelOutputSample().getSize();
-        Point indicesTestSample(KPermutationsDistribution(testSampleSize, outputSample.getSize()).getRealization());
-        outputSample = Sample(testSampleSize, nbOutputs);
-        outputSample.setDescription(result_.getOutputSample().getDescription());
-        std::sort(indicesTestSample.begin(), indicesTestSample.end());
+          if (!parameterFound)
+            throw InvalidArgumentException(HERE) << "KrigingResultWindow: seed not found in validation parameters";
+          RandomGenerator::SetSeed(seed);
+          const UnsignedInteger testSampleSize = result_.getValidations()[i].getMetaModelOutputSample().getSize();
+          Point indicesTestSample(KPermutationsDistribution(testSampleSize, outputSample.getSize()).getRealization());
+          outputSample = Sample(testSampleSize, nbOutputs);
+          outputSample.setDescription(result_.getOutputSample().getDescription());
+          std::sort(indicesTestSample.begin(), indicesTestSample.end());
 
-        for (UnsignedInteger j = 0; j < testSampleSize; ++j)
-        {
-          outputSample[j] = result_.getOutputSample()[indicesTestSample[j]];
+          for (UnsignedInteger j = 0; j < testSampleSize; ++j)
+          {
+            outputSample[j] = result_.getOutputSample()[indicesTestSample[j]];
+          }
         }
       }
       // validation widget

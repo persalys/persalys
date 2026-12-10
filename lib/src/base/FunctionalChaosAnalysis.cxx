@@ -141,9 +141,25 @@ void FunctionalChaosAnalysis::launch()
     throw InvalidArgumentException(HERE) << "The input sample and the output sample must have the same size";
   if (testSampleValidation() && (designOfExperiment_.getInputSample().getSize() * getTestSampleValidationPercentageOfPoints() / 100 < 3))
     throw InvalidArgumentException(HERE) << "Test sample validation: The test sample must contain at least three points. Here size * k / 100 = " << (designOfExperiment_.getInputSample().getSize() * getTestSampleValidationPercentageOfPoints() / 100);
-  if (kFoldValidation() && (designOfExperiment_.getInputSample().getSize() / getKFoldValidationNumberOfFolds() < 3))
-    throw InvalidArgumentException(HERE) << "K-Fold validation: each fold must contain at least three points. Here size / k = " << (designOfExperiment_.getInputSample().getSize() / getKFoldValidationNumberOfFolds());
-  const Point stddev(effectiveOutputSample.computeStandardDeviation());
+
+  // Split the samples before training the metamodel when test sample validation is requested
+  Sample trainingInputSample(effectiveInputSample);
+  Sample trainingOutputSample(effectiveOutputSample);
+  if (testSampleValidation_)
+  {
+    Sample testInputSample;
+    Sample testOutputSample;
+    splitSamplesForTestValidation(effectiveInputSample,
+                                  effectiveOutputSample,
+                                  trainingInputSample,
+                                  trainingOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
+  }
+
+  if (kFoldValidation() && (trainingInputSample.getSize() / getKFoldValidationNumberOfFolds() < 3))
+    throw InvalidArgumentException(HERE) << "K-Fold validation: each fold must contain at least three points. Here size / k = " << (trainingInputSample.getSize() / getKFoldValidationNumberOfFolds());
+  const Point stddev(trainingOutputSample.computeStandardDeviation());
   for (UnsignedInteger i = 0; i < outputDimension; ++ i)
     if (!(stddev[i] > 0.0))
       throw InvalidArgumentException(HERE) << "No variance for output variable " << outputVariables[i];
@@ -153,7 +169,7 @@ void FunctionalChaosAnalysis::launch()
   if (!getSparseChaos())
   {
     const UnsignedInteger inputDimension = effectiveInputSample.getDimension();
-    const UnsignedInteger size = designOfExperiment_.getOutputSample().getSize();
+    const UnsignedInteger size = trainingOutputSample.getSize();
     const UnsignedInteger minimumSize  = SpecFunc::BinomialCoefficient(chaosDegree_ + inputDimension, chaosDegree_);
     if (size < minimumSize)
       throw InvalidArgumentException(HERE) << "Design of experiments size too small : "
@@ -163,7 +179,7 @@ void FunctionalChaosAnalysis::launch()
   }
 
   // create FunctionalChaosAlgorithm and run it
-  FunctionalChaosAlgorithm functionalChaos(buildFunctionalChaosAlgorithm(effectiveInputSample, effectiveOutputSample));
+  FunctionalChaosAlgorithm functionalChaos(buildFunctionalChaosAlgorithm(trainingInputSample, trainingOutputSample));
   functionalChaos.run();
 
   // set result_
@@ -266,6 +282,7 @@ void FunctionalChaosAnalysis::computeAnalyticalValidation(MetaModelAnalysisResul
   const UnsignedInteger size = inputSample.getSize();
   LeaveOneOutSplitter splitter(size);
   FunctionalChaosValidation validation(chaosResult.getFunctionalChaosResult(), splitter);
+  result.analyticalValidation_.outputSample_ = validation.getOutputSample();
   result.analyticalValidation_.metaModelSample_ = validation.getMetamodelPredictions();
   result.analyticalValidation_.mse_ = validation.computeMeanSquaredError();
   result.analyticalValidation_.q2_ = validation.computeR2Score();

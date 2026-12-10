@@ -650,10 +650,12 @@ In the following window, the generated metamodel can be validated, with three di
   - *Using a test sample*: The data sample is divided into two subsamples, by picking points randomly (default seed = 1):
     training sample (default: 80% of the sample points) and test sample
     (default: 20% of the sample points).
-    A new metamodel is built with the training sample and is validated with the test sample.
+    The retained metamodel is built with the training sample only and is validated with the test sample.
   - *Using the K-Fold method*:
     Define the number of folds (default: 5, expected: integer greater than 1) and specify how the
     folds are generated (default seed:1).
+    When test sample validation is also enabled, K-Fold is performed on the training sample only;
+    the test sample remains reserved for the final test-sample validation.
 
 See more details on cross-validation `here <https://openturns.github.io/openturns/latest/theory/meta_modeling/cross_validation.html>`_.
 
