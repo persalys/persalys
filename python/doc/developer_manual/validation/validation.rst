@@ -4,7 +4,7 @@ Validation
 Test case 1: Cogeneration
 -------------------------
 
-This test-case originates from [ProtoOTGUI2014]_ and can be found in python/test/t_Cogeneration_std.py.
+This test-case originates from [ProtoOTGUI2014]_ and can be found in python/test/t_cogeneration.py.
 
 The purpose of this example is to check:
   - The Central tendency analysis using the Taylor Expansions;
@@ -12,7 +12,7 @@ The purpose of this example is to check:
 
 The obtained results must be equal to the analytical values.
 
-.. literalinclude:: ../../t_Cogeneration_std.py
+.. literalinclude:: ../../t_cogeneration.py
 
 1- Problem statement
 ````````````````````
@@ -125,9 +125,9 @@ The maximum value of :math:`Ep` is 0.0892884 with X=[10035.5 3024.67 4098.69].
 Test case 2: Flood
 ------------------
 
-This test-case originates from [ProtoOTGUI2014]_ and can be found in python/test/t_Crue_std.py.
+This test-case originates from [ProtoOTGUI2014]_ and can be found in python/test/t_flood.py.
 
-.. literalinclude:: ../../t_Crue_std.py
+.. literalinclude:: ../../t_flood.py
 
 1- Problem statement
 ````````````````````
