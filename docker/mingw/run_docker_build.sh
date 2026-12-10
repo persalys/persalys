@@ -27,7 +27,7 @@ rm ${MOD_PREFIX}/bin/python*.dll && cp ${MINGW_PREFIX}/bin/python${PYMAJMIN}.dll
 cp -r ${MINGW_PREFIX}/lib/qt6/plugins/{platforms,imageformats} lib/test
 # native windows tests need the ParaView bag plot plugin, as the launcher provides it at runtime
 PV_PLUGIN_DIR=$(echo ${MINGW_PREFIX}/bin/paraview*/plugins/BagPlotViewsAndFilters)
-PV_PLUGIN_PATH=$(WINEDEBUG=-all winepath -w "${PV_PLUGIN_DIR}")
+PV_PLUGIN_PATH=$(WINEDEBUG=-all ${ARCH}-w64-mingw32-winepath -w "${PV_PLUGIN_DIR}")
 OPENTURNS_NUM_THREADS=2 WINEPATH="${MINGW_PREFIX}/bin;${MOD_PREFIX}/bin" PV_PLUGIN_PATH="${PV_PLUGIN_PATH}" xvfb-run -s "-screen 0 1024x768x24" ctest --output-on-failure --timeout 200 ${MAKEFLAGS}
 cp -r ${MINGW_PREFIX}/lib/qt6/plugins/{platforms,imageformats} ${MOD_PREFIX}/lib
 cp -rv ${MINGW_PREFIX}/bin/paraview*/plugins/BagPlotViewsAndFilters ${MOD_PREFIX}/bin
