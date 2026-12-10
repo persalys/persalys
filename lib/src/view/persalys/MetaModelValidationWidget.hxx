@@ -39,6 +39,8 @@ public:
                             const OT::UnsignedInteger indexOutput,
                             const QString measure = "",
                             QWidget *parent = nullptr);
+
+  static QString getQ2Label(const OT::String& validationName);
 };
 }
 #endif

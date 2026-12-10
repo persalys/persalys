@@ -423,7 +423,7 @@ void FunctionalChaosResultWindow::addValidationTab(QTabWidget * tabWidget, const
       MetaModelValidationWidget * validationWidget = new MetaModelValidationWidget(result_.getValidations()[i],
           outputSample,
           j,
-          tr("Q2 LOO"),
+          MetaModelValidationWidget::getQ2Label(result_.getValidations()[i].getName()),
           this);
       plotStackedWidget->addWidget(validationWidget);
     }
