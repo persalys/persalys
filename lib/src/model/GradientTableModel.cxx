@@ -157,7 +157,9 @@ void GradientTableModel::evaluateGradient()
     Function func = physicalModel_.getFunction(physicalModel_.getSelectedOutputsNames());
     gradient_ = func.gradient(eval.getOriginalInputSample()[0]);
     evalTime_ = eval.getElapsedTime();
-    emit dataChanged(this->index(0, 0), this->index(rowCount(), columnCount()));
+    if (!rowCount() || !columnCount())
+      return;
+    emit dataChanged(this->index(0, 0), this->index(rowCount() - 1, columnCount() - 1));
   }
   catch (const std::exception & ex)
   {
