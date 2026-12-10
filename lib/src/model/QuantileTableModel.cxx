@@ -217,7 +217,7 @@ namespace PERSALYS
             setData(this->index(i, 3), value.toBool() ? Qt::Checked : Qt::Unchecked, role);
         }
       }
-      emit dataChanged(this->index(0, index.column()), this->index(this->rowCount(), index.column()));
+      emit dataChanged(this->index(0, index.column()), this->index(this->rowCount() - 1, index.column()));
     }
     // not header
     else
@@ -275,7 +275,9 @@ namespace PERSALYS
   void QuantileTableModel::setValues(const Collection<Point> values)
   {
     values_ = values;
-    emit dataChanged(this->index(1, 5), this->index(this->rowCount(), 5));
+    if (rowCount() <= 1)
+      return;
+    emit dataChanged(this->index(1, 5), this->index(this->rowCount() - 1, 5));
     checkTable();
   }
 
