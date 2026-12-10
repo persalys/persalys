@@ -31,33 +31,6 @@
 namespace PERSALYS
 {
 
-class DiagramPushButton;
-
-class PERSALYS_UTILS_API HoverOverlay: public QWidget
-{
-    Q_OBJECT
-public:
-    explicit HoverOverlay(const DiagramPushButton *target);
-
-    inline void setErrorMessage(QString errorMessage)
-    {errorMessage_ = errorMessage;}
-
-signals:
-    void messageChanged(QString);
-
-protected:
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
-    void enterEvent(QEnterEvent*) override;
-#else
-    void enterEvent(QEvent*) override;
-#endif
-    void leaveEvent(QEvent*) override;
-
-private:
-    const DiagramPushButton * target_ = nullptr;
-    QString errorMessage_;
-};
-
 class PERSALYS_UTILS_API DiagramPushButton : public QPushButton
 {
   Q_OBJECT
@@ -74,8 +47,8 @@ public:
   void paintEvent(QPaintEvent *) override;
   void mousePressEvent(QMouseEvent *event) override;
 
-  HoverOverlay * createOverlay();
-  HoverOverlay * getOverlay() const;
+  QString getErrorMessage() const;
+  QString hoverMessage() const;
 
 public slots:
   void setEnabled(bool enabled, QString errorMessage = "");
@@ -85,7 +58,7 @@ signals:
   void enabledChanged(bool);
 
 private:
-  HoverOverlay *overlay_ = nullptr;
+  QString errorMessage_;
   bool placeholder_ = false;
 };
 

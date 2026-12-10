@@ -28,34 +28,6 @@
 namespace PERSALYS
 {
 
-HoverOverlay::HoverOverlay(const DiagramPushButton *target): 
-  QWidget(nullptr), target_(target), errorMessage_()
-{
-  setAttribute(Qt::WA_NoSystemBackground);
-}
-
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
-void HoverOverlay::enterEvent(QEnterEvent*)
-#else
-void HoverOverlay::enterEvent(QEvent*)
-#endif
-{
-  // emit message to update the QTextEdit of the diagram window
-  const QString errorMessage = "<p>" + target_->whatsThis() + QString("<p><font color=red>%1</font>").arg(errorMessage_);
-  emit messageChanged(target_->isEnabled() ? target_->whatsThis() : errorMessage);
-
-  // override cursor
-  if (target_->isPlaceholder() || !target_->isEnabled())
-    setCursor(Qt::ForbiddenCursor);
-  else
-    unsetCursor();
-}
-
-void HoverOverlay::leaveEvent(QEvent*)
-{
-  emit messageChanged("");
-}
-
 DiagramPushButton::DiagramPushButton(const QString& text, QWidget* parent)
   : QPushButton(text, parent)
 {
@@ -91,6 +63,20 @@ void DiagramPushButton::setPlaceholder(bool placeholder)
 bool DiagramPushButton::isPlaceholder() const
 {
   return placeholder_;
+}
+
+
+QString DiagramPushButton::getErrorMessage() const
+{
+  return errorMessage_;
+}
+
+
+QString DiagramPushButton::hoverMessage() const
+{
+  if (isEnabled() || errorMessage_.isEmpty())
+    return whatsThis();
+  return "<p>" + whatsThis() + QString("<p><font color=red>%1</font>").arg(errorMessage_);
 }
 
 
@@ -146,21 +132,8 @@ void DiagramPushButton::mousePressEvent(QMouseEvent* event)
 void DiagramPushButton::setEnabled(bool enabled, QString errorMessage)
 {
   QPushButton::setEnabled(enabled);
-  overlay_->setErrorMessage(errorMessage);
+  errorMessage_ = errorMessage;
   emit enabledChanged(enabled);
-}
-
-HoverOverlay * DiagramPushButton::createOverlay()
-{
-  if (!overlay_)
-    overlay_ = new HoverOverlay(this);
-  
-  return overlay_;
-}
-
-HoverOverlay * DiagramPushButton::getOverlay() const
-{
-  return overlay_;
 }
 
 }

@@ -27,7 +27,11 @@
 
 #include <QGraphicsProxyWidget>
 #include <QGraphicsScene>
+#include <QGraphicsView>
 #include <QTextEdit>
+#include <QShowEvent>
+
+class QScreen;
 
 namespace PERSALYS
 {
@@ -38,17 +42,26 @@ class PERSALYS_VIEW_API DiagramWindow : public SubWindow
 public :
   explicit DiagramWindow(Item * item, QWidget *parent = nullptr);
 
+public slots:
+  void refreshDiagram();
+
 protected:
   void appendButton(DiagramPushButton *button, const unsigned int row, DiagramPushButton *parentButton = 0);
   void updateDiagram();
+  void showEvent(QShowEvent * event) override;
+  void changeEvent(QEvent * event) override;
+  bool eventFilter(QObject * watched, QEvent * event) override;
+  void updateHover(DiagramPushButton * button);
+  void watchScreen(QScreen * screen);
 
   int columnNumber_ = 0;
-  QGraphicsScene * scene_;
-  TitleLabel * titleLabel_;
+  QGraphicsView * graphView_ = nullptr;
+  QGraphicsScene * scene_ = nullptr;
+  TitleLabel * titleLabel_ = nullptr;
   QMap<DiagramPushButton*, DiagramPushButton*> buttons_;
   QMap<DiagramPushButton*, QGraphicsProxyWidget*> proxies_;
-  QTextEdit * textArea_;
-  QMap<DiagramPushButton*, QGraphicsProxyWidget*> overlayProxies_;
+  QTextEdit * textArea_ = nullptr;
+  DiagramPushButton * lastHoverButton_ = nullptr;
 };
 }
 #endif
