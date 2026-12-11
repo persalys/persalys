@@ -3,6 +3,7 @@ cmake_minimum_required (VERSION 3.15)
 option (BUILD_PYTHON                 "Build the python module for the library"                               ON)
 option (BUILD_GUI                    "Build the GUI"                                                         ON)
 option (BUILD_SHARED_LIBS            "Build shared libraries"                                                ON)
+option (PERSALYS_QWT_DLL             "assume qwt is compiled as shared lib"                                  ON)
 option (PERSALYS_BUILD_NSIS          "Build for NSIS installer"                                              OFF)
 option (PERSALYS_APPIMAGE            "Build for Appimage"                                                    OFF)
 

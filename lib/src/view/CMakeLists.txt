@@ -427,6 +427,10 @@ add_library (persalysview ${SOURCEFILES} ${PERSALYS_VIEW_MOC_SRCS} ${PERSALYS_RE
 set_target_properties (persalysview PROPERTIES CXX_STANDARD 17)
 
 target_include_directories (persalysview PUBLIC ${QWT_INCLUDE_DIRS}) # see PlotWidget
+if (WIN32 AND PERSALYS_QWT_DLL)
+  target_compile_definitions (persalysview PRIVATE QWT_DLL)
+endif ()
+
 
 if (BUILD_SHARED_LIBS)
   target_compile_definitions (persalysview PRIVATE PERSALYS_VIEW_DLL_EXPORTS)
