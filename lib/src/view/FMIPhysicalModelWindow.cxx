@@ -54,6 +54,33 @@ using namespace OT;
 namespace PERSALYS
 {
 
+namespace
+{
+// RAII guard to ensure notification is always unblocked,
+// even when reassignVariables (or a setter) throws
+struct NotificationBlocker
+{
+  PhysicalModel & model_;
+  NotificationBlocker(PhysicalModel & model, const OT::String & type)
+    : model_(model)
+  {
+    model_.blockNotification(type);
+  }
+  ~NotificationBlocker()
+  {
+    try
+    {
+      model_.blockNotification();
+    }
+    catch (...)
+    {
+    }
+  }
+  NotificationBlocker(const NotificationBlocker &) = delete;
+  NotificationBlocker & operator=(const NotificationBlocker &) = delete;
+};
+}
+
 FMIPhysicalModelWindow::FMIPhysicalModelWindow(PhysicalModelItem * item, QWidget * parent)
   : SubWindow(item, parent)
   , physicalModel_(item->getPhysicalModel())
@@ -295,18 +322,46 @@ void FMIPhysicalModelWindow::evaluateOutputs()
     return;
   }
 
+  // FMU load and simulation can take seconds (single point runs in the
+  // main process): run in a worker thread while the GUI thread pumps events,
+  // otherwise the OS reports "persalys is not responding".
   OverrideCursorGuard waitCursor;
+  setEnabled(false);
+  QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
-  // evaluate
-  ModelEvaluation eval("anEval", physicalModel_);
+  PhysicalModel modelCopy(physicalModel_);
+  std::future<ModelEvaluation> futureEval = std::async(std::launch::async,
+    [modelCopy]() mutable
+    {
+      ModelEvaluation eval("anEval", modelCopy);
+      try
+      {
+        eval.run();
+      }
+      catch (const std::exception&)
+      {
+        // do nothing, error is reported via eval.getErrorMessage()
+      }
+      return eval;
+    });
+  while (futureEval.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready)
+  {
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+    QThread::msleep(10);
+  }
+  ModelEvaluation eval;
   try
   {
-    eval.run();
+    eval = futureEval.get();
   }
-  catch (const std::exception&)
+  catch (const std::exception & ex)
   {
-    // do nothing
+    setEnabled(true);
+    errorWidget_->setFramelessErrorMessage(ex.what());
+    physicalModel_.setEvalTime(0);
+    return;
   }
+  setEnabled(true);
 
   // get result
   Sample outputSample(eval.getResult().getDesignOfExperiment().getOutputSample());
@@ -690,15 +745,16 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
     {
       String description(value.toString().toUtf8().constData());
       if (description == descriptions_[index.row()]) return false;
-      descriptions_[index.row()] = description;
       const String varName(variableNames_[index.row()]);
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      const OT::UnsignedInteger io = inputOutput_[index.row()];
-      if (io == 1)
-        physicalModel_.setInputDescription(varName, description);
-      else if (io == 2)
-        physicalModel_.setOutputDescription(varName, description);
-      physicalModel_.blockNotification();
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        const OT::UnsignedInteger io = inputOutput_[index.row()];
+        if (io == 1)
+          physicalModel_.setInputDescription(varName, description);
+        else if (io == 2)
+          physicalModel_.setOutputDescription(varName, description);
+        descriptions_[index.row()] = description;
+      }
       break;
     }
     case 4://input/output
@@ -708,58 +764,46 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
       if (inputOutput == oldInputOutput) return false;
       const int causality = causality_[index.row()];
       if ((inputOutput < 0) || (inputOutput > 2)) return false;
-      // causality codes depend on the FMI version, otfmi accepts inputs with
-      // input/parameter causality and outputs with output/local causality
-      const UnsignedInteger inputCausality = getInputCausality();
-      const UnsignedInteger outputCausality = getOutputCausality();
-      if ((inputOutput == 0) && (causality == static_cast<int>(inputCausality))) return false;// cannot disable an input
+      // I/O validity matches otfmi (_FMUBaseFunction._set_inputs_fmu/_set_outputs_fmu):
+      // inputs accept input/parameter causality, outputs accept output/local causality.
+      // Disabled is always allowed as otfmi accepts any subset of variables.
+      const int inputCausality = static_cast<int>(getInputCausality());
+      const int outputCausality = static_cast<int>(getOutputCausality());
+      const int parameterCausality = getParameterCausality();
+      const int localCausality = getLocalCausality();
       if (inputOutput == 1)
       {
-        if (causality == static_cast<int>(outputCausality)) return false;// cannot turn an output to input
-        if (fmiVersion_ == "3.0")
-        {
-          if (causality == 0) return false;// cannot turn a structural parameter to input
-          if (causality == 2) return false;// cannot turn a calculated parameter to input
-          if (causality == 5) return false;// cannot turn a local to input
-        }
-        else if (fmiVersion_ == "1.0")
-        {
-          if (causality != static_cast<int>(inputCausality)) return false;// only inputs can be inputs
-        }
-        else
-        {
-          if (causality == 1) return false;// cannot turn a calculated parameter to input
-          if (causality == 4) return false;// cannot turn a local to input
-        }
+        if ((causality != inputCausality) && (causality != parameterCausality)) return false;
       }
       if (inputOutput == 2)
       {
-        if (causality == static_cast<int>(inputCausality)) return false;// cannot turn an input to output
-        if (fmiVersion_ == "3.0")
-        {
-          if (causality == 0) return false;// cannot turn a structural parameter to output
-          if (causality == 1) return false;// cannot turn a parameter to output
-        }
-        else if (fmiVersion_ == "1.0")
-        {
-          if (causality != static_cast<int>(outputCausality)) return false;// only outputs can be outputs
-        }
-        else
-        {
-          if (causality == 0) return false;// cannot turn a parameter to output
-        }
+        if ((causality != outputCausality) && (causality != localCausality)) return false;
       }
-
-      inputOutput_[index.row()] = inputOutput;
 
       const String varName(variableNames_[index.row()]);
 
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      dynamic_cast<FMIPhysicalModel*>(physicalModel_.getImplementation().get())->reassignVariables(getInputVariableNames(), getOutputVariableNames());
-      // reassignVariables preserves values/descriptions of surviving variables
-      // (including dotted names); only the toggled row may need its FMU start
-      // value when it becomes newly enabled, or its display value reset when disabled
+      // build the new I/O lists without mutating the cache first
+      Description newInputNames;
+      Description newOutputNames;
+      for (UnsignedInteger i = 0; i < variableNames_.getSize(); ++ i)
       {
+        int io = static_cast<int>(inputOutput_[i]);
+        if (static_cast<int>(i) == index.row())
+          io = inputOutput;
+        if (io == 1)
+          newInputNames.add(variableNames_[i]);
+        else if (io == 2)
+          newOutputNames.add(variableNames_[i]);
+      }
+
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        dynamic_cast<FMIPhysicalModel*>(physicalModel_.getImplementation().get())->reassignVariables(newInputNames, newOutputNames);
+        // model update succeeded: commit the cache
+        inputOutput_[index.row()] = inputOutput;
+        // reassignVariables preserves values/descriptions of surviving variables
+        // (including dotted names); only the toggled row may need its FMU start
+        // value when it becomes newly enabled, or its display value reset when disabled
         const auto it = startValuesMap_.find(varName);
         const double startValue = (it != startValuesMap_.end() ? it->second : 0.0);
         if (inputOutput == 1)
@@ -777,7 +821,6 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
         else
           values_[index.row()] = startValue;
       }
-      physicalModel_.blockNotification();
 
       emit ioCountChanged();
 
@@ -787,17 +830,18 @@ bool DataTableModel::setData(const QModelIndex & index, const QVariant & value, 
     {
       const double dvalue = value.toDouble();
       if (dvalue == values_[index.row()]) return false;
-      values_[index.row()] = dvalue;
       const String varName(variableNames_[index.row()]);
-      physicalModel_.blockNotification("PhysicalModelDefinitionItem");
-      const OT::UnsignedInteger io = inputOutput_[index.row()];
-      if (io == 1)
-        physicalModel_.getInputByName(varName).setValue(dvalue);
-      else if (io == 2)
-        physicalModel_.getOutputByName(varName).setValue(dvalue);
-      else
-        startValuesMap_[varName] = dvalue;
-      physicalModel_.blockNotification();
+      {
+        NotificationBlocker blocker(physicalModel_, "PhysicalModelDefinitionItem");
+        const OT::UnsignedInteger io = inputOutput_[index.row()];
+        if (io == 1)
+          physicalModel_.getInputByName(varName).setValue(dvalue);
+        else if (io == 2)
+          physicalModel_.getOutputByName(varName).setValue(dvalue);
+        else
+          startValuesMap_[varName] = dvalue;
+        values_[index.row()] = dvalue;
+      }
       break;
     }
   }
@@ -818,8 +862,10 @@ void DataTableModel::updateOutputValues()
       values_[it->second] = outputs[i].getValue();
   }
   // refresh value column
+  if (!rowCount())
+    return;
   QModelIndex topleft = createIndex(0, 5);
-  QModelIndex bottomright = createIndex(rowCount(), 5);
+  QModelIndex bottomright = createIndex(rowCount() - 1, 5);
   emit dataChanged(topleft, bottomright);
 }
 
@@ -963,6 +1009,24 @@ UnsignedInteger DataTableModel::getOutputCausality() const
   if (fmiVersion_ == "1.0")
     return 1;
   return 3;
+}
+
+int DataTableModel::getParameterCausality() const
+{
+  if (fmiVersion_ == "3.0")
+    return 1;
+  if (fmiVersion_ == "1.0")
+    return -1;
+  return 0;
+}
+
+int DataTableModel::getLocalCausality() const
+{
+  if (fmiVersion_ == "3.0")
+    return 5;
+  if (fmiVersion_ == "1.0")
+    return -1;
+  return 4;
 }
 
 QString DataTableModel::getCausalityName(const int causality) const

@@ -19,10 +19,9 @@
  *
  */
 #include "persalys/Variable.hxx"
+#include "persalys/BaseTools.hxx"
 
 #include <openturns/PersistentObjectFactory.hxx>
-
-#include <regex>
 
 using namespace OT;
 
@@ -137,8 +136,7 @@ String Variable::getPythonScript() const
   OSS oss;
   oss.setPrecision(12);
 
-  String pythonName(getName());
-  pythonName = std::regex_replace(pythonName, std::regex("[^0-9a-zA-Z_]"), "_");
+  const String pythonName(Tools::GetNormalizedVariable(getName()));
 
   oss << pythonName << " = persalys.Variable('" << getName() << "', " << getValue() << ", '" << getEscapedDescription() << "')\n";
 

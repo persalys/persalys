@@ -653,9 +653,7 @@ String CouplingPhysicalModel::getPythonScript() const
   oss << "inputs = [";
   for (UnsignedInteger i = 0; i < getInputDimension(); ++ i)
   {
-    String inputName(getInputs()[i].getName());
-    inputName = std::regex_replace(inputName, std::regex("[^0-9a-zA-Z_]"), "_");
-    oss << inputName;
+    oss << Tools::GetNormalizedVariable(getInputs()[i].getName());
     if (i < getInputDimension() - 1)
       oss << ", ";
   }
@@ -664,9 +662,7 @@ String CouplingPhysicalModel::getPythonScript() const
   oss << "outputs = [";
   for (UnsignedInteger i = 0; i < getOutputDimension(); ++ i)
   {
-    String outputName(getOutputs()[i].getName());
-    std::replace(outputName.begin(), outputName.end(), '.', '_');
-    oss << outputName;
+    oss << Tools::GetNormalizedVariable(getOutputs()[i].getName());
     if (i < getOutputDimension() - 1)
       oss << ", ";
   }

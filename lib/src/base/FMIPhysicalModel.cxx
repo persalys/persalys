@@ -197,68 +197,71 @@ void FMIPhysicalModel::reassignVariables(const Description & inputNames,
 
   code << "    return " << outputNamesUnderscoreStr << "\n";
 
-  // save values/descriptions because setCode drops renamed variables
-  std::map<String, Scalar> valueMap;
-  std::map<String, String> descriptionMap;
+  // save full variables because setCode drops renamed variables
+  // (distribution, finite-difference step, selection state, ... would be lost)
+  std::map<String, Input> inputMap;
+  std::map<String, Output> outputMap;
   for(UnsignedInteger i = 0; i < inputNames.getSize(); ++ i)
   {
     const String varName(inputNames[i]);
     if (hasInputNamed(varName))
-    {
-      valueMap[varName] = getInputByName(varName).getValue();
-      descriptionMap[varName] = getInputByName(varName).getDescription();
-    }
+      inputMap.emplace(varName, getInputByName(varName));
   }
   for(UnsignedInteger i = 0; i < outputNames.getSize(); ++ i)
   {
     const String varName(outputNames[i]);
     if (hasOutputNamed(varName))
-    {
-      valueMap[varName] = getOutputByName(varName).getValue();
-      descriptionMap[varName] = getOutputByName(varName).getDescription();
-    }
+      outputMap.emplace(varName, getOutputByName(varName));
   }
 
   setCode(code);
 
-  // Variable names with dots have changed: restore original names
+  // Variable names with dots have changed: restore original names and attributes
   for(UnsignedInteger i = 0; i < inputNames.getSize(); ++ i)
   {
-    String oldName(inputNames[i]);
-    String newName(inputNamesUnderscore[i]);
+    const String oldName(inputNames[i]);
+    const String newName(inputNamesUnderscore[i]);
     if (newName != oldName)
     {
       getInputByName(newName).setName(oldName);
-      getInputByName(oldName).setValue(valueMap[oldName]);// restore lost value
-      getInputByName(oldName).setDescription(descriptionMap[oldName]);// restore lost description
+      const auto it = inputMap.find(oldName);
+      if (it != inputMap.end())
+      {
+        const Input & saved = it->second;
+        Input & restored = getInputByName(oldName);
+        restored.setValue(saved.getValue());
+        restored.setDescription(saved.getDescription());
+        restored.setUnit(saved.getUnit());
+        restored.setFiniteDifferenceStep(saved.getFiniteDifferenceStep());
+        restored.setDistributionParametersType(saved.getDistributionParametersType());
+        if (saved.isStochastic())
+          restored.setDistribution(saved.getDistribution());
+        else if (restored.isStochastic())
+          restored.setStochastic(false);
+      }
     }
   }
   for(UnsignedInteger i = 0; i < outputNames.getSize(); ++ i)
   {
-    String oldName(outputNames[i]);
-    String newName(outputNamesUnderscore[i]);
+    const String oldName(outputNames[i]);
+    const String newName(outputNamesUnderscore[i]);
     if (newName != oldName)
     {
       getOutputByName(newName).setName(oldName);
-      getOutputByName(oldName).setValue(valueMap[oldName]);// restore lost value
-      getOutputByName(oldName).setDescription(descriptionMap[oldName]);// restore lost description
+      const auto it = outputMap.find(oldName);
+      if (it != outputMap.end())
+      {
+        const Output & saved = it->second;
+        Output & restored = getOutputByName(oldName);
+        restored.setValue(saved.getValue());
+        restored.setDescription(saved.getDescription());
+        restored.setUnit(saved.getUnit());
+        restored.setIsSelected(saved.isSelected());
+        restored.setHasBeenComputed(saved.hasBeenComputed());
+      }
     }
   }
 }
-
-Function FMIPhysicalModel::getFunction() const
-{
-  if (!getInputDimension())
-    throw PhysicalModelNotValidException(HERE) << "The physical model has no inputs.";
-  if (!getOutputDimension())
-    throw PhysicalModelNotValidException(HERE) << "The physical model has no outputs.";
-
-  PythonScriptEvaluation evaluation(getInputNames(), getOutputNames(), getCode());
-  evaluation.setParallel(isParallel());
-  Function function = MemoizeFunction(evaluation);
-  return function;
-}
-
 
 String FMIPhysicalModel::getHTMLDescription() const
 {
@@ -301,9 +304,7 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "inputs = [";
   for (UnsignedInteger i = 0; i < getInputDimension(); ++ i)
   {
-    String inputName(getInputs()[i].getName());
-    std::replace(inputName.begin(), inputName.end(), '.', '_');
-    oss << inputName;
+    oss << Tools::GetNormalizedVariable(getInputs()[i].getName());
     if (i < getInputDimension() - 1)
       oss << ", ";
   }
@@ -312,9 +313,7 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "outputs = [";
   for (UnsignedInteger i = 0; i < getOutputDimension(); ++ i)
   {
-    String outputName(getOutputs()[i].getName());
-    std::replace(outputName.begin(), outputName.end(), '.', '_');
-    oss << outputName;
+    oss << Tools::GetNormalizedVariable(getOutputs()[i].getName());
     if (i < getOutputDimension() - 1)
       oss << ", ";
   }
@@ -323,8 +322,8 @@ String FMIPhysicalModel::getPythonScript() const
   oss << "fmuFile = r'" + getFMUFileName() + "'\n";
   oss << "fmuType = '" + getFMUType() + "'\n";
   oss << getName() + " = persalys.FMIPhysicalModel('" + getName() + "', inputs, outputs, fmuFile, fmuType)\n";
-  if (isParallel())
-    oss << getName() + ".setParallel(True)\n";
+  oss << getName() << ".setParallel(" << (isParallel() ? "True" : "False") << ")\n";
+  oss << getName() << ".setProcessNumber(" << getProcessNumber() << ")\n";
 
   oss << PhysicalModelImplementation::getCopulaPythonScript();
 
