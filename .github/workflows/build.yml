@@ -112,7 +112,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: brew install openblas swig boost tbb nlopt cminpack hdf5 libxml2 qwt
       - run: |
-          git clone -b v1.27.3 --depth 1 https://github.com/openturns/openturns.git
+          git clone -b v1.28 --depth 1 https://github.com/openturns/openturns.git
           cmake -DCMAKE_INSTALL_PREFIX=/opt/homebrew \
           -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/openblas;/opt/homebrew/opt/libxml2" \
           -DPython_EXECUTABLE=/opt/homebrew/bin/python3 \
