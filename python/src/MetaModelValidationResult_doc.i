@@ -13,6 +13,16 @@ name : str
 
 // ---------------------------------------------------------------------
 
+%feature("docstring") PERSALYS::MetaModelValidationResult::getOutputSample
+"Output sample accessor.
+
+Returns
+-------
+sample : :py:class:`openturns.Sample`
+    Output sample used to compute the validation scores"
+
+// ---------------------------------------------------------------------
+
 %feature("docstring") PERSALYS::MetaModelValidationResult::getMetaModelOutputSample
 "Output sample accessor.
 

@@ -52,6 +52,7 @@ public:
   // attributs accessors
   OT::String getName() const;
   OT::PointWithDescription getParameters() const;
+  OT::Sample getOutputSample() const;
   OT::Sample getMetaModelOutputSample() const;
   OT::Point getMeanSquaredError() const;
   OT::Point getQ2() const;
@@ -71,6 +72,7 @@ protected:
 protected:
   OT::String name_;
   OT::PointWithDescription parameters_;
+  OT::Sample outputSample_;
   OT::Sample metaModelSample_;
   OT::Point q2_;
   OT::Point mse_;

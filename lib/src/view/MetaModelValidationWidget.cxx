@@ -32,6 +32,18 @@ using namespace OT;
 namespace PERSALYS
 {
 
+QString MetaModelValidationWidget::getQ2Label(const String& validationName)
+{
+  if (validationName == "Analytical" || validationName == "Leave-one-out")
+    return tr("Q2 LOO");
+  if (validationName == "Test sample")
+    return tr("Q2 test sample");
+  if (validationName == "K-Fold")
+    return tr("Q2 K-fold");
+  return tr("Q2");
+}
+
+
 MetaModelValidationWidget::MetaModelValidationWidget(const MetaModelValidationResult& result,
     const Sample& outSample,
     const UnsignedInteger indexOutput,

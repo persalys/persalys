@@ -117,15 +117,29 @@ void PolynomialRegressionAnalysis::launch()
 Collection <LinearModelResult> PolynomialRegressionAnalysis::computeResults()
 {
   // get effective samples
-  const Sample effectiveInputSample{getEffectiveInputSample()};
-  const Sample effectiveOutputSample{getEffectiveOutputSample()};
-  const UnsignedInteger inputSize       = effectiveInputSample.getSize();
+  const Sample fullInputSample{getEffectiveInputSample()};
+  const Sample fullOutputSample{getEffectiveOutputSample()};
+  Sample effectiveInputSample(fullInputSample);
+  Sample effectiveOutputSample(fullOutputSample);
+
+  // Split the samples before training the metamodel when test sample validation is requested
+  if (testSampleValidation_)
+  {
+    Sample testInputSample;
+    Sample testOutputSample;
+    splitSamplesForTestValidation(fullInputSample,
+                                  fullOutputSample,
+                                  effectiveInputSample,
+                                  effectiveOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
+  }
   const UnsignedInteger outputDimension = effectiveOutputSample.getDimension();
 
   // check
-  if (inputSize * designOfExperiment_.getOutputSample().getSize() == 0)
+  if (fullInputSample.getSize() * designOfExperiment_.getOutputSample().getSize() == 0)
     throw InvalidArgumentException(HERE) << "The design of experiments must contains not empty input AND output samples";
-  if (inputSize != designOfExperiment_.getOutputSample().getSize())
+  if (fullInputSample.getSize() != designOfExperiment_.getOutputSample().getSize())
     throw InvalidArgumentException(HERE) << "The input sample and the output sample must have the same size";
   const Point stddev(effectiveOutputSample.computeStandardDeviation());
   for (UnsignedInteger i = 0; i < outputDimension; ++ i)
@@ -295,17 +309,28 @@ void PolynomialRegressionAnalysis::computeAnalyticalValidation(MetaModelAnalysis
   informationMessage_ = "The analytical validation is running.";
   notifyMessageUpdated();
 
-  // retrieve chaos result
-  PolynomialRegressionAnalysisResult lmResult(*dynamic_cast<PolynomialRegressionAnalysisResult*>(&result));
+  // retrieve regression results
+  const PolynomialRegressionAnalysisResult lmResult(*dynamic_cast<PolynomialRegressionAnalysisResult*>(&result));
 
   // compute Q2
-  Point q2(result.outputSample_.getDimension());
-  const Point variance(result.outputSample_.computeVariance());
-  const UnsignedInteger sampleSize = result.outputSample_.getSize();
-  for (UnsignedInteger i = 0; i < result.outputSample_.getDimension(); ++i)
+  const UnsignedInteger outputDimension = result.outputSample_.getDimension();
+  Point q2(outputDimension);
+  const Collection<LinearModelResult> linearModelResults(lmResult.getLinearModelResultCollection());
+  Sample analyticalOutputSample(inputSample.getSize(), outputDimension);
+  Description analyticalOutputDescription(outputDimension);
+  for (UnsignedInteger i = 0; i < outputDimension; ++i)
   {
+    const LinearModelResult linearModelResult(linearModelResults[i]);
+    const Sample trainingOutputSample(linearModelResult.getOutputSample());
+    const Sample metaModelOutputSample(linearModelResult.getMetaModel()(inputSample));
+    const Point variance(trainingOutputSample.computeVariance());
+    const UnsignedInteger sampleSize = trainingOutputSample.getSize();
+    analyticalOutputDescription[i] = trainingOutputSample.getDescription()[0];
+    for (UnsignedInteger j = 0; j < sampleSize; ++j)
+      analyticalOutputSample(j, i) = trainingOutputSample(j, 0);
+
     // get polynom basis
-    Basis reducedBasis(lmResult.getLinearModelResultCollection()[i].getBasis());
+    Basis reducedBasis(linearModelResult.getBasis());
 
     // compute basis matrix at the points of inputSample
     const UnsignedInteger basisSize = reducedBasis.getSize();
@@ -314,7 +339,7 @@ void PolynomialRegressionAnalysis::computeAnalyticalValidation(MetaModelAnalysis
     {
       Sample outSample_k(reducedBasis[k](inputSample));
       for (UnsignedInteger j = 0; j < inputSample.getSize(); ++j)
-        A(j, i) = outSample_k(j, 0);
+        A(j, k) = outSample_k(j, 0);
     }
 
     // (A^t.A)
@@ -334,13 +359,15 @@ void PolynomialRegressionAnalysis::computeAnalyticalValidation(MetaModelAnalysis
     Scalar quadraticResidual = 0.;
     for (UnsignedInteger j = 0; j < sampleSize; ++j)
     {
-      const Scalar diff = (result.metaModelOutputSample_(j, i) - result.outputSample_(j, i)) / (1 - Hdiag[j]);
+      const Scalar diff = (metaModelOutputSample(j, 0) - trainingOutputSample(j, 0)) / (1 - Hdiag[j]);
       quadraticResidual += diff * diff;
     }
 
     // 1 - sum[ ((ŷ_j - y_j) / (1 - h_j))^2 ] / (n-1) / Var Y
     q2[i] = 1.0 - (quadraticResidual / ((double) sampleSize - 1.0)) / variance[i];
   }
+  analyticalOutputSample.setDescription(analyticalOutputDescription);
+  result.analyticalValidation_.outputSample_ = analyticalOutputSample;
   result.analyticalValidation_.q2_ = q2;
 }
 

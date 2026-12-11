@@ -83,15 +83,15 @@ analysis2.run()
 chaosResult2 = analysis2.getResult()
 sobolResult2 = chaosResult2.getSobolResult()
 
-ott.assert_almost_equal(chaosResult2.getAnalyticalValidation().getQ2(), [0.609145])
+ott.assert_almost_equal(chaosResult2.getAnalyticalValidation().getQ2(), [0.596429])
 ott.assert_almost_equal(chaosResult2.getTestSampleValidation().getQ2(), [0.595006])
-ott.assert_almost_equal(chaosResult2.getKFoldValidation().getQ2(), [0.601799])
+ott.assert_almost_equal(chaosResult2.getKFoldValidation().getQ2(), [0.583666])
 
 # extract metamodel
 metamodel = chaosResult2.getMetaModel()
 ott.assert_almost_equal(metamodel.getFunction().getInputDimension(), 2)
 ott.assert_almost_equal(metamodel.getFunction().getOutputDimension(), 1)
-ott.assert_almost_equal(metamodel.getFunction()([0.5] * 2), [2.23523])
+ott.assert_almost_equal(metamodel.getFunction()([0.5] * 2), [2.30191])
 ott.assert_almost_equal(metamodel.getInputByName("xi1").getDistribution(), ot.Uniform(0., 10.))
 assert model.getCopula() == ot.BlockIndependentCopula([ot.NormalCopula(ot.CorrelationMatrix(2, [1, 0.5, 0.5, 1]))])
 

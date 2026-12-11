@@ -51,7 +51,9 @@ validation : bool
 Returns
 -------
 validation : bool
-    Whether a k-Fold cross-validation is requested"
+    Whether a k-Fold cross-validation is requested.
+    When test sample validation is enabled, the K-Fold validation is
+    performed on the training sample only."
 
 // ---------------------------------------------------------------------
 
@@ -61,7 +63,9 @@ validation : bool
 Parameters
 ----------
 validation : bool
-    Whether a k-Fold cross-validation is requested"
+    Whether a k-Fold cross-validation is requested.
+    When test sample validation is enabled, the K-Fold validation is
+    performed on the training sample only."
 
 // ---------------------------------------------------------------------
 
@@ -96,8 +100,8 @@ validation : bool
     Whether a validation with a test sample is requested.
     The data sample is dividing into two sub-samples: a training sample
     (default: 80% of the sample points) and a test sample (default:
-    20% of the sample points). A new metamodel is built
-    with the training sample and is validated with the test sample.
+    20% of the sample points). The retained metamodel is built
+    with the training sample only and is validated with the test sample.
     The points are randomly picked in the data sample (by default the seed is 1)."
 
 // ---------------------------------------------------------------------
@@ -111,8 +115,8 @@ validation : bool
     Whether a validation with a test sample is requested.
     The data sample is dividing into two sub-samples: a training sample
     (default: 80% of the sample points) and a test sample (default:
-    20% of the sample points). A new metamodel is built
-    with the training sample and is validated with the test sample.
+    20% of the sample points). The retained metamodel is built
+    with the training sample only and is validated with the test sample.
     The points are randomly picked in the data sample (by default the seed is 1)."
 
 // ---------------------------------------------------------------------

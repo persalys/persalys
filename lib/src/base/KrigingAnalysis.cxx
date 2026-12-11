@@ -139,9 +139,25 @@ void KrigingAnalysis::launch()
                                          << ") must be equal to the number of effective inputs (" << inputDimension << ")";
   if (testSampleValidation() && inputSize * getTestSampleValidationPercentageOfPoints() / 100 < 3)
     throw InvalidArgumentException(HERE) << "Test sample validation: The test sample must contain at least three points. Here size * k / 100 = " << (inputSize * getTestSampleValidationPercentageOfPoints() / 100);
-  if (kFoldValidation() && inputSize / getKFoldValidationNumberOfFolds() < 3)
-    throw InvalidArgumentException(HERE) << "K-Fold validation: each fold must contain at least three points. Here size / k = " << (inputSize / getKFoldValidationNumberOfFolds());
-  const Point stddev(effectiveOutputSample.computeStandardDeviation());
+
+  // Split the samples before training the metamodel when test sample validation is requested
+  Sample trainingInputSample(effectiveInputSample);
+  Sample trainingOutputSample(effectiveOutputSample);
+  if (testSampleValidation_)
+  {
+    Sample testInputSample;
+    Sample testOutputSample;
+    splitSamplesForTestValidation(effectiveInputSample,
+                                  effectiveOutputSample,
+                                  trainingInputSample,
+                                  trainingOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
+  }
+
+  if (kFoldValidation() && trainingInputSample.getSize() / getKFoldValidationNumberOfFolds() < 3)
+    throw InvalidArgumentException(HERE) << "K-Fold validation: each fold must contain at least three points. Here size / k = " << (trainingInputSample.getSize() / getKFoldValidationNumberOfFolds());
+  const Point stddev(trainingOutputSample.computeStandardDeviation());
   for (UnsignedInteger i = 0; i < outputDimension; ++ i)
     if (!(stddev[i] > 0.0))
       throw InvalidArgumentException(HERE) << "No variance for output variable " << outputVariables[i];
@@ -162,7 +178,7 @@ void KrigingAnalysis::launch()
     notifyMessageUpdated();
 
     // build algo
-    GaussianProcessRegression gpr(buildGPRAlgorithm(effectiveInputSample, effectiveOutputSample.getMarginal(i), optimizeParameters_));
+    GaussianProcessRegression gpr(buildGPRAlgorithm(trainingInputSample, trainingOutputSample.getMarginal(i), optimizeParameters_));
 
     // run algo
     gpr.run();
@@ -237,6 +253,22 @@ GaussianProcessRegression KrigingAnalysis::buildGPRAlgorithm(const Sample& input
 
 void KrigingAnalysis::validateMetaModelResult(Collection<KrigingAnalysisResult> results, const Sample& inputSample)
 {
+  // Partition the data once for all validation methods
+  Sample learningInputSample(inputSample);
+  Sample learningOutputSample(result_.outputSample_);
+  Sample testInputSample;
+  Sample testOutputSample;
+  if (results.getSize() && testSampleValidation_)
+  {
+    const Sample fullOutputSample(results[0].outputSample_);
+    splitSamplesForTestValidation(inputSample,
+                                  fullOutputSample,
+                                  learningInputSample,
+                                  learningOutputSample,
+                                  testInputSample,
+                                  testOutputSample);
+  }
+
   // validation: Analytical
   if (analyticalValidation_)
   {
@@ -245,7 +277,7 @@ void KrigingAnalysis::validateMetaModelResult(Collection<KrigingAnalysisResult> 
       for (UnsignedInteger i = 0; i < results.getSize(); ++i)
       {
         optimalCovarianceModel_ = results[i].gprResultCollection_[0].getCovarianceModel();
-        computeAnalyticalValidation(results[i], inputSample);
+        computeAnalyticalValidation(results[i], learningInputSample);
       }
     }
     catch (const std::exception & ex)
@@ -262,7 +294,11 @@ void KrigingAnalysis::validateMetaModelResult(Collection<KrigingAnalysisResult> 
       for (UnsignedInteger i = 0; i < results.getSize(); ++i)
       {
         optimalCovarianceModel_ = results[i].gprResultCollection_[0].getCovarianceModel();
-        computeTestSampleValidation(results[i], inputSample);
+        computeTestSampleValidation(results[i],
+                                    learningInputSample,
+                                    learningOutputSample,
+                                    testInputSample,
+                                    testOutputSample);
       }
     }
     catch (const std::exception & ex)
@@ -279,7 +315,7 @@ void KrigingAnalysis::validateMetaModelResult(Collection<KrigingAnalysisResult> 
       for (UnsignedInteger i = 0; i < results.getSize(); ++i)
       {
         optimalCovarianceModel_ = results[i].gprResultCollection_[0].getCovarianceModel();
-        computeKFoldValidation(results[i], inputSample);
+        computeKFoldValidation(results[i], learningInputSample, learningOutputSample);
       }
     }
     catch (const std::exception & ex)
@@ -296,7 +332,7 @@ void KrigingAnalysis::validateMetaModelResult(Collection<KrigingAnalysisResult> 
       for (UnsignedInteger i = 0; i < results.getSize(); ++i)
       {
         optimalCovarianceModel_ = results[i].gprResultCollection_[0].getCovarianceModel();
-        computeLOOValidation(results[i], inputSample);
+        computeLOOValidation(results[i], learningInputSample, learningOutputSample);
       }
     }
     catch (const std::exception & ex)
@@ -335,6 +371,7 @@ void KrigingAnalysis::computeAnalyticalValidation(MetaModelAnalysisResult& resul
   const UnsignedInteger size = inputSample.getSize();
   LeaveOneOutSplitter splitter(size);
   const GaussianProcessRegressionCrossValidation validation(gprResult);
+  result.analyticalValidation_.outputSample_ = validation.getOutputSample();
   result.analyticalValidation_.metaModelSample_ = validation.getMetamodelPredictions();
   result.analyticalValidation_.mse_ = validation.computeMeanSquaredError();
   result.analyticalValidation_.q2_ = validation.computeR2Score();

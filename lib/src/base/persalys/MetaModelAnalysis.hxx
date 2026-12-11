@@ -88,11 +88,25 @@ protected:
 
   void buildMetaModel(MetaModelAnalysisResult& result, const OT::Function& function) const;
   void computeError(const OT::Sample& metaOutSample, const OT::Sample& outSample, OT::Point& mse, OT::Point& q2);
+  void splitSamplesForTestValidation(const OT::Sample& inputSample,
+                                     const OT::Sample& outputSample,
+                                     OT::Sample& learningInputSample,
+                                     OT::Sample& learningOutputSample,
+                                     OT::Sample& testInputSample,
+                                     OT::Sample& testOutputSample) const;
   void validateMetaModelResult(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
   virtual void computeAnalyticalValidation(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
-  void computeTestSampleValidation(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
-  void computeKFoldValidation(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
-  void computeLOOValidation(MetaModelAnalysisResult& result, const OT::Sample& inputSample);
+  void computeTestSampleValidation(MetaModelAnalysisResult& result,
+                                   const OT::Sample& learningInputSample,
+                                   const OT::Sample& learningOutputSample,
+                                   const OT::Sample& testInputSample,
+                                   const OT::Sample& testOutputSample);
+  void computeKFoldValidation(MetaModelAnalysisResult& result,
+                              const OT::Sample& learningInputSample,
+                              const OT::Sample& learningOutputSample);
+  void computeLOOValidation(MetaModelAnalysisResult& result,
+                            const OT::Sample& learningInputSample,
+                            const OT::Sample& learningOutputSample);
   OT::PointWithDescription getTestSampleValidationParameters() const;
   OT::PointWithDescription getKFoldValidationParameters() const;
 

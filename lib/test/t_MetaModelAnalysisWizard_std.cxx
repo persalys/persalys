@@ -2,6 +2,7 @@
 #include "persalys/KrigingAnalysis.hxx"
 #include "persalys/ProbabilisticDesignOfExperiment.hxx"
 #include "persalys/MetaModelAnalysisWizard.hxx"
+#include "persalys/MetaModelValidationWidget.hxx"
 #include "persalys/SymbolicPhysicalModel.hxx"
 #include "persalys/ErrorWidget.hxx"
 
@@ -45,6 +46,15 @@ private:
   DesignOfExperiment dataModel;
 
 private slots:
+  void TestValidationQ2Labels()
+  {
+    QCOMPARE(MetaModelValidationWidget::getQ2Label("Analytical"), QString("Q2 LOO"));
+    QCOMPARE(MetaModelValidationWidget::getQ2Label("Leave-one-out"), QString("Q2 LOO"));
+    QCOMPARE(MetaModelValidationWidget::getQ2Label("Test sample"), QString("Q2 test sample"));
+    QCOMPARE(MetaModelValidationWidget::getQ2Label("K-Fold"), QString("Q2 K-fold"));
+  }
+
+
   void TestOutputsSelection()
   {
     // create the analysis

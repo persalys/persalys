@@ -72,6 +72,7 @@ void MetaModelValidationResult::add(const MetaModelValidationResult& other)
   if (!metaModelSample_.getSize())
   {
     name_ = other.getName();
+    outputSample_ = other.outputSample_;
     metaModelSample_ = other.metaModelSample_;
     parameters_ = other.getParameters();
   }
@@ -80,6 +81,8 @@ void MetaModelValidationResult::add(const MetaModelValidationResult& other)
     if (metaModelSample_.getSize() != other.metaModelSample_.getSize())
       throw InvalidArgumentException(HERE) << "Method misused: the metamodelSamples must have the same dimension";
     metaModelSample_.stack(other.metaModelSample_);
+    if (outputSample_.getSize() && other.outputSample_.getSize())
+      outputSample_.stack(other.outputSample_);
   }
   q2_.add(other.q2_[0]);
   mse_.add(other.mse_[0]);
@@ -95,6 +98,12 @@ String MetaModelValidationResult::getName() const
 PointWithDescription MetaModelValidationResult::getParameters() const
 {
   return parameters_;
+}
+
+
+Sample MetaModelValidationResult::getOutputSample() const
+{
+  return outputSample_;
 }
 
 
@@ -135,6 +144,7 @@ void MetaModelValidationResult::save(Advocate& adv) const
   PersistentObject::save(adv);
   adv.saveAttribute("name_", name_);
   adv.saveAttribute("parameters_", parameters_);
+  adv.saveAttribute("outputSample_", outputSample_);
   adv.saveAttribute("metaModelSample_", metaModelSample_);
   adv.saveAttribute("q2_", q2_);
   adv.saveAttribute("residuals_", mse_);
@@ -147,6 +157,8 @@ void MetaModelValidationResult::load(Advocate& adv)
   PersistentObject::load(adv);
   adv.loadAttribute("name_", name_);
   adv.loadAttribute("parameters_", parameters_);
+  if (adv.hasAttribute("outputSample_"))
+    adv.loadAttribute("outputSample_", outputSample_);
   adv.loadAttribute("metaModelSample_", metaModelSample_);
   adv.loadAttribute("q2_", q2_);
   adv.loadAttribute("residuals_", mse_);
